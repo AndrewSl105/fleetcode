@@ -84,8 +84,8 @@ export function Conductor({ className }: { className?: string }) {
         </linearGradient>
       </defs>
       <ellipse cx="150" cy="290" rx="112" ry="9" fill="#17201A" opacity=".12" />
-      <rect x="40" y="280" width="220" height="16" rx="8" fill="var(--fur)" />
-      <rect x="32" y="272" width="236" height="14" rx="7" fill="var(--amber)" />
+      <rect x="40" y="280" width="220" height="16" rx="8" fill="#1E4D35" />
+      <rect x="32" y="272" width="236" height="14" rx="7" fill="#2C6A49" />
       <g filter={`url(#${id}-soft)`}>
         <g ref={ch} transform="translate(7,52) scale(.2)">
           <g>

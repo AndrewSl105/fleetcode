@@ -71,7 +71,7 @@ Rules:
 
 ## 9. Landing
 
-One page, one centred column (max 680px): the conductor, the wordmark "Jungle Monkey", one sentence, the install card (Docker / npx / server script, with Copy and a one-line note each), three short reasons, a footer with GitHub, Docs and the licence. Nothing else.
+One page, one centred column (max 680px): the conductor, the wordmark "Jungle Monkey", one sentence, the install card (Docker / npx / Server, with Copy and a one-line note each), three short reasons, a footer with GitHub, Docs and the licence. Nothing else.
 
 ## 10. Done means
 

@@ -106,11 +106,11 @@ footer a:hover{color:var(--green)}
     <div class="seg" role="tablist" aria-label="Ways to install">
       <button type="button" role="tab" id="tab-docker" aria-controls="pane-docker" aria-selected="true">Docker</button>
       <button type="button" role="tab" id="tab-npx" aria-controls="pane-npx" aria-selected="false" tabindex="-1">npx</button>
-      <button type="button" role="tab" id="tab-script" aria-controls="pane-script" aria-selected="false" tabindex="-1">Server script</button>
+      <button type="button" role="tab" id="tab-script" aria-controls="pane-script" aria-selected="false" tabindex="-1">Server</button>
     </div>
     <div class="pane" role="tabpanel" id="pane-docker" aria-labelledby="tab-docker">
       <div class="cmd"><code>docker compose -f docker-compose.deploy.yml up -d</code><button type="button" class="copy">Copy</button></div>
-      <p class="note">Self-hosted on any box with Docker: Caddy, the web app, the server, Postgres and a Docker socket proxy. <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/docs/DEPLOY.md#manual-setup">Setup guide</a></p>
+      <p class="note">Self-hosted on any box with Docker. <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/deploy/docker-compose.deploy.yml">docker-compose.deploy.yml</a> brings up Caddy, the web app, the server, Postgres and a Docker socket proxy. <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/docs/DEPLOY.md#manual-setup">Setup guide</a></p>
     </div>
     <div class="pane" role="tabpanel" id="pane-npx" aria-labelledby="tab-npx" hidden>
       <div class="cmd"><code>npx jungle-monkey</code><button type="button" class="copy">Copy</button></div>
@@ -118,14 +118,14 @@ footer a:hover{color:var(--green)}
     </div>
     <div class="pane" role="tabpanel" id="pane-script" aria-labelledby="tab-script" hidden>
       <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/AndrewSl105/jungle_monkey/main/deploy/install.sh | sh</code><button type="button" class="copy">Copy</button></div>
-      <p class="note">A small Linux VPS running 24/7, with your own GitHub App, phone and Telegram access. Run it again to update. <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/docs/DEPLOY.md#quick-setup">Quick setup</a></p>
+      <p class="note">One install script for a small Linux VPS running 24/7, with your own GitHub App, phone and Telegram access. Run it again to update. <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/docs/DEPLOY.md#quick-setup">Quick setup</a></p>
     </div>
   </section>
 
   <ul class="why" aria-label="Why use it">
     <li><b>Several agents at once</b><span>Queue tasks for Claude Code, Codex and Cursor and let them run in parallel while you do something else.</span></li>
-    <li><b>Sealed and on a budget</b><span>Each run gets its own container with no Docker access and no GitHub token, and stops at the spend limit you set.</span></li>
-    <li><b>Answer from anywhere</b><span>When an agent asks a question, reply from the browser, your phone or Telegram, then review the pull request.</span></li>
+    <li><b>Sealed and on a budget</b><span>Each run gets its own container with no Docker access and no GitHub token, a per-run spend limit, and monthly caps if you want them.</span></li>
+    <li><b>Answer from anywhere</b><span>When an agent asks a question, reply from the browser, or from your phone and Telegram with a server install, then review the pull request.</span></li>
   </ul>
 </main>
 
