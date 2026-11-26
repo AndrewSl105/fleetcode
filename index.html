@@ -3,1311 +3,210 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<title>Jungle Monkey: herding coding agents is my job</title>
-<meta name="description" content="Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor. Run them side by side, queued, sandboxed and on a budget, on your server or your own machines, and get a branch or a pull request back. MIT.">
-<meta name="theme-color" content="#14170F">
+<meta name="color-scheme" content="light">
+<title>Jungle Monkey: run coding agents on your own machines</title>
+<meta name="description" content="Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor. Run them side by side, sandboxed and on a budget, on your server or your own computer, and get a branch or a pull request back. MIT.">
+<meta name="theme-color" content="#ECEEEA">
 <link rel="canonical" href="https://andrewsl105.github.io/jungle_monkey/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Jungle Monkey">
 <meta property="og:url" content="https://andrewsl105.github.io/jungle_monkey/">
-<meta property="og:title" content="Jungle Monkey: herding coding agents is my job">
-<meta property="og:description" content="Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor. Parallel runs in sealed containers, on your server or your own machines.">
+<meta property="og:title" content="Jungle Monkey">
+<meta property="og:description" content="Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor. Parallel runs in sealed containers, on your server or your own computer.">
 <meta property="og:image" content="https://andrewsl105.github.io/jungle_monkey/docs/brand/jungle-monkey-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Jungle Monkey, agent orchestrator: an orange-brown monkey on a jungle branch beside the line “Herding coding agents is my job. Yours is reading the PR.”">
+<meta property="og:image:alt" content="Jungle Monkey, agent orchestrator">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Jungle Monkey: herding coding agents is my job">
-<meta name="twitter:description" content="Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor. Parallel runs in sealed containers, on your server or your own machines.">
+<meta name="twitter:title" content="Jungle Monkey">
+<meta name="twitter:description" content="Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor. Parallel runs in sealed containers, on your server or your own computer.">
 <meta name="twitter:image" content="https://andrewsl105.github.io/jungle_monkey/docs/brand/jungle-monkey-og.jpg">
-<meta name="twitter:image:alt" content="Jungle Monkey, agent orchestrator: an orange-brown monkey on a jungle branch beside the line “Herding coding agents is my job. Yours is reading the PR.”">
+<meta name="twitter:image:alt" content="Jungle Monkey, agent orchestrator">
 <link rel="icon" type="image/png" sizes="32x32" href="docs/brand/jungle-monkey-icon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="docs/brand/jungle-monkey-icon-16.png">
 <link rel="icon" type="image/png" sizes="192x192" href="docs/brand/jungle-monkey-icon-192.png">
 <link rel="apple-touch-icon" href="docs/brand/jungle-monkey-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;600&family=JetBrains+Mono:wght@400&display=swap"></noscript>
 <style>
-/* Night rehearsal (docs/brand/STYLE.md): a dark jungle stage under warm amber light.
-   The monkey conducts, the agents play. One lit focal point per view. */
+/* Clearing (docs/brand/STYLE.md): light gray, white surfaces, one dark green accent, round corners. */
 :root{
-  color-scheme:dark;
-  --jungle:#14170F;--panel:#1F2618;--panel2:#262E1E;--line:#3A4530;
-  --amber:#F2B65A;--fur:#C8722F;--fur-text:#E08A4E;--bone:#EEE5D2;--muted:#9AA08A;
-  --l-read:rgba(238,229,210,.6);--l-web:#9AA08A;--l-edit:#C8722F;--l-shell:#F2B65A;--l-git:#EEE5D2;
+  color-scheme:light;
+  --bg:#ECEEEA;--panel:#FFFFFF;--panel-2:#F4F6F2;--line:#D7DCD3;
+  --ink:#17201A;--ink-2:#3A443C;--muted:#59625A;
+  --green:#1E4D35;--green-2:#2C6A49;--green-tint:#E2ECE5;--on-green:#FFFFFF;
   --display:Gloock,Georgia,'Times New Roman',serif;
   --sans:Figtree,system-ui,-apple-system,'Segoe UI',sans-serif;
   --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --ease:cubic-bezier(.2,.7,.2,1);
-  --glow:0 0 0 4px rgb(242 182 90 / .18);
+  --ring:0 0 0 4px rgb(30 77 53 / .16);
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;background:var(--jungle);color:var(--bone);font:400 17px/1.6 var(--sans);overflow-x:clip}
-a{color:var(--bone);text-decoration-color:var(--fur-text);text-underline-offset:3px;transition:color .2s var(--ease)}
-a:hover{color:var(--amber)}
-:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:6px}
-img{display:block;max-width:100%;height:auto}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--sans);overflow-x:clip;display:flex;flex-direction:column}
+a{color:var(--green);text-underline-offset:3px}
+a:hover{color:var(--green-2)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:12px}
 button{font:inherit;color:inherit;cursor:pointer}
-code{font-family:var(--mono);font-size:.88em;background:var(--panel);padding:1px 5px;border-radius:5px}
-::selection{background:var(--amber);color:var(--jungle)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.skip{position:absolute;left:8px;top:-60px;background:var(--bone);color:var(--jungle);padding:10px 14px;border-radius:999px;z-index:9}
-.skip:focus{top:8px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+::selection{background:var(--green);color:var(--on-green)}
 
-/* Buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--bone);font:600 16px var(--sans);text-decoration:none;transition:box-shadow .25s var(--ease),border-color .25s var(--ease),background .25s var(--ease)}
-.btn:hover{box-shadow:var(--glow);border-color:var(--muted);color:var(--bone)}
-.btn.go{background:var(--fur);border-color:var(--fur);color:var(--jungle)}
-.btn.go:hover{color:var(--jungle);border-color:var(--fur)}
-.btn.sm{padding:0 16px;font-size:15px}
-.btn[disabled]{opacity:.55;cursor:default;box-shadow:none}
-.btn[hidden]{display:none}
+main{flex:1;width:100%;max-width:680px;margin:0 auto;padding:clamp(24px,6vh,72px) 20px 32px;display:flex;flex-direction:column;align-items:center;text-align:center}
 
-/* Status pills (product UI) */
-.stamp{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font:600 13px/1.5 var(--sans);white-space:nowrap;color:var(--bone);background:var(--panel)}
-.stamp.run::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber)}
-.stamp.ask{background:var(--fur);border-color:var(--fur);color:var(--jungle)}
-.stamp.ok{color:var(--bone)}
-.stamp.br{color:var(--muted)}
-.stamp.bad{color:var(--fur-text)}
+.stage{width:min(300px,72vw);aspect-ratio:1/1;border-radius:50%;background:radial-gradient(closest-side,#F8F9F6 0%,#F8F9F6 55%,rgb(248 249 246 / 0) 100%);margin:0 0 8px}
+.stage svg{display:block;width:100%;height:100%;overflow:visible}
 
-/* Nav */
-header.top{position:sticky;top:0;z-index:5;background:transparent;border-bottom:1px solid transparent;transition:background .3s var(--ease),border-color .3s var(--ease)}
-header.top.scrolled{background:var(--panel);border-bottom-color:var(--line)}
-header.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 22px/1 var(--display);color:var(--bone)}
-.brand img{width:32px;height:32px;border-radius:50%}
-header.top nav{margin-left:auto;display:flex;gap:2px}
-header.top nav a{color:var(--muted);text-decoration:none;font:400 15px var(--sans);padding:12px 10px;border-radius:999px}
-header.top nav a:hover{color:var(--bone)}
-@media (max-width:599px){
-  header.top{position:static}
-  header.top .wrap{flex-wrap:wrap;gap:0;padding-top:6px}
-  header.top nav{margin:0 -8px;width:calc(100% + 16px);justify-content:space-between}
-  header.top nav a{padding:12px 8px;font-size:15px}
+h1{font:400 clamp(44px,9vw,76px)/1.02 var(--display);margin:4px 0 12px;letter-spacing:0;text-wrap:balance}
+.sub{margin:0 0 32px;color:var(--ink-2);max-width:34em;text-wrap:pretty}
+
+.install{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:10px;text-align:left;box-shadow:0 1px 2px rgb(23 32 26 / .04),0 18px 40px -28px rgb(23 32 26 / .25)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--panel-2);border-radius:20px;padding:4px}
+.seg button{min-height:44px;border:0;border-radius:16px;background:transparent;color:var(--muted);font:600 15px/1.2 var(--sans);padding:6px 8px;transition:background .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-selected=true]{background:var(--green);color:var(--on-green)}
+.pane{padding:14px 8px 6px}
+.cmd{display:flex;align-items:center;gap:8px;background:var(--panel-2);border:1px solid var(--line);border-radius:18px;padding:6px 6px 6px 16px;min-height:52px}
+.cmd code{flex:1;min-width:0;font:400 14px/1.5 var(--mono);color:var(--ink);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.cmd code::-webkit-scrollbar{display:none}
+.copy{flex-shrink:0;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font:600 15px var(--sans);transition:box-shadow .2s var(--ease)}
+.copy:hover{box-shadow:var(--ring)}
+.note{margin:12px 8px 4px;color:var(--muted);font-size:15px;line-height:1.5}
+.note a{font-weight:600}
+
+.why{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;text-align:left}
+.why li{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:18px 18px 20px}
+.why b{display:block;font-weight:600;margin-bottom:4px}
+.why span{color:var(--muted);font-size:15px;line-height:1.5;display:block}
+
+footer{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;padding:24px 20px 32px;font-size:15px;color:var(--muted)}
+footer a{color:var(--ink-2);text-decoration:none;font-weight:600}
+footer a:hover{color:var(--green)}
+
+@media (max-width:640px){
+  .why{grid-template-columns:1fr}
+  .seg button{font-size:14px}
 }
-
-/* Sections: separated by space and light */
-section{scroll-margin-top:72px}
-.block{padding:clamp(64px,9vw,140px) 0 0}
-h1,h2{font-family:var(--display);font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
-h2{font-size:clamp(28px,3.4vw,44px);margin-bottom:16px}
-h3{font:600 17px/1.4 var(--sans);margin:0 0 6px}
-.lede{color:var(--muted);max-width:62ch;margin:0 0 36px}
-.two{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;align-items:start}
-.two>*{min-width:0}
-@media (min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}.two.wide-r{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
-
-/* ---------- Hero ---------- */
-.hero{position:relative;padding:20px 0 0}
-.hero::before{content:"";position:absolute;left:0;right:0;top:-64px;height:900px;pointer-events:none;
-  background:radial-gradient(ellipse 50% 55% at 24% 58%,rgb(242 182 90 / .10),transparent 70%)}
-.hero .grid{position:relative;display:grid;gap:24px}
-.hero h1{font-size:clamp(40px,6vw,84px);position:relative;z-index:1}
-@media (min-width:1000px){.hero h1{font-size:clamp(52px,4.8vw,72px)}.hero h1 em{display:block}}
-.hero h1 em{font-style:normal;color:var(--amber)}
-.hero .sub{margin:0 0 22px;color:var(--bone);font-size:17px;max-width:44ch}
-.hero .cta{display:flex;flex-wrap:wrap;gap:12px}
-@media (min-width:1000px){
-  .hero .grid{grid-template-columns:minmax(0,45fr) minmax(0,55fr);grid-template-areas:"h l" "h d" "m d";grid-template-rows:auto auto 1fr;gap:0 48px;align-items:start}
-  .hero h1{grid-area:h;padding-top:12px}
-  .hero .lead{grid-area:l;padding-top:20px;margin-bottom:28px}
-  .hero .monkey{grid-area:m;margin-top:-36px}
-  .hero .demo{grid-area:d}
-  .hero #c43{margin-left:28px}.hero #c44{margin-left:10px}
-}
-/* The monkey.
-   SLOT: commissioned "monkey with baton" illustration. Replace the <img> in .monkey with the
-   commissioned art (transparent WebP/PNG, 1200 x 1200, monkey facing right, baton hand in the
-   upper-right quarter) and set data-hand-x / data-hand-y to the baton tip as fractions of the
-   image. Open the page with ?slot to see the slot's bounds. Until then the painting stays. */
-.monkey{position:relative;margin:0;aspect-ratio:1/1;width:100%;max-width:620px;isolation:isolate}
-.monkey img{width:100%;height:100%;object-fit:cover;filter:saturate(.88) brightness(.86) contrast(1.04);
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 74%,transparent 100%),linear-gradient(to right,transparent 0,#000 10%,#000 92%,transparent 100%);
-  -webkit-mask-composite:source-in;
-  mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 74%,transparent 100%),linear-gradient(to right,transparent 0,#000 10%,#000 92%,transparent 100%);
-  mask-composite:intersect}
-.monkey::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;
-  background:radial-gradient(ellipse 46% 52% at 46% 34%,rgb(242 182 90 / .26),rgb(242 182 90 / 0) 70%),
-             linear-gradient(to right,rgb(20 23 15 / .35),rgb(20 23 15 / 0) 30%,rgb(20 23 15 / 0) 80%,rgb(20 23 15 / .25))}
-.show-slot .monkey{outline:2px solid var(--amber);outline-offset:4px}
-.show-slot .monkey::before{content:"Slot: commissioned monkey with baton, 1200 × 1200 (see the comment in the source)";position:absolute;left:8px;top:8px;z-index:2;background:var(--jungle);color:var(--amber);font:600 13px var(--sans);padding:6px 10px;border-radius:999px}
-
-/* Hero demo: the real task cards */
-.demo{display:grid;gap:12px}
-.caption{margin:0 0 4px;color:var(--muted);font-size:15px;line-height:1.5;min-height:3em}
-.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;transition:box-shadow .4s var(--ease),border-color .4s var(--ease)}
-.card.asking{border-color:rgb(242 182 90 / .7);box-shadow:0 0 0 1px rgb(242 182 90 / .35),0 0 36px rgb(242 182 90 / .16)}
-.card header{display:flex;align-items:baseline;gap:10px}
-.card .id{font:600 15px var(--sans);color:var(--muted)}
-.card .title{font:600 15px var(--sans);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card .agent{font:400 13px var(--sans);color:var(--muted);white-space:nowrap}
-.card .agent i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px rgb(242 182 90 / .8);margin-right:7px;vertical-align:1px}
-.card.asking .agent i{background:var(--fur);box-shadow:none}
-.card.done .agent i{background:var(--bone);box-shadow:none}
-@media (max-width:599px){.card header{flex-wrap:wrap;gap:2px 10px}.card .id{order:-2}.card .agent{order:-1;margin-left:auto}.card .title{white-space:normal;flex-basis:100%}}
-.hero .now{display:flex;align-items:center;gap:10px;margin:10px 0 0;font:400 13px var(--mono);min-height:26px}
-.hero .verb{flex:none;font:600 13px var(--mono);padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--bone)}
-.hero .verb.ask{background:var(--fur);color:var(--jungle)}
-.hero .tgt{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ask{margin:12px 0 2px}
-.ask[hidden],.reply[hidden]{display:none}
-.ask .q{margin:0 0 10px;font:600 17px var(--sans)}
-.opts{display:flex;gap:8px;flex-wrap:wrap}
-.opts button{min-width:56px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--bone);font:600 15px var(--mono);transition:box-shadow .25s var(--ease),border-color .25s var(--ease)}
-.opts button:hover,.opts button.pick{border-color:var(--amber);box-shadow:var(--glow)}
-.reply{margin:8px 0 0;font:400 13px var(--mono);color:var(--muted)}
-.reply b{color:var(--bone);font-weight:600}
-.hero .lanes{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.hero .lanes li{display:flex;flex-direction:column;gap:1px}
-.hero .lanes span{display:flex;align-items:center;gap:5px;font:400 13px var(--mono);color:var(--muted)}
-.hero .lanes span i{width:7px;height:7px;flex:none}
-.hero .lanes b{font:600 15px var(--mono);color:var(--bone);font-variant-numeric:tabular-nums}
-.card footer{display:flex;gap:14px;margin-top:8px;font:400 13px var(--mono);color:var(--muted)}
-.card footer .state{font:400 13px var(--sans);color:var(--muted);margin-right:auto}
-.card.done footer .state{color:var(--bone)}
-.demo-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
-.demo-foot .spend{font:400 13px var(--mono);margin-right:auto}
-.demo-foot .spend b{color:var(--bone);font-weight:600}
-.link-btn{background:none;border:0;color:var(--muted);font:400 15px var(--sans);min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
-.link-btn:hover{color:var(--bone)}
-.link-btn[hidden]{display:none}
-.cue{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
-.cue path{fill:none;stroke:var(--amber);stroke-width:1.25;stroke-linecap:round;opacity:0;transition:opacity .4s var(--ease)}
-.cue.on path{opacity:.85;transition:opacity .25s var(--ease),stroke-dashoffset 1.2s var(--ease)}
-
-/* ---------- Feature lists ---------- */
-.feats{display:grid;gap:16px}
-.feat{border:1px solid var(--line);border-radius:14px;padding:20px 18px;background:var(--panel);transition:box-shadow .3s var(--ease),border-color .3s var(--ease)}
-.feat:hover{border-color:var(--muted)}
-.feat p{margin:0;color:var(--muted);font-size:15px}
-@media (min-width:700px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1000px){.feats{grid-template-columns:repeat(3,minmax(0,1fr))}.feats.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.mini{height:80px;margin-bottom:16px;border-radius:10px;background:var(--jungle);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 10px;font:400 13px var(--mono)}
-.plate{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font:600 13px var(--sans);background:var(--panel)}
-ul.req{margin:0 0 16px;padding:0;list-style:none}
-ul.req li{padding:8px 0 8px 22px;color:var(--muted);position:relative}
-ul.req li strong{color:var(--bone)}
-ul.req li::before{content:"";position:absolute;left:3px;top:18px;width:7px;height:7px;border-radius:50%;background:var(--muted)}
-ul.req.pick{margin:32px 0 0;max-width:72ch}
-
-/* ---------- Orchestration: the pit. Each card has its own player; the conductor cues one at a time ---------- */
-.ob-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
-.ob-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.ob-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 16px 22px;transition:border-color .5s var(--ease),box-shadow .5s var(--ease);outline:none}
-.ob-card.on{border-color:rgb(242 182 90 / .7);box-shadow:0 0 0 1px rgb(242 182 90 / .35),0 24px 60px -30px rgb(242 182 90 / .45)}
-.ob-card:focus-visible{box-shadow:0 0 0 2px var(--amber)}
-.ob-card h3{font:600 17px/1.3 var(--sans);margin:18px 4px 8px}
-.ob-card p{color:var(--muted);margin:0 4px;font-size:15px}
-.ob-vis{position:relative;border-radius:12px;overflow:hidden;background:#141a10;aspect-ratio:400/170}
-.ob-vis svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ob-card.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px;align-items:center}
-.ob-card.wide h3{margin-top:4px}
-.ob-tag{font:600 13px/1 var(--sans);color:var(--jungle);background:var(--fur);border-radius:999px;padding:4px 9px;margin-left:8px;vertical-align:2px}
-.ob-cond{position:sticky;top:84px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
-.ob-stage{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:radial-gradient(60% 50% at 50% 62%,rgb(242 182 90 / .22),transparent 70%),#141a10}
-.ob-stage svg{position:absolute;inset:0;width:100%;height:100%}
-.ob-cond h3{font:400 26px/1.1 var(--display);margin:16px 4px 4px}
-.ob-now{margin:0 4px;color:var(--muted);font-size:15px}
-.ob-now b{color:var(--amber);font-weight:600}
-.ob-hint{margin:10px 4px 0;color:var(--muted);font-size:15px}
-#orchestration svg .lbl{font:400 13px var(--sans);fill:var(--muted)}
-#orchestration svg .mono{font:400 13px var(--mono);fill:var(--muted)}
-#orchestration svg .mono.b{fill:var(--bone)}#orchestration svg .mono.f,#orchestration svg tspan.f{fill:var(--fur-text)}#orchestration svg .mono.a,#orchestration svg tspan.a{fill:var(--amber)}
-#orchestration .pill rect{fill:#1b2216;stroke:var(--line);stroke-width:1.2;transition:stroke .4s}
-#orchestration .pill text{font:600 14px var(--sans);fill:var(--bone)}
-#orchestration .pill.on rect{stroke:var(--amber)}
-#orchestration .ob-chip{transition:transform .7s var(--ease),opacity .5s var(--ease)}
-#orchestration .ob-chip rect{fill:#1b2216;stroke:var(--line);stroke-width:1.2}
-#orchestration .ob-chip text{font:400 13px var(--mono);fill:var(--muted)}
-#orchestration .ob-chip.on rect{stroke:var(--amber);fill:rgb(242 182 90 / .1)}#orchestration .ob-chip.on text{fill:var(--bone)}
-#orchestration .fade{transition:opacity .45s var(--ease),transform .45s var(--ease)}
-@media (max-width:980px){.ob-grid{grid-template-columns:1fr}.ob-cond{position:static;order:-1;display:grid;grid-template-columns:180px minmax(0,1fr);gap:4px 18px;align-items:center}.ob-cond h3{margin-top:0}.ob-stage{grid-row:span 3}}
-@media (max-width:640px){.ob-cards{grid-template-columns:1fr}.ob-card.wide{grid-template-columns:1fr}.ob-cond{grid-template-columns:120px minmax(0,1fr)}.ob-cond h3{font-size:22px}.ob-hint{display:none}}
-
-/* ---------- Watch: node and terminal (the app's canvas node) ---------- */
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px;background:var(--panel)}
-.seg button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:600 15px var(--sans)}
-.seg button[aria-pressed=true]{background:var(--panel2);color:var(--bone);box-shadow:0 0 0 1px var(--line)}
-.switch{margin-bottom:16px}
-.node{border:1px solid var(--line);border-radius:14px;background:var(--panel);max-width:480px;height:440px;display:flex;flex-direction:column;overflow:hidden}
-.nbar{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-bottom:1px solid var(--line);font:600 15px var(--sans)}
-.nbar .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nbar .ag{font:400 13px var(--sans);color:var(--muted)}
-.led{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber);flex-shrink:0}
-.led.live{animation:led 1.6s ease-in-out infinite}
-.node.fin .led{background:var(--bone);box-shadow:none}
-@keyframes led{50%{opacity:.35}}
-.nbody{flex:1;display:flex;flex-direction:column;gap:12px;padding:14px;min-height:0}
-.node .now{display:flex;gap:12px;min-height:56px;align-items:center}
-.glyph{width:52px;height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;background:var(--jungle);color:var(--bone)}
-.glyph svg *{transform-box:fill-box;transform-origin:center}
-.g-bob{animation:g-bob 1.4s ease-in-out infinite}
-.g-squash{animation:g-squash 1.6s ease-in-out infinite}
-.g-orbit{transform-box:view-box!important;transform-origin:16px 16px!important;animation:g-spin 2.4s linear infinite}
-.g-blink{animation:led 1s ease-in-out infinite}
-.g-fill{transform-origin:left center!important;animation:g-fill 1.8s var(--ease) infinite}
-.g-draw{transform-origin:left center!important;animation:g-fill 1.4s ease-in-out infinite alternate}
-.g-dot{animation:g-pulse 1.2s ease-in-out infinite}.g-dot2{animation-delay:.2s}.g-dot3{animation-delay:.4s}
-.g-rise{animation:g-rise 1.3s ease-in infinite}
-@keyframes g-bob{50%{transform:translateY(-3px)}}
-@keyframes g-squash{50%{transform:scaleX(.2)}}
-@keyframes g-spin{to{transform:rotate(360deg)}}
-@keyframes g-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes g-pulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
-@keyframes g-rise{from{transform:translateY(5px);opacity:0}30%{opacity:1}to{transform:translateY(-5px);opacity:0}}
-.node .verb{font:600 13px var(--mono);margin:2px 0;color:var(--bone)}
-.node .tgt{font:400 13px var(--mono);color:var(--muted);margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.node .lanes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
-.node .lanes li{display:flex;align-items:center;gap:8px;font:400 13px/18px var(--mono)}
-.node .lanes .ln-n{width:48px;color:var(--muted)}
-.node .lanes .ln-c{width:20px;text-align:right}
-.node .lanes .blk{display:flex;gap:3px}
-.blk i{width:9px;height:9px;border-radius:2px;opacity:.85}
-.blk i.new{opacity:1;animation:fade .3s var(--ease)}
-@keyframes fade{from{opacity:0}}
-.fin-box{display:flex;flex-direction:column;gap:8px}
-.fgrid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;margin:0}
-.fgrid div{padding:4px 10px;border-right:1px solid var(--line)}
-.fgrid div:last-child{border:0}
-.fgrid dt{font:400 13px var(--sans);color:var(--muted)}
-.fgrid dd{margin:0;font:600 13px var(--mono)}
-.touched{flex:1;min-height:0;overflow:hidden}
-.touched .tl{margin:0;font:400 13px var(--sans);color:var(--muted)}
-.touched ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}
-.touched li{display:flex;gap:8px;align-items:center;font:400 13px var(--mono);animation:slide .3s var(--ease);white-space:nowrap;overflow:hidden}
-@keyframes slide{from{opacity:0;transform:translateY(6px)}}
-.badge{width:18px;height:18px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;font:600 13px var(--mono)}
-.badge.R{background:var(--panel2);color:var(--bone)}
-.badge.W{background:var(--panel2);color:var(--fur-text)}
-.nfoot{display:flex;gap:14px;font:400 13px var(--mono);color:var(--muted)}
-.nfoot span:last-child{margin-left:auto}
-.term{background:#0E110A;color:var(--bone);border:1px solid var(--line);border-radius:14px;max-width:480px;height:440px;padding:14px;font:400 13px/1.6 var(--mono);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
-.term[hidden],.node[hidden]{display:none}
-.term p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.term .d{color:var(--muted)}.term .o{color:var(--amber)}.term .g{color:var(--bone)}
-
-/* ---------- Security map ---------- */
-.map svg{width:100%;height:auto;max-width:480px;display:block;margin:0 auto}
-.map .bx{fill:var(--panel);stroke:var(--line);stroke-width:1.2;transition:fill .3s var(--ease),stroke .3s var(--ease)}
-.map .bx.seal{fill:none;stroke:var(--muted);stroke-width:1.5}
-.map .srv{fill:none;stroke:var(--line);stroke-width:1.2}
-.map .t{fill:var(--bone);font:600 11px var(--sans)}
-.map .s{fill:var(--muted);font:400 10px var(--sans)}
-.map path.ln{fill:none;stroke:var(--line);stroke-width:2}
-.map path.ln.on{stroke:var(--amber);stroke-width:2}
-.map .hot .bx{fill:#2A2B19;stroke:var(--amber)}
-.map .pk{fill:var(--amber)}
-.map .blk-x{opacity:0}
-.map .blk-x.show{opacity:1}
-.map .blk-x text{fill:var(--fur-text);font:600 10px var(--mono)}
-.map .proxy.deny .bx{fill:#2E2016;stroke:var(--fur-text)}
-ol.hops{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-ol.hops button{display:flex;gap:12px;width:100%;text-align:left;border:0;border-radius:10px;background:none;padding:10px 12px;min-height:48px;align-items:center;color:var(--muted);transition:background .25s var(--ease),color .25s var(--ease)}
-ol.hops button b{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
-ol.hops button:hover{color:var(--bone)}
-ol.hops button[aria-current=step]{background:var(--panel);color:var(--bone)}
-ol.hops button[aria-current=step] b{background:var(--amber);box-shadow:0 0 8px var(--amber)}
-.hopdesc{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0 0;min-height:104px;color:var(--bone);background:var(--panel)}
-.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}
-
-/* ---------- Install ---------- */
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-.tabs button{flex:1 1 200px;min-height:48px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font:600 15px/1.3 var(--sans);text-align:center;transition:box-shadow .25s var(--ease),color .25s var(--ease)}
-.tabs button:hover{color:var(--bone)}
-.tabs button[aria-selected=true]{background:var(--panel);color:var(--bone);border-color:rgb(242 182 90 / .6);box-shadow:var(--glow)}
-.panel{border:1px solid var(--line);border-radius:14px;padding:20px 18px;background:var(--panel)}
-.cmd{position:relative;display:flex;align-items:stretch;border-radius:10px;background:var(--jungle);margin:0 0 18px;border:1px solid var(--line)}
-.cmd code{flex:1;min-width:0;overflow-x:auto;padding:14px;font:400 13px/1.6 var(--mono);white-space:nowrap;color:var(--bone);background:none;border-radius:0}
-.cmd code::before{content:"$ ";color:var(--muted)}
-.cmd button{margin:6px;border:0;border-radius:999px;background:var(--fur);color:var(--jungle);font:600 15px var(--sans);padding:0 16px;min-width:90px;min-height:44px;transition:box-shadow .25s var(--ease)}
-.cmd button:hover{box-shadow:var(--glow)}
-.cmd button.done{background:var(--panel2);color:var(--bone)}
-.doc{font:600 15px var(--sans);margin:0}
-.scroll{overflow-x:auto;margin-top:36px}
-table.cmp{width:100%;min-width:560px;border-collapse:collapse;font-size:15px}
-.cmp caption{text-align:left;padding:0 0 10px;caption-side:top;font:400 22px var(--display);color:var(--bone)}
-.cmp th,.cmp td{text-align:left;padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
-.cmp thead th{font:600 15px var(--sans);color:var(--bone)}
-.cmp tbody th{font:400 15px var(--sans);color:var(--muted);width:20%}
-.cmp td{color:var(--bone)}
-
-/* ---------- Footer ---------- */
-footer{margin-top:clamp(64px,9vw,140px);border-top:1px solid var(--line)}
-footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;padding-top:28px;padding-bottom:40px}
-footer img{width:56px;height:56px;border-radius:50%}
-footer nav{display:flex;flex-wrap:wrap;gap:0 20px}
-footer nav a{font:400 15px var(--sans);color:var(--muted);padding:12px 0;display:inline-block;text-decoration:none}
-footer nav a:hover{color:var(--bone)}
-footer .mit{margin-left:auto;font:400 15px var(--sans);color:var(--muted)}
-
-.off *,.off *::before,.off *::after{animation-play-state:paused!important}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.cue{display:none}}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="#top"><img src="docs/brand/jungle-monkey-stamp-192.jpg" alt="" width="32" height="32">Jungle Monkey</a>
-    <nav aria-label="Site">
-      <a href="#agents">Agents</a>
-      <a href="#watch">Demo</a>
-      <a href="#keys">Security</a>
-      <a href="#install">Install</a>
-      <a href="https://github.com/AndrewSl105/jungle_monkey">GitHub</a>
-    </nav>
-  </div>
-</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <filter id="jm-soft" x="-10%" y="-10%" width="120%" height="125%" color-interpolation-filters="sRGB">
+    <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17201A" flood-opacity=".18"/></filter>
+  <linearGradient id="jm-shirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d9d6"/><stop offset=".35" stop-color="#fafaf8"/><stop offset="1" stop-color="#bdbdb8"/></linearGradient>
+  <linearGradient id="jm-silk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a40"/><stop offset=".5" stop-color="#0c0c0f"/><stop offset="1" stop-color="#232328"/></linearGradient>
+</defs></svg>
 
-<main id="main">
-<section class="hero" id="top" aria-labelledby="hero-h">
-  <svg class="cue" id="cue" aria-hidden="true"><path id="cue-path" d=""/></svg>
-  <div class="wrap">
-    <div class="grid">
-      <h1 id="hero-h">Herding coding agents is my job. <em>Yours is reading the PR.</em></h1>
-      <div class="lead">
-        <p class="sub">Jungle Monkey runs coding agents in sealed containers on your own server and hands their work back to you as branches or pull requests.</p>
-        <div class="cta">
-          <a class="btn go" href="#install">Install</a>
-          <a class="btn" href="https://github.com/AndrewSl105/jungle_monkey">GitHub</a>
-        </div>
-      </div>
-      <!-- SLOT: commissioned "monkey with baton" illustration (see .monkey in the CSS). -->
-      <figure class="monkey" id="monkey" data-slot="commissioned-conductor" data-hand-x="0.845" data-hand-y="0.125">
-        <img src="docs/brand/jungle-monkey-hero.webp" width="1200" height="1200" alt="The Jungle Monkey, an orange-brown monkey crouched on a branch, looking straight at you" fetchpriority="high">
-      </figure>
-      <div class="demo" role="group" aria-label="Live demo: three agents running side by side">
-        <p class="caption" id="caption" aria-live="polite"></p>
-        <article class="card" id="c42" aria-label="Task 42, Claude Code: Retry webhook deliveries">
-          <header><span class="id">#42</span><span class="title">Retry webhook deliveries</span><span class="agent"><i></i>Claude Code</span></header>
-          <p class="now"><span class="verb"></span><span class="tgt"></span></p>
-          <div class="ask" hidden>
-            <p class="q">Retry limit: 3, 5 or 10?</p>
-            <div class="opts" role="group" aria-label="Answer Claude Code">
-              <button type="button" data-n="3">3</button><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button>
-            </div>
-          </div>
-          <p class="reply" hidden></p>
-          <ul class="lanes"></ul>
-          <footer><span class="state"></span><span class="cost"></span><span class="time"></span></footer>
-        </article>
-        <article class="card" id="c43" aria-label="Task 43, Codex: Add CSV export to tables">
-          <header><span class="id">#43</span><span class="title">Add CSV export to tables</span><span class="agent"><i></i>Codex</span></header>
-          <p class="now"><span class="verb"></span><span class="tgt"></span></p>
-          <ul class="lanes"></ul>
-          <footer><span class="state"></span><span class="cost"></span><span class="time"></span></footer>
-        </article>
-        <article class="card" id="c44" aria-label="Task 44, Cursor: Upgrade ESLint to v9">
-          <header><span class="id">#44</span><span class="title">Upgrade ESLint to v9</span><span class="agent"><i></i>Cursor</span></header>
-          <p class="now"><span class="verb"></span><span class="tgt"></span></p>
-          <ul class="lanes"></ul>
-          <footer><span class="state"></span><span class="cost"></span><span class="time"></span></footer>
-        </article>
-        <div class="demo-foot">
-          <span class="spend">This month <b id="spend">$11.82</b> of $40.00</span>
-          <button type="button" class="link-btn" id="hero-pause">Pause demo</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+<main>
+  <div class="stage"><svg id="conductor" viewBox="0 0 300 300" role="img" aria-label="A chimp in white tie waving a conductor's baton"></svg></div>
+  <h1>Jungle Monkey</h1>
+  <p class="sub">Runs Claude Code, Codex and Cursor side by side in sealed containers on your own server or computer, and hands their work back as a branch or a pull request.</p>
 
-<section class="block" id="agents" aria-labelledby="agents-h">
-  <div class="wrap">
-    <h2 id="agents-h">Any agent</h2>
-    <p class="lede">Each agent runs through its own SDK in the same sealed container, reports into the same timeline, gets the same skills and MCP tools, and delivers the same way.</p>
-    <div class="feats">
-      <article class="feat">
-        <div class="mini" aria-hidden="true"><span class="plate">Claude Code</span><span class="stamp ask">Asks you</span></div>
-        <h3>Claude Code</h3>
-        <p>Through the Claude Agent SDK, with an API key or your Claude subscription. Stops to ask when it needs a decision, and reports its own cost (API-equivalent on a subscription).</p>
-      </article>
-      <article class="feat">
-        <div class="mini" aria-hidden="true"><span class="plate">Codex</span><span class="stamp">≈$0.18</span></div>
-        <h3>Codex</h3>
-        <p>Through the OpenAI Codex SDK. Makes its own choices and lists open questions in the summary; its cost is estimated from the price table you can edit.</p>
-      </article>
-      <article class="feat">
-        <div class="mini" aria-hidden="true"><span class="plate">Cursor</span><span class="stamp">≈$0.11</span></div>
-        <h3>Cursor</h3>
-        <p>Through the Cursor SDK. Like Codex, it decides on its own and lists open questions at the end, with an estimated cost.</p>
-      </article>
+  <section class="install" aria-label="Install">
+    <div class="seg" role="tablist" aria-label="Ways to install">
+      <button type="button" role="tab" id="tab-docker" aria-controls="pane-docker" aria-selected="true">Docker</button>
+      <button type="button" role="tab" id="tab-npx" aria-controls="pane-npx" aria-selected="false" tabindex="-1">npx</button>
+      <button type="button" role="tab" id="tab-script" aria-controls="pane-script" aria-selected="false" tabindex="-1">Server script</button>
     </div>
-    <ul class="req pick">
-      <li><strong>Pick per project or per task.</strong> A project has a default agent and any task can override it, so one project can mix providers. Schedules pick theirs too.</li>
-      <li><strong>Keys stay yours.</strong> Provider keys live on your own hosts: the server's <code>.env</code>, the OS keychain for <code>npx jungle-monkey</code>, the macOS Keychain on a computer you add. A run gets only its own agent's key.</li>
-    </ul>
-  </div>
-</section>
+    <div class="pane" role="tabpanel" id="pane-docker" aria-labelledby="tab-docker">
+      <div class="cmd"><code>docker compose -f docker-compose.deploy.yml up -d</code><button type="button" class="copy">Copy</button></div>
+      <p class="note">Self-hosted on any box with Docker: Caddy, the web app, the server, Postgres and a Docker socket proxy. <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/docs/DEPLOY.md#manual-setup">Setup guide</a></p>
+    </div>
+    <div class="pane" role="tabpanel" id="pane-npx" aria-labelledby="tab-npx" hidden>
+      <div class="cmd"><code>npx jungle-monkey</code><button type="button" class="copy">Copy</button></div>
+      <p class="note">On your laptop in a minute. Needs Docker and an agent login; works with repos on your disk and stops when the computer sleeps. <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/docs/LOCAL.md">Local mode</a></p>
+    </div>
+    <div class="pane" role="tabpanel" id="pane-script" aria-labelledby="tab-script" hidden>
+      <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/AndrewSl105/jungle_monkey/main/deploy/install.sh | sh</code><button type="button" class="copy">Copy</button></div>
+      <p class="note">A small Linux VPS running 24/7, with your own GitHub App, phone and Telegram access. Run it again to update. <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/docs/DEPLOY.md#quick-setup">Quick setup</a></p>
+    </div>
+  </section>
 
-<section class="block" id="orchestration" aria-labelledby="orch-h">
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-    <filter id="ob-rim" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-      <feColorMatrix in="SourceGraphic" type="matrix" values="1.1 .05 0 0 .02  .03 1.02 0 0 .01  0 0 .86 0 0  0 0 0 1 0" result="g"/>
-      <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="b"/><feFlood flood-color="#F2B65A" flood-opacity=".32"/><feComposite in2="b" operator="in" result="glow"/>
-      <feMerge><feMergeNode in="glow"/><feMergeNode in="g"/></feMerge></filter>
-    <radialGradient id="ob-pool"><stop offset="0" stop-color="#F2B65A" stop-opacity=".26"/><stop offset="1" stop-color="#F2B65A" stop-opacity="0"/></radialGradient>
-    <linearGradient id="ob-shirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d4ca"/><stop offset=".35" stop-color="#f6f2ea"/><stop offset="1" stop-color="#b9b2a6"/></linearGradient>
-    <linearGradient id="ob-silk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a40"/><stop offset=".5" stop-color="#0c0c0f"/><stop offset="1" stop-color="#232328"/></linearGradient>
-  </defs></svg>
-  <div class="wrap">
-    <h2 id="orch-h">Orchestration</h2>
-    <p class="lede">A queue in front of every agent, limits on what runs at once and what it may spend, and loops that bring a task home.</p>
-    <div class="ob-grid">
-      <div class="ob-cards">
-        <article class="ob-card" tabindex="0" data-k="queue">
-          <div class="ob-vis"><svg viewBox="0 0 400 170" role="img" aria-label="A chimp pushes queued tasks into two free server slots"></svg></div>
-          <h3>Queue and concurrency</h3>
-          <p>Tasks queue and start when their host has a free slot: the server runs up to <code>MAX_CONCURRENT_TASKS</code> at once (default 2), each computer you add has its own limit (1–32). A schedule skips or queues a firing while its last task still runs.</p>
-        </article>
-        <article class="ob-card" tabindex="0" data-k="hosts">
-          <div class="ob-vis"><svg viewBox="0 0 400 170" role="img" aria-label="A chimp watches a task hop between the server and a Mac"></svg></div>
-          <h3>Server or your computers</h3>
-          <p>Add a Mac in Settings → Computers (it runs <code>fleetpocket-node</code> with its own Docker and agent keys, and only connects out), then choose per project or per task where a task runs.</p>
-        </article>
-        <article class="ob-card" tabindex="0" data-k="budget">
-          <div class="ob-vis"><svg viewBox="0 0 400 170" role="img" aria-label="A chimp tosses coins into a monthly budget bar that warns at 80 percent"></svg></div>
-          <h3>Budgets and costs</h3>
-          <p>Every run's tokens and cost: reported by Claude, estimated for Codex and Cursor (<code>≈$0.84</code>). Totals by project, agent and day with a CSV export. Monthly caps per project, schedule or overall hold new runs at 100%, with a notice at 80% and a one-tap "Start anyway".</p>
-        </article>
-        <article class="ob-card" tabindex="0" data-k="ci">
-          <div class="ob-vis"><svg viewBox="0 0 400 170" role="img" aria-label="A chimp hammers on a failing test until CI turns green"></svg></div>
-          <h3>CI auto-fix</h3>
-          <p>Off until you turn it on, globally or per project. Then a failing check on a Jungle Monkey PR starts a minimal fix from the trimmed CI logs, up to a few attempts and within a budget. A fix that touches CI config or tests waits for your OK.</p>
-        </article>
-        <article class="ob-card" tabindex="0" data-k="mcp">
-          <div class="ob-vis"><svg viewBox="0 0 400 170" role="img" aria-label="A chimp guards the MCP gateway and refuses a drop_table call"></svg></div>
-          <h3>MCP through the gateway</h3>
-          <p>MCP servers (Linear, Sentry, a database, any npm/pip package or image) per project or globally. The agent reaches them through a gateway that holds the credentials, enforces tool lists and call limits, and logs every call.</p>
-        </article>
-        <article class="ob-card" tabindex="0" data-k="loops">
-          <div class="ob-vis"><svg viewBox="0 0 400 170" role="img" aria-label="A chimp watches a scheduled task loop until its check passes"></svg></div>
-          <h3>Schedules and loops</h3>
-          <p>Start a task on a timetable with its own budget, or let a task loop until your check (<code>npm test</code>, <code>go test ./...</code>) passes; the PR or local branch arrives once, at the end.</p>
-        </article>
-        <article class="ob-card wide" tabindex="0" data-k="subs">
-          <div class="ob-vis"><svg viewBox="0 0 400 170" role="img" aria-label="A lead chimp hands work to explorer, test-runner and reviewer subagents"></svg></div>
-          <div>
-            <h3>Subagents <span class="ob-tag">Claude only</span></h3>
-            <p>Claude hands exploration and test runs to subagents on cheaper models, and a reviewer checks the diff. Their steps show up as "via explorer", their cost counts toward the run, and the same sandbox policy applies.</p>
-          </div>
-        </article>
-      </div>
-      <aside class="ob-cond" aria-label="Conductor">
-        <div class="ob-stage"><svg id="ob-condsvg" viewBox="0 0 300 300" role="img" aria-label="Chimp conductor in white tie with a baton"></svg></div>
-        <h3>The conductor</h3>
-        <p class="ob-now" aria-live="polite">Cueing <b id="ob-nowcue">Queue and concurrency</b></p>
-        <p class="ob-hint">Hover or focus a card to cue it yourself.</p>
-      </aside>
-    </div>
-  </div>
-</section>
-
-<section class="block" id="watch" aria-labelledby="watch-h">
-  <div class="wrap two wide-r">
-    <div>
-      <h2 id="watch-h">See every agent work</h2>
-      <p class="lede">The canvas puts every running task on one board as a live node, whichever agent runs it: what it is doing now, its activity lanes, the files it read (R) and wrote (W), its steps, cost and time. Flip a node to a plain terminal for the same run as log lines. Answer a question, send a follow-up, or restore a checkpoint and let the agent continue from there.</p>
-      <div class="seg switch" role="group" aria-label="View">
-        <button type="button" id="sw-term" aria-pressed="false">Terminal</button>
-        <button type="button" id="sw-node" aria-pressed="true">Node</button>
-      </div>
-      <p class="sr" id="node-live" aria-live="polite"></p>
-    </div>
-    <div>
-      <section class="node" id="node" aria-label="Task node #0042">
-        <div class="nbar"><span class="led live" id="n-led"></span><span class="tt">#42 Retry webhook deliveries</span><span class="ag">Claude Code</span></div>
-        <div class="nbody">
-          <div class="now"><span class="glyph" id="n-glyph" aria-hidden="true"></span><div style="min-width:0;flex:1"><p class="verb" id="n-verb">QUEUED</p><p class="tgt" id="n-tgt">waiting for a slot</p></div></div>
-          <div id="n-mid"></div>
-          <div class="touched"><p class="tl">Touched</p><ul id="n-files"></ul></div>
-          <div class="nfoot"><span id="n-step">Step 0</span><span id="n-cost">$0.00</span><span id="n-time">0s</span></div>
-        </div>
-      </section>
-      <div class="term" id="term" hidden aria-live="off" aria-label="Terminal view of task #0042"></div>
-    </div>
-  </div>
-</section>
-
-<section class="block" id="keys" aria-labelledby="keys-h">
-  <div class="wrap two">
-    <div>
-      <h2 id="keys-h">Sealed by design</h2>
-      <p class="lede">Whichever agent runs, it gets a folder, a prompt and its own provider key. No GitHub token, no Docker access, no host network. The GitHub and MCP credentials live outside its box. Tap a hop.</p>
-      <ol class="hops" id="hops"></ol>
-      <p class="hopdesc" id="hop-desc"></p>
-      <p class="sr" id="hop-live" aria-live="polite"></p>
-      <div class="ctl"><button type="button" class="btn sm" id="hop-play" aria-pressed="true">Pause tour</button></div>
-    </div>
-    <div class="map" id="map">
-      <svg viewBox="0 0 384 380" role="img" aria-labelledby="map-t">
-        <title id="map-t">System map: a sealed agent container holding only its own provider key; an egress proxy to allowed hosts; the MCP gateway to integrations; the publisher, which holds the GitHub token, to GitHub; the notifier to your phone.</title>
-        <rect class="srv" x="124" y="112" width="124" height="262"/>
-        <text class="s" x="128" y="370">Jungle Monkey server</text>
-        <rect class="bx seal" x="6" y="14" width="96" height="352"/>
-        <text class="t" x="12" y="30">Sealed</text><text class="t" x="12" y="44">container</text>
-        <g id="b-agent"><rect class="bx" x="16" y="56" width="76" height="46"/><text class="t" x="24" y="76">Agent</text><text class="s" x="24" y="90">own key only</text></g>
-        <g id="b-ws"><rect class="bx" x="16" y="296" width="76" height="46"/><text class="t" x="24" y="316">Workspace</text><text class="s" x="24" y="330">one repo</text></g>
-        <path class="ln" id="p-ws" d="M54 102 V296"/>
-        <g class="proxy" id="b-proxy"><rect class="bx" x="134" y="22" width="106" height="52"/><text class="t" x="140" y="42">Egress proxy</text><text class="s" x="140" y="58">allowlist</text></g>
-        <g class="blk-x" id="b-x"><text x="132" y="92">✕ tracker.example.net</text></g>
-        <g id="b-hosts"><rect class="bx" x="274" y="22" width="104" height="52"/><text class="t" x="280" y="42">Allowed</text><text class="s" x="280" y="58">npm, PyPI, API</text></g>
-        <g id="b-gw"><rect class="bx" x="134" y="120" width="106" height="52"/><text class="t" x="140" y="140">MCP gateway</text><text class="s" x="140" y="156">creds in memory</text></g>
-        <g id="b-int"><rect class="bx" x="274" y="120" width="104" height="52"/><text class="t" x="280" y="140">Tools</text><text class="s" x="280" y="156">Linear, Sentry</text></g>
-        <g id="b-pub"><rect class="bx" x="134" y="210" width="106" height="52"/><text class="t" x="140" y="230">Publisher</text><text class="s" x="140" y="246">holds GitHub key</text></g>
-        <g id="b-gh"><rect class="bx" x="274" y="210" width="104" height="52"/><text class="t" x="280" y="230">GitHub</text><text class="s" x="280" y="246">push, PR</text></g>
-        <g id="b-note"><rect class="bx" x="134" y="300" width="106" height="52"/><text class="t" x="140" y="320">Notifier</text><text class="s" x="140" y="336">Telegram bot</text></g>
-        <g id="b-phone"><rect class="bx" x="274" y="300" width="104" height="52"/><text class="t" x="280" y="320">Your phone</text><text class="s" x="280" y="336">answer, merge</text></g>
-        <path class="ln" id="p-c-proxy" d="M102 48 H134"/><path class="ln" id="p-proxy-hosts" d="M240 48 H274"/>
-        <path class="ln" id="p-c-gw" d="M102 146 H134"/><path class="ln" id="p-gw-int" d="M240 146 H274"/>
-        <path class="ln" id="p-c-pub" d="M102 236 H134"/><path class="ln" id="p-pub-gh" d="M240 236 H274"/>
-        <path class="ln" id="p-c-note" d="M102 326 H134"/><path class="ln" id="p-note-phone" d="M240 326 H274"/>
-        <rect class="pk" id="pk" x="-20" y="-20" width="9" height="9"/>
-      </svg>
-    </div>
-  </div>
-</section>
-
-<section class="block" id="install" aria-labelledby="install-h">
-  <div class="wrap">
-    <h2 id="install-h">Install</h2>
-    <p class="lede">Start on your laptop in a minute; move to a server when you want it running while you sleep.</p>
-    <div class="tabs" role="tablist" aria-label="Ways to install">
-      <button type="button" role="tab" id="tab-npx" aria-controls="panel-npx" aria-selected="true">On your computer (npx)</button>
-      <button type="button" role="tab" id="tab-curl" aria-controls="panel-curl" aria-selected="false" tabindex="-1">On a server (curl)</button>
-      <button type="button" role="tab" id="tab-self" aria-controls="panel-self" aria-selected="false" tabindex="-1">Self-hosted, your way</button>
-    </div>
-    <div class="panel" role="tabpanel" id="panel-npx" aria-labelledby="tab-npx" tabindex="0">
-      <div class="cmd"><code>npx jungle-monkey</code><button type="button" class="copy" aria-label="Copy the npx command">Copy</button></div>
-      <ul class="req">
-        <li>Works with repos on your disk and gives you a branch back; connect GitHub to push and open PRs.</li>
-        <li>Needs Docker and an agent login (Claude, Codex or Cursor).</li>
-        <li>Stops when the computer sleeps.</li>
-      </ul>
-      <p class="doc"><a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/docs/LOCAL.md">Local mode guide (LOCAL.md) →</a></p>
-    </div>
-    <div class="panel" role="tabpanel" id="panel-curl" aria-labelledby="tab-curl" tabindex="0" hidden>
-      <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/AndrewSl105/jungle_monkey/main/deploy/install.sh | sh</code><button type="button" class="copy" aria-label="Copy the server install command">Copy</button></div>
-      <ul class="req">
-        <li>A 24/7 server, with phone (PWA) and Telegram access.</li>
-        <li>Your own GitHub App, pull requests and CI.</li>
-        <li>Run it again to update; it keeps your <code>.env</code>.</li>
-      </ul>
-      <p class="doc"><a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/docs/DEPLOY.md#quick-setup">Server setup guide (DEPLOY.md) →</a></p>
-    </div>
-    <div class="panel" role="tabpanel" id="panel-self" aria-labelledby="tab-self" tabindex="0" hidden>
-      <div class="cmd"><code>docker compose -f docker-compose.deploy.yml up -d</code><button type="button" class="copy" aria-label="Copy the compose command">Copy</button></div>
-      <ul class="req">
-        <li><a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/deploy/docker-compose.deploy.yml"><code>docker-compose.deploy.yml</code></a>: Caddy, the web app, the server, Postgres and a Docker socket proxy.</li>
-        <li><a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/deploy/cloud-init.yaml"><code>deploy/cloud-init.yaml</code></a> for Hetzner or DigitalOcean.</li>
-        <li>Or the fully manual setup, to control every piece.</li>
-      </ul>
-      <p class="doc"><a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/docs/DEPLOY.md#manual-setup">Manual setup (DEPLOY.md) →</a></p>
-    </div>
-    <div class="scroll" tabindex="0" role="region" aria-label="Comparison of the three ways to install">
-    <table class="cmp">
-      <caption>Which install fits</caption>
-      <thead><tr><th scope="col"><span class="sr">Question</span></th><th scope="col">On your computer</th><th scope="col">On a server</th><th scope="col">Self-hosted</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Where it runs</th><td>your laptop or desktop, in your Docker</td><td>a small Linux VPS</td><td>wherever you put it</td></tr>
-        <tr><th scope="row">GitHub needed?</th><td>no: local repos get a branch back; connect GitHub for PRs</td><td>yes (your own GitHub App)</td><td>yes (your own GitHub App)</td></tr>
-        <tr><th scope="row">Phone access</th><td>not yet: use a server install</td><td>yes: PWA and Telegram</td><td>yes: PWA and Telegram</td></tr>
-        <tr><th scope="row">Runs 24/7</th><td>no, stops when the computer sleeps</td><td>yes</td><td>yes</td></tr>
-        <tr><th scope="row">Setup time</th><td>about a minute</td><td>about 10 minutes</td><td>as long as you like</td></tr>
-      </tbody>
-    </table>
-    </div>
-  </div>
-</section>
-
-<section class="block" id="anywhere" aria-labelledby="anywhere-h">
-  <div class="wrap">
-    <h2 id="anywhere-h">Steer from anywhere</h2>
-    <p class="lede">The same app runs in a browser, on the desktop canvas, on your phone and inside Telegram; phone and Telegram need a server install.</p>
-    <div class="feats four">
-      <article class="feat"><h3>Web</h3><p>The task list and the open task side by side: start, answer, follow up, merge.</p></article>
-      <article class="feat"><h3>Desktop canvas</h3><p>Every running task as a live node on one board, grouped by the machine it runs on.</p></article>
-      <article class="feat"><h3>Phone PWA</h3><p>Laid out for one hand. With the Ideas board turned on, drop in ideas (voice notes with a speech-to-text provider) and turn a card into a task.</p></article>
-      <article class="feat"><h3>Telegram</h3><p>An optional bot and Mini App that ping you when an agent asks something.</p></article>
-    </div>
-  </div>
-</section>
+  <ul class="why" aria-label="Why use it">
+    <li><b>Several agents at once</b><span>Queue tasks for Claude Code, Codex and Cursor and let them run in parallel while you do something else.</span></li>
+    <li><b>Sealed and on a budget</b><span>Each run gets its own container with no Docker access and no GitHub token, and stops at the spend limit you set.</span></li>
+    <li><b>Answer from anywhere</b><span>When an agent asks a question, reply from the browser, your phone or Telegram, then review the pull request.</span></li>
+  </ul>
 </main>
 
 <footer>
-  <div class="wrap">
-    <img src="docs/brand/jungle-monkey-stamp-192.jpg" alt="Jungle Monkey stamp" width="72" height="72" loading="lazy" decoding="async">
-    <nav aria-label="Footer">
-      <a href="https://github.com/AndrewSl105/jungle_monkey">GitHub</a>
-      <a href="https://github.com/AndrewSl105/jungle_monkey#docs">Docs</a>
-      <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/docs/DEPLOY.md">Setup guide</a>
-      <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/docs/LOCAL.md">Local mode</a>
-      <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/LICENSE">License</a>
-    </nav>
-    <span class="mit">MIT licence</span>
-  </div>
+  <a href="https://github.com/AndrewSl105/jungle_monkey">GitHub</a>
+  <a href="https://github.com/AndrewSl105/jungle_monkey#docs">Docs</a>
+  <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/LICENSE">MIT licence</a>
 </footer>
+
 <script>
-(function () {
-'use strict'
-var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-function $(id) { return document.getElementById(id) }
-function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e }
-
-// One rAF loop for every demo; a demo only ticks while its section is on screen.
-var demos = [], raf = 0, last = 0
-function Demo(node, frame) {
-  var d = { node: node, vis: false, hold: false, now: 0, q: [], frame: frame }
-  d.after = function (ms, fn) { d.q.push({ t: d.now + ms, fn: fn }) }
-  d.clear = function () { d.q = [] }
-  // Off screen or held (a Pause button): no ticks, CSS animations paused.
-  d.sync = function () { d.node.classList.toggle('off', !d.vis || d.hold); start() }
-  demos.push(d)
-  io.observe(node)
-  return d
-}
-var io = new IntersectionObserver(function (es) {
-  es.forEach(function (e) {
-    demos.forEach(function (d) { if (d.node === e.target) { d.vis = e.isIntersecting; d.sync() } })
-  })
-  start()
-}, { rootMargin: '80px' })
-function start() {
-  if (raf || document.hidden || !demos.some(function (d) { return d.vis && !d.hold })) return
-  last = 0; raf = requestAnimationFrame(loop)
-}
-function loop(ts) {
-  raf = 0
-  var dt = last ? Math.min(ts - last, 64) : 16, any = false
-  last = ts
-  demos.forEach(function (d) {
-    if (!d.vis || d.hold) return
-    any = true
-    d.now += dt
-    for (var guard = 0; guard < 20; guard++) {
-      var i = -1
-      for (var j = 0; j < d.q.length; j++) if (d.q[j].t <= d.now && (i < 0 || d.q[j].t < d.q[i].t)) i = j
-      if (i < 0) break
-      d.q.splice(i, 1)[0].fn()
-    }
-    if (d.frame) d.frame(dt, d.now)
-  })
-  if (any && !document.hidden) raf = requestAnimationFrame(loop)
-}
-document.addEventListener('visibilitychange', start)
-
-// Polite announcements, at most one every 1.5 s (last one wins).
-function Live(node) {
-  var lastT = 0, text = '', timer = 0
-  return function (t) {
-    text = t
-    if (timer) return
-    timer = setTimeout(function () { timer = 0; lastT = Date.now(); node.textContent = text }, Math.max(0, lastT + 1500 - Date.now()))
-  }
-}
-function setStamp(s, cls, text) { s.className = 'stamp ' + cls; s.textContent = text }
-var NS = 'http://www.w3.org/2000/svg'
-var G = {
-  read: '<path d="M4 10h9l2 3h13v14H4z"/><g class="g-bob"><path d="M10 4h12v12H10z" fill="var(--jungle)"/><path d="M13 8h6M13 11h6"/></g>',
-  web: '<circle cx="16" cy="16" r="10"/><ellipse class="g-squash" cx="16" cy="16" rx="5" ry="10"/><path d="M6 16h20"/><g class="g-orbit"><circle cx="16" cy="3" r="2" fill="var(--amber)" stroke="none"/></g>',
-  test: '<path d="M3 12h26v8H3z"/><path class="g-fill" d="M5 16h22" stroke="var(--amber)" stroke-width="4" stroke-linecap="butt"/>',
-  shell: '<path d="M3 6h26v20H3z"/><path d="M8 12l4 4-4 4"/><path class="g-blink" d="M15 21h7"/>',
-  edit: '<path d="M8 21l13-13 4 4-13 13H8z"/><path class="g-draw" d="M4 29h24" stroke="var(--amber)"/>',
-  ask: '<path d="M11 12a5 5 0 1 1 7.5 4.3c-1.6.9-2.5 1.7-2.5 3.7"/><circle class="g-blink" cx="16" cy="25.5" r="1.6" fill="currentColor" stroke="none"/>',
-  think: '<circle class="g-dot" cx="8" cy="16" r="2.5" fill="currentColor" stroke="none"/><circle class="g-dot g-dot2" cx="16" cy="16" r="2.5" fill="currentColor" stroke="none"/><circle class="g-dot g-dot3" cx="24" cy="16" r="2.5" fill="currentColor" stroke="none"/>',
-  git: '<g class="g-rise"><path d="M16 26V8M9 15l7-7 7 7"/></g>',
-  done: '<path d="M7 16l6 6 12-12" stroke-width="3"/>',
-  idle: '<path d="M12 9v14M20 9v14" stroke-width="3"/>'
-}
-var LANES = [['read', 'READ'], ['web', 'WEB'], ['edit', 'EDIT'], ['shell', 'SHELL'], ['git', 'GIT']]
-// Node glyphs and lanes, shared by the hero canvas and the node demo (the web app's canvas node look).
-function glyphInto(box, k) {
-  var s = document.createElementNS(NS, 'svg')
-  s.setAttribute('viewBox', '0 0 32 32'); s.setAttribute('width', '32'); s.setAttribute('height', '32')
-  s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'square')
-  s.innerHTML = G[k]
-  box.textContent = ''; box.appendChild(s)
-}
-function renderLanes(ul, counts, active, max) {
-  ul.textContent = ''
-  LANES.forEach(function (l) {
-    var li = el('li'), n = counts[l[0]], shown = Math.min(n, max)
-    li.setAttribute('aria-label', l[1] + ': ' + n)
-    li.appendChild(el('span', 'ln-n', l[1])); li.appendChild(el('span', 'ln-c', String(n)))
-    var bl = el('span', 'blk')
-    for (var i = 0; i < shown; i++) { var x = el('i', active === l[0] && i === shown - 1 ? 'new' : ''); x.style.background = 'var(--l-' + l[0] + ')'; bl.appendChild(x) }
-    li.appendChild(bl); ul.appendChild(li)
-  })
-}
-function dur(s) { return s < 60 ? s + 's' : Math.floor(s / 60) + 'm ' + (s % 60) + 's' }
-
-/* ---------- Nav: a panel once the page scrolls ---------- */
-var topBar = document.querySelector('header.top')
-function onScroll() { topBar.classList.toggle('scrolled', window.scrollY > 8) }
-addEventListener('scroll', onScroll, { passive: true }); onScroll()
-
-/* ---------- Install: tabs and copy ---------- */
-var tabs = Array.prototype.slice.call(document.querySelectorAll('[role=tab]'))
-function selectTab(t) {
-  tabs.forEach(function (x) {
-    var on = x === t
-    x.setAttribute('aria-selected', on ? 'true' : 'false')
-    x.tabIndex = on ? 0 : -1
-    $(x.getAttribute('aria-controls')).hidden = !on
-  })
-}
-tabs.forEach(function (t, i) {
-  t.addEventListener('click', function () { selectTab(t) })
-  t.addEventListener('keydown', function (e) {
-    var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null
-    if (n === null) return
-    e.preventDefault()
-    var x = tabs[(n + tabs.length) % tabs.length]
-    selectTab(x); x.focus()
-  })
-})
-function copyFallback(text) {
-  var ta = el('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'
-  document.body.appendChild(ta); ta.select()
-  var ok = false
-  try { ok = document.execCommand('copy') } catch (e) { ok = false }
-  document.body.removeChild(ta)
-  return ok
-}
-document.querySelectorAll('.copy').forEach(function (b) {
-  b.addEventListener('click', function () {
-    var text = b.previousElementSibling.textContent
-    function done(ok) {
-      b.textContent = ok ? 'Copied ✓' : 'Select it'
-      b.classList.toggle('done', ok)
-      setTimeout(function () { b.textContent = 'Copy'; b.classList.remove('done') }, 1800)
-    }
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { done(true) }, function () { done(copyFallback(text)) })
-    else done(copyFallback(text))
-  })
-})
-
-/* ---------- Watch the agent: node and terminal ---------- */
+/* Install tabs: arrow keys move between them (WAI-ARIA tabs pattern). */
 ;(function () {
-  var sec = $('watch'), node = $('node'), term = $('term'), live = Live($('node-live'))
-  var glyph = $('n-glyph'), verb = $('n-verb'), tgt = $('n-tgt'), mid = $('n-mid'), files = $('n-files')
-  var stepE = $('n-step'), costE = $('n-cost'), timeE = $('n-time'), led = $('n-led')
-  // [glyph, verb, target, lane, file, mode, seconds, cost, terminal line, terminal output]
-  var EV = [
-    ['think', 'THINKING', 'planning the change', null, null, null, 6, 0.02, '● Thinking…'],
-    ['read', 'READING', 'internal/webhooks/deliver.go', 'read', 'internal/webhooks/deliver.go', 'R', 4, 0.05, '● Read internal/webhooks/deliver.go'],
-    ['read', 'READING', 'grep "deliver(" internal/', 'read', null, null, 3, 0.07, '● Grep "deliver(" internal/', '  4 matches in 2 files'],
-    ['read', 'READING', 'internal/webhooks/deliver_test.go', 'read', 'internal/webhooks/deliver_test.go', 'R', 4, 0.1, '● Read internal/webhooks/deliver_test.go'],
-    ['web', 'FETCHING', 'pkg.go.dev/math/rand/v2', 'web', null, null, 7, 0.13, '● WebFetch pkg.go.dev/math/rand/v2'],
-    ['edit', 'WRITING', 'internal/webhooks/backoff.go', 'edit', 'internal/webhooks/backoff.go', 'W', 12, 0.19, '● Write internal/webhooks/backoff.go', '  +64'],
-    ['edit', 'WRITING', 'internal/webhooks/deliver.go', 'edit', 'internal/webhooks/deliver.go', 'W', 10, 0.24, '● Edit internal/webhooks/deliver.go', '  +38 −12'],
-    ['test', 'TESTING', 'go test ./internal/webhooks/...', 'shell', null, null, 14, 0.27, '● Bash go test ./internal/webhooks/...', '  --- FAIL: TestDeliverRetries (0.01s)'],
-    ['edit', 'WRITING', 'internal/webhooks/deliver_test.go', 'edit', 'internal/webhooks/deliver_test.go', 'W', 9, 0.32, '● Edit internal/webhooks/deliver_test.go', '  +84'],
-    ['test', 'TESTING', 'go test ./...', 'shell', null, null, 18, 0.35, '● Bash go test ./...', '  ok   acme/hooks/internal/webhooks  0.84s'],
-    ['shell', 'RUNNING', 'go vet ./...', 'shell', null, null, 6, 0.36, '● Bash go vet ./...'],
-    ['git', 'COMMITTED', 'a1f9c2e +186 −12', 'git', null, null, 3, 0.38, '● Committed a1f9c2e +186 −12'],
-    ['git', 'PUSHING', 'agent/42-retry-webhook-deliveries', 'git', null, null, 5, 0.38, '● Pushing agent/42-retry-webhook-deliveries'],
-    ['done', 'PR OPEN', '#57, CI green', null, null, null, 2, 0.38, '✓ PR #57 open, CI green']
-  ]
-  var st, view = 'node'
-  function fresh() { return { i: 0, lanes: { read: 0, web: 0, edit: 0, shell: 0, git: 0 }, active: null, files: [], secs: 0, cost: 0 } }
-  function setGlyph(k) { glyphInto(glyph, k) }
-  function renderMid(fin) {
-    mid.textContent = ''
-    if (fin) {
-      var b = el('div', 'fin-box'), r = el('div')
-      r.appendChild(el('span', 'stamp ok', '✓ PR #57')); r.appendChild(document.createTextNode(' ')); r.appendChild(el('span', 'stamp ok', '✓ CI green'))
-      b.appendChild(r)
-      var g = el('dl', 'fgrid')
-      ;[['Files', '4'], ['Diff', '+186 −12'], ['Cost', '$' + st.cost.toFixed(2)]].forEach(function (x) { var c = el('div'); c.appendChild(el('dt', null, x[0])); c.appendChild(el('dd', null, x[1])); g.appendChild(c) })
-      b.appendChild(g); mid.appendChild(b); return
-    }
-    var ul = el('ul', 'lanes'); ul.setAttribute('aria-label', 'Activity by lane')
-    renderLanes(ul, st.lanes, st.active, 12)
-    mid.appendChild(ul)
-  }
-  function renderFiles() {
-    files.textContent = ''
-    st.files.slice(-5).forEach(function (f) {
-      var li = el('li'); li.appendChild(el('span', 'badge ' + f[1], f[1])); li.appendChild(el('span', null, f[0])); files.appendChild(li)
+  var tabs = [].slice.call(document.querySelectorAll('[role=tab]'))
+  function pick(t, focus) {
+    tabs.forEach(function (o) {
+      var on = o === t
+      o.setAttribute('aria-selected', on)
+      o.tabIndex = on ? 0 : -1
+      document.getElementById(o.getAttribute('aria-controls')).hidden = !on
     })
+    if (focus) t.focus()
   }
-  function tline(text, cls) { var p = el('p', cls, text); term.appendChild(p); while (term.children.length > 22) term.removeChild(term.firstChild) }
-  function apply(e) {
-    st.secs += e[6]; st.cost = e[7]; st.i++
-    if (e[3]) { st.lanes[e[3]]++; st.active = e[3] }
-    if (e[4]) {
-      var f = st.files.filter(function (x) { return x[0] === e[4] })[0]
-      if (f) { if (e[5] === 'W') f[1] = 'W' } else st.files.push([e[4], e[5]])
-    }
-    var fin = e[0] === 'done'
-    setGlyph(e[0]); verb.textContent = e[1]; tgt.textContent = e[2]
-    node.classList.toggle('fin', fin); led.classList.toggle('live', !fin)
-    renderMid(fin); renderFiles()
-    stepE.textContent = 'Step ' + st.i; costE.textContent = '$' + st.cost.toFixed(2); timeE.textContent = dur(st.secs)
-    tline(e[8], fin ? 'g' : e[1] === 'COMMITTED' || e[1] === 'PUSHING' ? 'o' : '')
-    if (e[9]) tline(e[9], 'd')
-  }
-  function restart() {
-    st = fresh(); term.textContent = ''
-    tline('$ jungle-monkey task #42 --agent claude-code', 'd'); tline('  Retry webhook deliveries with backoff', 'd')
-    setGlyph('idle'); verb.textContent = 'QUEUED'; tgt.textContent = 'waiting for a slot'
-    node.classList.remove('fin'); led.classList.add('live'); renderMid(false); renderFiles()
-    stepE.textContent = 'Step 0'; costE.textContent = '$0.00'; timeE.textContent = '0s'
-  }
-  var d = Demo(sec)
-  function tick() {
-    if (st.i >= EV.length) { d.after(4500, function () { restart(); d.after(900, tick) }); return }
-    var e = EV[st.i]
-    apply(e); live(view === 'node' ? e[1] + ' ' + e[2] : e[8])
-    d.after(e[0] === 'edit' || e[0] === 'test' ? 1500 : 1100, tick)
-  }
-  restart()
-  if (RM) EV.forEach(apply)
-  else d.after(600, tick)
-  function sw(v) {
-    view = v
-    $('sw-node').setAttribute('aria-pressed', v === 'node'); $('sw-term').setAttribute('aria-pressed', v === 'term')
-    node.hidden = v !== 'node'; term.hidden = v !== 'term'
-  }
-  $('sw-node').addEventListener('click', function () { sw('node') })
-  $('sw-term').addEventListener('click', function () { sw('term') })
-})()
-
-/* ---------- Your keys stay with you: system map ---------- */
-;(function () {
-  var map = $('map'), pk = $('pk'), list = $('hops'), desc = $('hop-desc'), live = $('hop-live'), play = $('hop-play')
-  var HOPS = [
-    ['Container → workspace', ['b-agent', 'b-ws'], ['p-ws'], 'The agent sees one folder: this task’s copy of the repo, on its own task network, plus its own provider key. It gets no GitHub token, no Docker access and no host network.'],
-    ['Egress proxy → allowed hosts', ['b-proxy', 'b-hosts'], ['p-c-proxy', 'p-proxy-hosts'], 'With an allowlist, the task network has no route out except a per-run proxy that lets through only the hosts you listed (npm, PyPI, the agent’s API…).'],
-    ['Blocked request', ['b-proxy'], ['p-c-proxy'], 'A host not on the list, or a name that resolves to a private address, is refused at the proxy. You get an “Allow for this project” button; it applies from the next run.', true],
-    ['MCP gateway → tools', ['b-gw', 'b-int'], ['p-c-gw', 'p-gw-int'], 'The agent calls MCP tools with a per-run token. The gateway decrypts the credentials in memory, applies tool lists and call limits, and logs each call without its arguments.'],
-    ['Publisher → GitHub', ['b-pub', 'b-gh'], ['p-c-pub', 'p-pub-gh'], 'When the run ends, the server checks the diff (no .github/ changes, size limits, secrets scan), then pushes and opens the PR with a token the container never sees.'],
-    ['Notifier → your phone', ['b-note', 'b-phone'], ['p-c-note', 'p-note-phone'], 'Questions, PRs and CI results reach you through the Telegram bot and the web app. You answer or merge from there; the container has no route to either.']
-  ]
-  var cur = 0, auto = !RM, t = 0, btns = []
-  HOPS.forEach(function (h, i) {
-    var li = el('li'), b = el('button'); b.type = 'button'
-    b.appendChild(el('b')); b.appendChild(el('span', null, h[0]))
-    b.addEventListener('click', function () { auto = false; syncPlay(); select(i); live.textContent = h[0] + '. ' + h[3] })
-    li.appendChild(b); list.appendChild(li); btns.push(b)
-  })
-  function syncPlay() { play.textContent = auto ? 'Pause tour' : 'Play tour'; play.setAttribute('aria-pressed', auto) }
-  play.addEventListener('click', function () { auto = !auto && !RM; syncPlay(); t = 0 })
-  function select(i) {
-    cur = i; t = 0
-    var h = HOPS[i]
-    btns.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current') })
-    map.querySelectorAll('.hot').forEach(function (g) { g.classList.remove('hot') })
-    map.querySelectorAll('.ln.on').forEach(function (p) { p.classList.remove('on') })
-    $('b-proxy').classList.remove('deny'); $('b-x').classList.remove('show')
-    h[1].forEach(function (id) { if (!h[4]) $(id).classList.add('hot') })
-    h[2].forEach(function (id) { $(id).classList.add('on') })
-    desc.textContent = h[3]
-    if (RM) { pk.setAttribute('x', -20); if (h[4]) { $('b-proxy').classList.add('deny'); $('b-x').classList.add('show') } }
-  }
-  var LEG = 700
-  function frame(dt) {
-    t += dt
-    var h = HOPS[cur], paths = h[2], total = paths.length * LEG
-    if (t < total) {
-      var p = $(paths[Math.floor(t / LEG)]), len = p.getTotalLength(), pt = p.getPointAtLength(len * ((t % LEG) / LEG))
-      pk.setAttribute('x', (pt.x - 4.5).toFixed(1)); pk.setAttribute('y', (pt.y - 4.5).toFixed(1))
-    } else {
-      pk.setAttribute('x', -20)
-      if (h[4]) { var on = t < total + 1600; $('b-proxy').classList.toggle('deny', on && Math.floor((t - total) / 200) % 2 === 0); $('b-x').classList.toggle('show', on) }
-      else h[1].forEach(function (id) { $(id).classList.add('hot') })
-    }
-    if (t > total + 2600) { t = 0; if (auto) select((cur + 1) % HOPS.length) }
-  }
-  select(0); syncPlay()
-  if (RM) play.hidden = true
-  Demo(map.closest('section'), RM ? null : frame)
-})()
-
-/* ---------- Feature cards: play their mini animation while in view ---------- */
-;(function () {
-  var cards = document.querySelectorAll('.feat')
-  var o = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('play', e.isIntersecting) }) }, { threshold: 0.3 })
-  cards.forEach(function (c) { o.observe(c) })
-})()
-})()
-</script>
-<script>
-/* ---------- Orchestration: the pit and its conductor ---------- */
-;(function () {
-
-const NS='http://www.w3.org/2000/svg',f=n=>(+n).toFixed(2),sn=Math.sin,PI=Math.PI,ab=Math.abs,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
-const env=(t,d)=>t>=0&&t<d?sn(PI*t/d):0;
-const M={c1_arm:[106,527,469,577],c1_body:[30,46,1193,1058],c2_fl:[216,693,224,341],c2_fr:[497,708,173,340],c2_body:[272,11,999,1049],c3_body:[217,236,738,881],c3_upper:[647,336,409,263],c3_fore:[846,0,364,501]};
-const im=k=>{const[x,y,w,h]=M[k];return`<image href="docs/brand/orchestra/${k}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;};
-const TIE=`<path d="M470,512 C520,530 600,530 655,508 L612,735 C590,760 560,760 545,735Z" fill="url(#ob-shirt)"/>
-<path d="M470,512 C500,560 535,610 560,700 L545,735 C520,650 490,580 452,530Z" fill="#0d0d10" opacity=".85"/>
-<path d="M655,508 C630,560 600,620 580,700 L600,735 C620,660 645,590 672,528Z" fill="#0d0d10" opacity=".85"/>
-<path d="M512,508 L560,540 L612,505 L600,545 L560,552 L522,546Z" fill="#f4efe6"/>
-<g transform="translate(562,548)"><path d="M0,0 C-20,-26 -52,-30 -64,-22 C-72,-4 -70,10 -62,24 C-48,30 -20,24 0,0Z" fill="url(#ob-silk)"/><path d="M0,0 C20,-26 52,-30 64,-22 C72,-4 70,10 62,24 C48,30 20,24 0,0Z" fill="url(#ob-silk)"/><rect x="-12" y="-14" width="24" height="26" rx="8" fill="url(#ob-silk)"/></g>`;
-const BATON=`<line x1="1132" y1="62" x2="955" y2="-218" stroke="#f6f1e4" stroke-width="8" stroke-linecap="round"/><line x1="1128" y1="56" x2="1085" y2="-12" stroke="#7a5a3a" stroke-width="15" stroke-linecap="round"/>`;
-/* chimp builders: parts get classes so each card can move them */
-const C1=()=>`<g class="b">${im('c1_body')}</g><g class="arm">${im('c1_arm')}</g>`;
-const C2=()=>`<g class="b">${im('c2_body')}</g><g class="fl">${im('c2_fl')}</g><g class="fr">${im('c2_fr')}</g>`;
-const C3=(tie,baton,body=true)=>`<g class="b">${im('c3_body')}${tie?TIE:''}</g>${body?`<g class="up">${im('c3_upper')}<g class="fo">${baton?BATON:''}${im('c3_fore')}</g></g>`:''}`;
-const chimp=(inner,tx,ty,sx,sy=Math.abs(sx))=>`<g filter="url(#ob-rim)"><g class="ch" transform="translate(${tx},${ty}) scale(${sx},${sy})">${inner}</g></g>`;
-const q=(s,c)=>s.querySelector(c),T=(el,v)=>el.setAttribute('transform',v);
-
-/* ---------- 1. queue ---------- */
-const queue={t:0,last:-1.5,next:47,run:[43,44],qu:[45,46],ch:{},pushAt:-9,
- build(s){s.innerHTML=`<text x="18" y="28" class="lbl">Server, 2 slots</text><text x="150" y="28" class="lbl">Queue</text>
-  <rect x="10" y="114" width="128" height="44" rx="14" fill="none" stroke="#2c3524" stroke-width="1.2"/>
-  <ellipse cx="320" cy="150" rx="90" ry="26" fill="url(#ob-pool)"/><g class="chips"></g>
-  ${chimp(C2(),236,34,.115)}`;
-  this.g=q(s,'.chips');this.b=q(s,'.b');this.fl=q(s,'.fl');this.fr=q(s,'.fr');[43,44,45,46].forEach(n=>this.mk(n,0));this.layout();},
- mk(n,x){const g=document.createElementNS(NS,'g');g.setAttribute('class','ob-chip');g.innerHTML=`<rect width="52" height="28" rx="14"/><text x="26" y="19" text-anchor="middle">#${n}</text>`;
-  g.style.transform=`translate(${x||282}px,122px)`;g.style.opacity=x?1:0;this.g.appendChild(g);this.ch[n]=g;return g;},
- layout(){this.run.forEach((n,i)=>{const c=this.ch[n];c.classList.add('on');c.style.transform=`translate(${18+i*58}px,122px)`;c.style.opacity=1;});
-  this.qu.forEach((n,i)=>{const c=this.ch[n];c.classList.remove('on');c.style.transform=`translate(${150+i*58}px,122px)`;c.style.opacity=1;});},
- cycle(){const d=this.run.shift(),c=this.ch[d];c.style.transform='translate(18px,72px)';c.style.opacity=0;setTimeout(()=>{c.remove();delete this.ch[d];},800);
-  this.run.push(this.qu.shift());const n=this.next++;this.qu.push(n);this.mk(n);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>this.layout()));this.pushAt=this.t;},
- step(dt){this.t+=dt;if(this.t-this.last>2.3){this.last=this.t;this.cycle();}
-  const e=env(this.t-this.pushAt,.8);T(this.b,`translate(${f(-70*e)},0)`);
-  T(this.fl,`translate(${f(-90*e)},${f(-40*e)})`);T(this.fr,`translate(${f(-80*e)},${f(-55*env(this.t-this.pushAt-.12,.8))})`);}
-};
-
-/* ---------- 2. server or my mac ---------- */
-const hosts={t:0,
- build(s){s.innerHTML=`<ellipse cx="200" cy="170" rx="140" ry="60" fill="url(#ob-pool)"/>
-  <g class="pill" id="pA"><rect x="72" y="42" width="96" height="34" rx="17"/><text x="120" y="64" text-anchor="middle">Server</text></g>
-  <g class="pill" id="pB"><rect x="232" y="42" width="96" height="34" rx="17"/><text x="280" y="64" text-anchor="middle">My Mac</text></g>
-  <circle class="dot" r="6.5" fill="#F2B65A"/><circle class="dotg" r="16" fill="url(#ob-pool)"/>
-  <g class="track">${chimp(C1(),40,74,.2)}</g>`;
-  this.A=q(s,'#pA');this.B=q(s,'#pB');this.d=q(s,'.dot');this.dg=q(s,'.dotg');this.tr=q(s,'.track');},
- step(dt){this.t+=dt;const P=4.4,p=this.t%P;let u,ar=0;
-  if(p<1.3)u=0;else if(p<2.2){const k=(p-1.3)/.9;u=k*k*(3-2*k);ar=sn(PI*k);}else if(p<3.5)u=1;else{const k=(p-3.5)/.9;u=1-k*k*(3-2*k);ar=sn(PI*k);}
-  const x=120+160*u,y=30-22*ar;[this.d,this.dg].forEach(c=>{c.setAttribute('cx',f(x));c.setAttribute('cy',f(y));});
-  this.A.classList.toggle('on',u===0);this.B.classList.toggle('on',u===1);
-  T(this.tr,`translate(${f((x-200)*.1)},${f(-ab(ar)*3)}) rotate(${f((x-200)*.025)} 200 170)`);}
-};
-
-/* ---------- 3. budgets ---------- */
-const MONTHS=['May','June','July','August','September'];
-const budget={t:0,p:0,mi:0,ph:'fill',hold:0,ls:-9,coins:[],
- build(s){s.innerHTML=`<text x="18" y="28" class="lbl month">May, acme/hooks</text>
-  <g class="badge fade" style="opacity:0"><rect x="316" y="12" width="68" height="26" rx="13" fill="#C8722F"/><text x="350" y="30" text-anchor="middle" style="font:600 13px Figtree;fill:#14170F" class="bt">80%</text></g>
-  <ellipse cx="70" cy="165" rx="110" ry="40" fill="url(#ob-pool)"/>
-  <rect x="180" y="88" width="196" height="10" rx="5" fill="#2a3122"/><rect class="fill" x="180" y="88" width="0" height="10" rx="5" fill="#EEE5D2"/>
-  <text x="180" y="124" class="lbl note fade" style="opacity:0">Notice sent at 80%</text>
-  <g class="coins"></g>${chimp(C1(),-6,38,.12)}`;
-  this.fill=q(s,'.fill');this.badge=q(s,'.badge');this.bt=q(s,'.bt');this.note=q(s,'.note');this.month=q(s,'.month');this.arm=q(s,'.arm');this.cg=q(s,'.coins');},
- spawn(){const c=document.createElementNS(NS,'g');c.innerHTML=`<circle r="5.5" fill="#F2B65A"/><circle r="3" fill="none" stroke="#b07d1c" stroke-width="1.2"/>`;this.cg.appendChild(c);
-  this.coins.push({c,t:0,tx:180+this.p*196+4});this.ls=this.t;},
- step(dt){this.t+=dt;const s=this;
-  if(s.ph==='fill'||s.ph==='fill2'){const lim=s.ph==='fill'?.8:1;if(s.p+s.coins.length*.05<lim-1e-6&&s.t-s.ls>.42)s.spawn();
-   if(s.p>=lim-1e-6&&!s.coins.length){s.ph=s.ph==='fill'?'hold':'hold2';s.hold=s.t;}}
-  else if(s.ph==='hold'&&s.t-s.hold>1.4)s.ph='fill2';
-  else if(s.ph==='hold2'&&s.t-s.hold>2.2){s.p=0;s.mi=(s.mi+1)%MONTHS.length;s.month.textContent=MONTHS[s.mi]+', acme/hooks';s.ph='fill';}
-  for(let i=s.coins.length-1;i>=0;i--){const k=s.coins[i];k.t+=dt;const u=Math.min(1,k.t/.7),x0=48,y0=150,x=x0+(k.tx-x0)*u,y=y0+(93-y0)*u-90*sn(PI*u);
-   T(k.c,`translate(${f(x)},${f(y)})`);if(u>=1){k.c.remove();s.coins.splice(i,1);s.p=Math.min(1,s.p+.05);}}
-  s.fill.setAttribute('width',f(196*s.p));s.fill.setAttribute('fill',s.p>=.999?'#C8722F':s.p>=.8?'#F2B65A':'#EEE5D2');
-  s.badge.style.opacity=s.p>=.8?1:0;s.bt.textContent=s.p>=.999?'100%':'80%';
-  s.note.style.opacity=s.p>=.8?1:0;s.note.textContent=s.p>=.999?'New runs held · Start anyway':'Notice sent at 80%';
-  T(s.arm,`rotate(${f(-10*env(s.t-s.ls,.42))} 240 630)`);}
-};
-
-/* ---------- 4. CI auto-fix ---------- */
-const CI_ST=[['✕ CI failed','f',1.3],['● Fixing, try 1 of 3','a',1.7],['● Fixing, try 2 of 3','a',1.7],['✓ CI green','b',2]];
-const ci={t:0,i:0,st:0,
- build(s){s.innerHTML=`<ellipse cx="110" cy="140" rx="120" ry="40" fill="url(#ob-pool)"/>
-  <g transform="translate(206,18)"><rect width="178" height="30" rx="15" fill="#1b2216" stroke="#3A4530"/><text x="89" y="20" text-anchor="middle" class="mono st">✕ CI failed</text></g>
-  <g class="box"><rect x="92" y="128" width="296" height="34" rx="8" fill="#1b2216" stroke="#3A4530" class="br"/>
-  <text x="150" y="150" class="mono b">api/retry.spec.ts</text><text x="366" y="150" text-anchor="end" class="mono mk f">✕</text></g>
-  ${chimp(C2(),170,17,-.11,.11)}`;
-  this.stx=q(s,'.st');this.mk=q(s,'.mk');this.br=q(s,'.br');this.box=q(s,'.box');this.fl=q(s,'.fl');this.fr=q(s,'.fr');this.b=q(s,'.b');this.set();},
- set(){const[tx,c]=CI_ST[this.i];this.stx.textContent=tx;this.stx.setAttribute('class','mono st '+c);
-  const g=this.i===3;this.mk.textContent=g?'✓':'✕';this.mk.setAttribute('class','mono mk '+(g?'b':'f'));this.br.setAttribute('stroke',g?'#EEE5D2':'#3A4530');},
- step(dt){this.t+=dt;this.st+=dt;if(this.st>CI_ST[this.i][2]){this.st=0;this.i=(this.i+1)%4;this.set();}
-  const h=this.i===1||this.i===2,ph=this.t*3.4,lL=h?ab(sn(PI*ph)):0,lR=h?ab(sn(PI*(ph+.5))):0;
-  T(this.fl,`translate(0,${f(-70*lL)})`);T(this.fr,`translate(0,${f(-64*lR)})`);
-  const hitk=h?Math.pow(1-Math.min(lL,lR),12):0;T(this.box,`translate(0,${f(hitk*1.6)})`);
-  T(this.b,`translate(0,${f(this.i===3?-14*ab(sn(this.st*5)):-ab(sn(PI*ph))*8*(h?1:0))})`);}
-};
-
-/* ---------- 5. MCP gateway ---------- */
-const MCP=[['✓','linear/list_issues','b'],['✓','sentry/get_issue','b'],['✕','db/drop_table refused','f']];
-const mcp={t:0,
- build(s){s.innerHTML=`<ellipse cx="340" cy="120" rx="110" ry="70" fill="url(#ob-pool)"/>
-  <line x1="268" y1="24" x2="268" y2="150" stroke="#F2B65A" stroke-opacity=".55" stroke-width="1.5"/>
-  <text x="262" y="162" text-anchor="end" class="lbl">gateway</text>
-  ${MCP.map(([m,t,c],i)=>`<g class="ln fade" style="opacity:0"><text x="20" y="${48+i*34}" class="mono ${c}"><tspan class="${c==='f'?'f':'a'}">${m}</tspan> ${t}</text></g>`).join('')}
-  <g class="guard">${chimp(C3(false,false,false),225,-38,.25)}</g>`;
-  this.ln=[...s.querySelectorAll('.ln')];this.gd=q(s,'.guard');},
- step(dt){this.t+=dt;const P=5.2,p=this.t%P;
-  this.ln.forEach((l,i)=>{const on=p>.3+i*1.1&&p<4.6;l.style.opacity=on?1:0;l.style.transform=`translateX(${on?0:-14}px)`;});
-  const k=p-2.6;T(this.gd,`rotate(${f(k>0&&k<.9?sn(k*34)*3.2*(1-k/.9):0)} 330 170)`);}
-};
-
-/* ---------- 6. schedules and loops ---------- */
-const RUNS=[['run 1 ✕','f'],['run 2 ✕','f'],['run 3 ✓ check','b']];
-const loops={t:0,
- build(s){s.innerHTML=`<ellipse cx="300" cy="170" rx="120" ry="50" fill="url(#ob-pool)"/>
-  <g transform="translate(64,62)"><circle r="25" fill="none" stroke="#EEE5D2" stroke-width="2.2"/><line class="hand" x1="0" y1="0" x2="0" y2="-15" stroke="#EEE5D2" stroke-width="2.4" stroke-linecap="round"/><line class="hh" x1="0" y1="0" x2="10" y2="0" stroke="#EEE5D2" stroke-width="2.4" stroke-linecap="round"/></g>
-  <text x="64" y="112" text-anchor="middle" class="mono">0 3 * * 1-5</text>
-  <path class="wave" d="M108,66 H150 C168,66 172,34 190,34 C208,34 212,66 230,66 H262" fill="none" stroke="#F2B65A" stroke-width="2.4" stroke-linecap="round"/>
-  <circle class="wd" r="5" fill="#F2B65A"/>
-  ${RUNS.map(([t,c],i)=>`<text x="276" y="${36+i*22}" class="mono ${c} rn fade" style="opacity:0">${t}</text>`).join('')}
-  <g class="pk">${chimp(C2(),227,98,.22)}</g>`;
-  this.hand=q(s,'.hand');this.hh=q(s,'.hh');this.w=q(s,'.wave');this.wd=q(s,'.wd');this.L=this.w.getTotalLength();this.rn=[...s.querySelectorAll('.rn')];this.pk=q(s,'.pk');},
- step(dt){this.t+=dt;T(this.hand,`rotate(${f(this.t*90%360)})`);T(this.hh,`rotate(${f(30+this.t*7.5%360)})`);
-  const run=1.25,P=run*3+2,p=this.t%P,r=Math.min(2,Math.floor(p/run)),u=p<run*3?(p%run)/run:1;
-  const pt=this.w.getPointAtLength(this.L*u);this.wd.setAttribute('cx',f(pt.x));this.wd.setAttribute('cy',f(pt.y));
-  this.rn.forEach((el,i)=>{el.style.opacity=(i<r||(i===r&&u>=1)||(p>=run*(i+1)))?1:0;});
-  const ok=p>run*3;T(this.pk,`translate(0,${f(ok?3*ab(sn((p-run*3)*6)):0)}) rotate(${f(ok?0:(pt.x-185)*.02)} 300 170)`);}
-};
-
-/* ---------- 7. subagents ---------- */
-const SUB=[['explorer','12 files read'],['test-runner','48 tests passed'],['reviewer','diff approved']];
-const subs={t:0,
- build(s){s.innerHTML=`<ellipse cx="90" cy="165" rx="130" ry="50" fill="url(#ob-pool)"/>
-  ${chimp(C3(false,false),-20,9,.135)}
-  <g><rect x="152" y="72" width="54" height="26" rx="13" fill="#1b2216" stroke="#EEE5D2" stroke-width="1.2"/><text x="179" y="90" text-anchor="middle" class="mono b">lead</text></g>
-  ${SUB.map(([n,r],i)=>{const y=[30,81,132][i];return`<path class="br" d="M206,85 H218 V${y-4} H236" fill="none" stroke="#3A4530" stroke-width="2"/>
-   <text x="242" y="${y}" class="mono nm">${n}</text><text x="242" y="${y+18}" class="mono a rs fade" style="opacity:0">↳ ${r}</text>`;}).join('')}`;
-  this.br=[...s.querySelectorAll('.br')];this.nm=[...s.querySelectorAll('.nm')];this.rs=[...s.querySelectorAll('.rs')];this.fo=q(s,'.fo');this.up=q(s,'.up');},
- step(dt){this.t+=dt;const P=6.2,p=this.t%P,a=Math.floor(p/1.5);
-  SUB.forEach((_,i)=>{const on=i<=a&&p<5.4;this.br[i].setAttribute('stroke',i===a?'#F2B65A':on?'#6b7458':'#3A4530');
-   this.nm[i].setAttribute('class','mono nm'+(on?' b':''));this.rs[i].style.opacity=on?1:0;});
-  const k=(p%1.5);T(this.up,`rotate(${f(a<3?3*env(k,.6):0)} 705 450)`);T(this.fo,`rotate(${f(a<3?14*env(k,.5):0)} 1010 470)`);}
-};
-
-/* ---------- conductor ---------- */
-const cs=document.getElementById('ob-condsvg');
-let K=null;const BP=[7,-3,4,-7];
-const buildCond=()=>{cs.innerHTML=`<ellipse cx="150" cy="286" rx="120" ry="12" fill="#000" opacity=".55"/>
- <rect x="40" y="280" width="220" height="30" rx="5" fill="#3a2414"/><rect x="34" y="274" width="232" height="10" rx="4" fill="#5e3a1c"/>
- ${chimp(C3(true,true),7,52,.2)}`;K={s:cs.querySelector('.ch'),up:cs.querySelector('.up'),fo:cs.querySelector('.fo')};};
-let beat=0,cueAt=-9;
-const conduct=dt=>{beat+=dt*84/60;const b=beat,k=Math.floor(b)%4,p=b%1,qq=p*p*(3-2*p),u=BP[k]+(BP[(k+1)%4]-BP[k])*qq;
- const flick=-16*env(beat-cueAt,1.2);
- T(K.up,`rotate(${f(u)} 705 450)`);T(K.fo,`rotate(${f(18*Math.pow(1-p,3)-6+3*sn(PI*p)+flick)} 1010 470)`);
- T(K.s,`translate(7,${f(52-ab(sn(PI*b))*1.2)}) scale(.2) rotate(${f(sn(PI*b/2)*1.1)} 560 1110)`);};
-
-/* ---------- cueing ---------- */
-const anim={queue,hosts,budget,ci,mcp,loops,subs};
-const cards=[...document.querySelectorAll('#orchestration .ob-card')];
-cards.forEach(c=>{c.a=anim[c.dataset.k];});
-const init=()=>{if(K)return;buildCond();cards.forEach(c=>{c.a.build(c.querySelector('svg'));c.a.step(.6);});};
-const nowcue=document.getElementById('ob-nowcue');
-let cur=-1,since=0,hover=false;
-const cue=i=>{if(i===cur)return;cur=i;since=0;cueAt=beat;cards.forEach((c,j)=>c.classList.toggle('on',j===i));nowcue.textContent=cards[i].querySelector('h3').firstChild.textContent.trim();};
-cue(0);
-const narrow=matchMedia('(max-width:980px)');
-cards.forEach((c,i)=>{c.addEventListener('mouseenter',()=>{hover=true;cue(i);});c.addEventListener('mouseleave',()=>{hover=false;since=0;});
- c.addEventListener('focus',()=>{hover=true;cue(i);});c.addEventListener('blur',()=>{hover=false;});});
-const vis=new Map();
-const io=new IntersectionObserver(es=>{es.forEach(e=>vis.set(e.target,e.intersectionRatio));
- if(narrow.matches&&!hover){let best=-1,bv=.35;cards.forEach((c,i)=>{const v=vis.get(c)||0;if(v>bv){bv=v;best=i;}});if(best>=0)cue(best);}},{threshold:[0,.35,.6,.9,1]});
-cards.forEach(c=>io.observe(c));
-
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* images load when the section gets close; the loop runs only while it is on screen */
-const sec=document.getElementById('orchestration');let raf=0,last=0,onScreen=false;
-const frame=now=>{raf=0;if(!onScreen)return;const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
- since+=dt;if(!hover&&!narrow.matches&&since>5)cue((cur+1)%cards.length);
- cards[cur].a.step(dt);conduct(dt);raf=requestAnimationFrame(frame);};
-new IntersectionObserver(es=>{if(es[0].isIntersecting&&!K){init();if(still){cards.forEach(c=>c.a.step(2.4));conduct(0);}}},{rootMargin:'600px 0px'}).observe(sec);
-new IntersectionObserver(es=>{onScreen=es[0].isIntersecting;if(onScreen&&!still&&!raf){init();last=performance.now();raf=requestAnimationFrame(frame);}}).observe(sec);
-})()
-</script>
-<script>
-/* ---------- Hero: the monkey and the real task cards ---------- */
-;(function () {
-  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (/[?&]slot\b/.test(location.search)) document.body.classList.add('show-slot')
-  var $ = function (id) { return document.getElementById(id) }
-  var LANES = ['read', 'web', 'edit', 'shell', 'git']
-  var VERB_CLASS = { 'READING': 'read', 'WRITING': 'edit', 'EDITING': 'edit', 'SHELL': 'shell', 'GIT': 'git', 'WEB': 'web', 'ASKS YOU': 'ask', 'PR OPENED': 'ok' }
-  var BASE = {
-    c42: { est: false, read: 14, web: 2, edit: 3, shell: 2, git: 0, cost: 0.31, t: 72 },
-    c43: { est: true, read: 22, web: 0, edit: 9, shell: 3, git: 0, cost: 0.24, t: 118 },
-    c44: { est: true, read: 8, web: 1, edit: 4, shell: 1, git: 0, cost: 0.07, t: 39 }
-  }
-  var SPEND0 = 11.20
-  var C = {}
-  Object.keys(BASE).forEach(function (id) {
-    var el = $(id)
-    el.querySelector('.lanes').innerHTML = LANES.map(function (k) { return '<li class="' + k + '"><span><i style="background:var(--l-' + k + ')"></i>' + k.toUpperCase() + '</span><b>0</b></li>' }).join('')
-    C[id] = { el: el, s: null }
-  })
-
-  function fmtT (t) { t = Math.floor(t); var m = Math.floor(t / 60), s = t % 60; return (m ? m + 'm ' : '') + (s < 10 && m ? '0' : '') + s + 's' }
-  function render (id) {
-    var c = C[id], s = c.s, el = c.el
-    LANES.forEach(function (k) { el.querySelector('.lanes .' + k + ' b').textContent = s[k] })
-    el.querySelector('.cost').textContent = (s.est ? '≈$' : '$') + s.cost.toFixed(2)
-    el.querySelector('.time').textContent = fmtT(s.t)
-    el.querySelector('.state').textContent = s.mode === 'ask' ? 'Waiting for you' : s.mode === 'done' ? 'Finished' : 'Running'
-    el.classList.toggle('asking', s.mode === 'ask')
-    el.classList.toggle('done', s.mode === 'done')
-  }
-  function now (id, verb, tgt, lane, mode) {
-    var c = C[id]
-    c.s.verb = verb; c.s.lane = lane; c.s.mode = mode || 'run'
-    var v = c.el.querySelector('.verb')
-    v.textContent = verb; v.className = 'verb ' + (VERB_CLASS[verb] || '')
-    c.el.querySelector('.tgt').textContent = tgt
-    render(id)
-  }
-  function spend () {
-    var sum = SPEND0
-    Object.keys(C).forEach(function (id) { sum += C[id].s.cost })
-    $('spend').textContent = '$' + sum.toFixed(2)
-  }
-
-  /* caption: the cards' current state, in the monkey's voice */
-  var CODEX = 'Codex is halfway through DataTable.tsx, and nobody has touched your credit card.'
-  function caption (k, n) {
-    var lead = {
-      pre: 'Claude is reading the webhook code, ',
-      ask: 'Claude has a question, ',
-      answered: 'Claude got its answer (' + n + ' attempts), ',
-      pr: 'Claude opened PR #118, '
-    }[k]
-    $('caption').textContent = lead + CODEX
-  }
-
-  /* virtual clock, so Pause stops everything at once */
-  var vt = 0, queue = [], playing = !RM, timer = null
-  function at (ms, fn) { queue.push({ t: vt + ms, fn: fn }) }
-  function tick () {
-    vt += 100
-    Object.keys(C).forEach(function (id) {
-      var s = C[id].s
-      if (s.mode !== 'run') return
-      s.t += 0.1
-      if (Math.random() < 0.1) {
-        var k = Math.random() < 0.8 ? s.lane : 'read'
-        s[k] += 1
-        s.cost += 0.003 + Math.random() * 0.009
-      }
-      render(id)
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { pick(t) })
+    t.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+      if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true) }
     })
-    spend()
-    var due = queue.filter(function (q) { return q.t <= vt })
-    queue = queue.filter(function (q) { return q.t > vt })
-    due.forEach(function (q) { q.fn() })
-    placeCue()
-  }
-
-  var c42 = C.c42.el, askBox = c42.querySelector('.ask'), reply = c42.querySelector('.reply')
-  function reset () {
-    queue = []; vt = 0
-    Object.keys(BASE).forEach(function (id) { C[id].s = Object.assign({}, BASE[id]) })
-    askBox.hidden = true; reply.hidden = true
-    c42.querySelectorAll('.opts button').forEach(function (b) { b.classList.remove('pick') })
-    now('c42', 'READING', 'internal/webhooks/deliver.go', 'read')
-    now('c43', 'WRITING', 'src/tables/DataTable.tsx', 'edit')
-    now('c44', 'READING', '.eslintrc.json', 'read')
-    caption('pre'); spend(); cue(false)
-  }
-  function ask () {
-    now('c42', 'ASKS YOU', 'internal/webhooks/retry.go', 'read', 'ask')
-    askBox.hidden = false
-    caption('ask')
-    cue(true)
-  }
-  function answer (n) {
-    if (C.c42.s.mode !== 'ask') return
-    askBox.hidden = true
-    reply.innerHTML = 'You answered <b>' + n + '</b>'
-    reply.hidden = false
-    cue(false)
-    caption('answered', n)
-    if (RM) { finish(); return }
-    now('c42', 'EDITING', 'internal/webhooks/retry.go', 'edit')
-    at(2600, function () { now('c44', 'SHELL', 'npx eslint . --max-warnings 0', 'shell') })
-    at(3400, function () { reply.hidden = true; now('c42', 'SHELL', 'go test ./internal/webhooks/...', 'shell') })
-    at(6200, function () { now('c42', 'GIT', 'push jm/retry-webhooks', 'git'); C.c42.s.git += 1; render('c42') })
-    at(7800, finish)
-    at(8400, function () { now('c44', 'EDITING', 'eslint.config.js', 'edit') })
-    at(14500, cycle)
-  }
-  function finish () {
-    reply.hidden = true
-    now('c42', '✓ PR OPENED', '#118 Retry webhook deliveries', 'git', 'done')
-    caption('pr')
-  }
-  function cycle () {
-    reset()
-    at(1800, function () { now('c44', 'WRITING', 'eslint.config.js', 'edit') })
-    at(4200, ask)
-    at(9600, function () {
-      if (C.c42.s.mode !== 'ask') return
-      c42.querySelector('[data-n="5"]').classList.add('pick')
-      at(700, function () { answer(5) })
-    })
-  }
-  c42.querySelectorAll('.opts button').forEach(function (b) {
-    b.addEventListener('click', function () { answer(+b.dataset.n) })
   })
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var text = b.previousElementSibling.textContent
+      ;(navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
+        function () { b.textContent = 'Copied' },
+        function () { b.textContent = 'Select and copy' }
+      )
+      setTimeout(function () { b.textContent = 'Copy' }, 1600)
+    })
+  })
+})()
 
-  /* the thin line from the monkey's reaching hand to the card that is asking */
-  var cueEl = $('cue'), path = $('cue-path'), hero = document.querySelector('.hero'), monkey = $('monkey'), showing = false
-  function placeCue () {
-    if (!showing) return
-    var h = hero.getBoundingClientRect(), m = monkey.getBoundingClientRect(), k = c42.getBoundingClientRect()
-    var hx = m.left + m.width * +monkey.dataset.handX - h.left, hy = m.top + m.height * +monkey.dataset.handY - h.top
-    var side = k.left > m.right - 20
-    var ex = (side ? k.left : k.left + k.width * 0.7) - h.left, ey = (side ? k.top + 30 : k.top) - h.top
-    var d = side
-      ? 'M' + hx + ',' + hy + ' C' + (hx + (ex - hx) * 0.55) + ',' + (hy - 30) + ' ' + (ex - 50) + ',' + ey + ' ' + ex + ',' + ey
-      : 'M' + hx + ',' + hy + ' C' + hx + ',' + (hy + (ey - hy) * 0.6) + ' ' + ex + ',' + (ey - 70) + ' ' + ex + ',' + ey
-    if (path.getAttribute('d') !== d) path.setAttribute('d', d)
+/* The conductor: the chimp sits on its podium and waves the baton. */
+;(function () {
+  var svg = document.getElementById('conductor')
+  var M = { c3_body: [217, 236, 738, 881], c3_upper: [647, 336, 409, 263], c3_fore: [846, 0, 364, 501] }
+  function im(k) { var r = M[k]; return '<image href="docs/brand/orchestra/' + k + '.webp" x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '"/>' }
+  var TIE = '<path d="M470,512 C520,530 600,530 655,508 L612,735 C590,760 560,760 545,735Z" fill="url(#jm-shirt)"/>' +
+    '<path d="M470,512 C500,560 535,610 560,700 L545,735 C520,650 490,580 452,530Z" fill="#0d0d10" opacity=".85"/>' +
+    '<path d="M655,508 C630,560 600,620 580,700 L600,735 C620,660 645,590 672,528Z" fill="#0d0d10" opacity=".85"/>' +
+    '<path d="M512,508 L560,540 L612,505 L600,545 L560,552 L522,546Z" fill="#f4efe6"/>' +
+    '<g transform="translate(562,548)"><path d="M0,0 C-20,-26 -52,-30 -64,-22 C-72,-4 -70,10 -62,24 C-48,30 -20,24 0,0Z" fill="url(#jm-silk)"/><path d="M0,0 C20,-26 52,-30 64,-22 C72,-4 70,10 62,24 C48,30 20,24 0,0Z" fill="url(#jm-silk)"/><rect x="-12" y="-14" width="24" height="26" rx="8" fill="url(#jm-silk)"/></g>'
+  var BATON = '<line x1="1132" y1="62" x2="955" y2="-218" stroke="#17201A" stroke-width="14" stroke-linecap="round"/><line x1="1132" y1="62" x2="955" y2="-218" stroke="#f6f1e4" stroke-width="7" stroke-linecap="round"/><line x1="1128" y1="56" x2="1085" y2="-12" stroke="#7a5a3a" stroke-width="15" stroke-linecap="round"/>'
+  svg.innerHTML =
+    '<ellipse cx="150" cy="290" rx="112" ry="9" fill="#17201A" opacity=".12"/>' +
+    '<rect x="40" y="280" width="220" height="16" rx="8" fill="#1E4D35"/>' +
+    '<rect x="32" y="272" width="236" height="14" rx="7" fill="#2C6A49"/>' +
+    '<g filter="url(#jm-soft)"><g class="ch" transform="translate(7,52) scale(.2)">' +
+    '<g class="b">' + im('c3_body') + TIE + '</g>' +
+    '<g class="up">' + im('c3_upper') + '<g class="fo">' + BATON + im('c3_fore') + '</g></g>' +
+    '</g></g>'
+  var ch = svg.querySelector('.ch'), up = svg.querySelector('.up'), fo = svg.querySelector('.fo')
+  function f(n) { return (+n).toFixed(2) }
+  /* SVG transform attributes, not CSS transform-origin, so the pivots hold in every browser. */
+  function pose(t) {
+    var s = Math.sin(t * 2 * Math.PI / 1.6)            // one wave every 1.6 s
+    var flick = Math.sin(t * 2 * Math.PI / 0.8)         // the wrist moves twice as fast
+    up.setAttribute('transform', 'rotate(' + f(-4 + 9 * s) + ' 705 450)')
+    fo.setAttribute('transform', 'rotate(' + f(-6 + 16 * s + 5 * flick) + ' 1010 470)')
+    ch.setAttribute('transform', 'translate(7,' + f(52 - Math.abs(s) * 1.4) + ') scale(.2) rotate(' + f(s * 1.2) + ' 560 1110)')
   }
-  function cue (on) {
-    if (RM) return
-    showing = on
-    if (on) {
-      placeCue()
-      var len = path.getTotalLength()
-      path.style.transition = 'none'
-      path.style.strokeDasharray = len
-      path.style.strokeDashoffset = len
-      path.getBoundingClientRect()
-      path.style.transition = ''
-      cueEl.classList.add('on')
-      path.style.strokeDashoffset = 0
-    } else {
-      cueEl.classList.remove('on')
-    }
+  pose(0.4)
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  var raf = 0, t0 = 0, acc = 0.4
+  function frame(now) {
+    if (t0) acc += Math.min(0.1, (now - t0) / 1000)
+    t0 = now; pose(acc); raf = requestAnimationFrame(frame)
   }
-  addEventListener('resize', placeCue)
-
-  /* play / pause; the demo also rests while it is off screen */
-  var pauseBtn = $('hero-pause'), inView = true
-  function run () {
-    var go = playing && inView
-    if (go && !timer) timer = setInterval(tick, 100)
-    if (!go && timer) { clearInterval(timer); timer = null }
-    pauseBtn.textContent = playing ? 'Pause demo' : 'Play demo'
-  }
-  pauseBtn.addEventListener('click', function () { playing = !playing; run() })
-  new IntersectionObserver(function (es) { inView = es[0].isIntersecting; run() }).observe(document.querySelector('.demo'))
-
-  if (RM) {
-    /* still frame: #42 is asking; answering jumps straight to the result */
-    reset()
-    now('c44', 'WRITING', 'eslint.config.js', 'edit')
-    ask()
-    pauseBtn.hidden = true
-  } else {
-    cycle()
-    run()
-  }
+  function run() { if (!raf && !document.hidden) { t0 = 0; raf = requestAnimationFrame(frame) } }
+  function stop() { cancelAnimationFrame(raf); raf = 0 }
+  document.addEventListener('visibilitychange', function () { document.hidden ? stop() : run() })
+  run()
 })()
 </script>
 </body>
