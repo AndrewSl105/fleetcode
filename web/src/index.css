@@ -3,22 +3,27 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Night rehearsal: a dark jungle stage under warm amber light (docs/SPEC-web.md
-   section 7). Dark only. The legacy token names (--paper, --ink, --signal...) are
-   kept as aliases onto the new palette so every class keeps working; the shadcn
-   tokens below map onto them so the ui/* components pick them up unchanged. */
+/* Clearing: light gray ground, white surfaces, one dark green accent and round
+   corners (docs/SPEC-web.md section 7, docs/brand/STYLE.md). Light only. The
+   legacy token names (--jungle, --amber, --fur, --bone, --paper, --ink...) are
+   kept and now hold the light palette, so every class keeps working; the shadcn
+   tokens below map onto them so the ui/* components pick them up unchanged.
+   Contrast figures are WCAG ratios against --jungle / --panel. */
 :root {
   /* the palette */
-  --jungle: #14170f;   /* page background, theme-color */
-  --panel: #1f2618;    /* raised surfaces */
-  --panel-2: #273020;  /* hover / selected surface */
-  --line: #3a4530;     /* hairlines, decorative only */
-  --amber: #f2b65a;    /* stage light: focus, asking, glow (11.0:1 on jungle) */
-  --fur: #c8722f;      /* the accent fill; text on it is --jungle (5.0:1) */
-  --fur-text: #e08a4e; /* fur-coloured text (6.8:1 on jungle, 5.9:1 on panel) */
-  --bone: #eee5d2;     /* text (14.5:1 on jungle, 12.6:1 on panel) */
-  --bone-2: #d6cebd;   /* secondary body text (11.4:1) */
-  --muted-text: #9aa08a; /* secondary text (6.7:1 on jungle, 5.8:1 on panel) */
+  --jungle: #eceeea;   /* page background, theme-color: light gray */
+  --panel: #ffffff;    /* raised surfaces */
+  --panel-2: #f2f4f0;  /* hover / selected surface, wells */
+  --line: #d7dcd3;     /* hairlines, decorative only */
+  --amber: #2c6a49;    /* light green: focus, running, asking edge (5.5 / 6.4) */
+  --fur: #1e4d35;      /* the accent fill, dark green; text on it is --on-accent (9.7) */
+  --fur-text: #1e4d35; /* accent-coloured text and links (8.3 / 9.7) */
+  --on-accent: #ffffff;
+  --bone: #17201a;     /* text (14.3 / 16.7) */
+  --bone-2: #3a443c;   /* secondary body text (8.7 / 10.1) */
+  --muted-text: #59625a; /* secondary text (5.4 / 6.3) */
+  --danger-text: #a3372a; /* failed and destructive (5.6 / 6.5) */
+  --ask-bg: #e8f1eb;   /* the surface of anything waiting on you */
 
   /* legacy names, now aliases */
   --paper: var(--jungle);
@@ -29,15 +34,15 @@
   --ink-2: var(--bone-2);
   --ink-muted: var(--muted-text);
   --signal: var(--fur);
-  --signal-ink: var(--jungle);
+  --signal-ink: var(--on-accent);
   --signal-text: var(--fur-text);
   --olive: var(--panel-2);
   --olive-ink: var(--bone);
   --olive-text: var(--bone);
-  --danger: var(--fur-text);
+  --danger: var(--danger-text);
   --paused-bg: var(--panel-2);
 
-  --radius: 10px;
+  --radius: 14px;
   --background: var(--jungle);
   --foreground: var(--bone);
   --card: var(--panel);
@@ -45,36 +50,36 @@
   --popover: var(--panel);
   --popover-foreground: var(--bone);
   --primary: var(--fur);
-  --primary-foreground: var(--jungle);
+  --primary-foreground: var(--on-accent);
   --secondary: var(--panel);
   --secondary-foreground: var(--bone);
   --muted: var(--panel-2);
   --muted-foreground: var(--muted-text);
   --accent: var(--panel-2);
   --accent-foreground: var(--bone);
-  --destructive: var(--fur-text);
+  --destructive: var(--danger-text);
   --border: var(--line);
   --input: var(--line);
   --ring: var(--amber);
   --link: var(--fur-text);
   --surface: var(--jungle);
   --field: var(--panel);
-  --glow: 0 0 0 4px rgb(242 182 90 / 0.18);
+  --glow: 0 0 0 4px rgb(30 77 53 / 0.14);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --safe-top: 0px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --app-height: 100dvh;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 @theme inline {
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 14px;
-  --radius-2xl: 18px;
-  --radius-3xl: 24px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-2xl: 26px;
+  --radius-3xl: 32px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -118,6 +123,7 @@
   --color-panel-2: var(--panel-2);
   --color-line: var(--line);
   --color-jungle: var(--jungle);
+  --color-on-accent: var(--on-accent);
   /* Nothing below 13px (docs/SPEC-web.md section 7). */
   --text-xs: 13px;
   --text-xs--line-height: 1.4;
@@ -135,8 +141,8 @@
     outline-offset: 2px;
   }
   ::selection {
-    background: var(--amber);
-    color: var(--jungle);
+    background: var(--fur);
+    color: var(--on-accent);
   }
   * {
     scrollbar-color: var(--rule) transparent;
@@ -176,7 +182,7 @@ h1.fm-strip {
   font-size: 20px;
 }
 
-/* Controls. Pills with a hairline; hover lifts with a soft amber glow. */
+/* Controls. Pills with a hairline; hover lifts with a soft green ring. */
 @utility fm-btn {
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -190,12 +196,12 @@ h1.fm-strip {
     box-shadow: var(--glow);
   }
 }
-/* The primary action: fur fill, jungle text (bone on fur fails contrast). */
+/* The primary action: dark green fill, white text. */
 @utility fm-btn-primary {
   border: 1px solid var(--fur);
   border-radius: 999px;
   background-color: var(--fur);
-  color: var(--jungle);
+  color: var(--on-accent);
   transition: box-shadow 200ms var(--ease);
   &:where(button, a, [role='button']):where(:not(:disabled)):hover {
     box-shadow: var(--glow);
@@ -205,62 +211,62 @@ h1.fm-strip {
   border: 1px solid var(--fur);
   border-radius: 999px;
   background-color: var(--fur);
-  color: var(--jungle);
+  color: var(--on-accent);
   font-weight: 600;
   transition: box-shadow 200ms var(--ease);
   &:where(button, a, [role='button']):where(:not(:disabled)):hover {
     box-shadow: var(--glow);
   }
 }
-/* A toggle that is on, or a selected cell: lit surface with an amber edge. */
+/* A toggle that is on, or a selected cell: tinted surface with a green edge. */
 @utility fm-pressed {
-  border: 1px solid rgb(242 182 90 / 0.55);
+  border: 1px solid rgb(44 106 73 / 0.55);
   background-color: var(--panel-2);
   color: var(--bone);
 }
 @utility fm-panel {
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 20px;
   background-color: var(--panel);
 }
 @utility fm-card {
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 20px;
   background-color: var(--panel);
 }
 @utility fm-menu {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 16px;
   background-color: var(--popover);
-  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.6);
+  box-shadow: 0 16px 40px -16px rgb(23 32 26 / 0.22);
 }
 @utility fm-well {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 14px;
 }
 @utility fm-field {
-  border-radius: 10px;
+  border-radius: 14px;
   background-color: var(--panel);
   box-shadow: inset 0 0 0 1px var(--line);
   &:focus-within {
     box-shadow:
-      inset 0 0 0 1px var(--amber),
+      inset 0 0 0 1px var(--fur),
       var(--glow);
   }
 }
 /* A labelled group: a hairline frame. */
 @utility fm-group {
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 20px;
 }
 @utility fm-status {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 14px;
 }
 /* Page and panel title strip: sentence case on a hairline. */
 @utility fm-strip {
   border-bottom: 1px solid var(--line);
-  background-color: var(--jungle);
+  background-color: transparent;
   color: var(--bone);
   font-family: var(--font-sans);
   font-size: 15px;
@@ -290,7 +296,7 @@ h1.fm-strip {
     color: var(--fur-text);
   }
 }
-/* Tabs: the active one is lit, with an amber underline. */
+/* Tabs: the active one has a green underline. */
 @utility fm-tab {
   border-bottom: 2px solid transparent;
   color: var(--muted-text);
@@ -306,10 +312,9 @@ h1.fm-strip {
   color: var(--bone);
   box-shadow: inset 2px 0 0 var(--amber);
 }
-/* The stage: jungle ground under a pool of warm light (empty states, canvas). */
+/* The ground: plain light gray (empty states, canvas). */
 @utility fm-ground {
   background-color: var(--jungle);
-  background-image: radial-gradient(ellipse 70% 55% at 50% 0%, rgb(242 182 90 / 0.07), transparent 70%);
 }
 @utility fm-rule {
   border-top: 1px solid var(--line);
@@ -327,8 +332,8 @@ h1.fm-strip {
   color: var(--muted-text);
   &:where([aria-current='page'], [aria-pressed='true']) {
     color: var(--bone);
-    background-image: radial-gradient(ellipse 60% 70% at 50% 0%, rgb(242 182 90 / 0.18), transparent 75%);
-    box-shadow: inset 0 2px 0 var(--amber);
+    background-color: var(--ask-bg);
+    box-shadow: inset 0 2px 0 var(--fur);
   }
 }
 /* A quiet label above a field or a group. */
@@ -337,8 +342,8 @@ h1.fm-strip {
   font-size: 13px;
   font-weight: 600;
 }
-/* A status chip. Tone via data-tone; palette only: running has an amber dot,
-   asks you is a fur badge, done/PR is bone with a check, failed is fur text. */
+/* A status chip. Tone via data-tone: running has a green dot, asks you is a
+   dark green badge, done/PR is ink with a check, failed is danger text. */
 @utility fm-stamp {
   display: inline-flex;
   align-items: center;
@@ -354,7 +359,7 @@ h1.fm-strip {
   background: var(--panel);
   color: var(--bone);
   &[data-tone='signal'] {
-    border-color: rgb(242 182 90 / 0.45);
+    border-color: rgb(44 106 73 / 0.4);
   }
   &[data-tone='signal'] > :first-child {
     color: var(--amber);
@@ -362,26 +367,26 @@ h1.fm-strip {
   &[data-tone='ask'] {
     background: var(--fur);
     border-color: var(--fur);
-    color: var(--jungle);
+    color: var(--on-accent);
   }
   &[data-tone='olive'] {
     background: var(--panel-2);
   }
   &[data-tone='danger'] {
-    color: var(--fur-text);
-    border-color: rgb(224 138 78 / 0.5);
+    color: var(--danger-text);
+    border-color: rgb(163 55 42 / 0.35);
   }
   &[data-tone='paused'] {
     background: transparent;
     color: var(--muted-text);
   }
 }
-/* Anything waiting on the user: lit by amber. */
+/* Anything waiting on the user: green edge on a green tint. */
 @utility fm-ask {
   border: 1px solid var(--amber);
-  border-radius: 14px;
-  background-color: #211f14;
-  box-shadow: 0 0 0 4px rgb(242 182 90 / 0.12);
+  border-radius: 20px;
+  background-color: var(--ask-bg);
+  box-shadow: 0 0 0 4px rgb(30 77 53 / 0.1);
 }
 
 /* The slow pulse of the running dot. */
@@ -394,7 +399,7 @@ h1.fm-strip {
   }
 }
 
-/* Indeterminate progress: amber light sliding along a hairline. */
+/* Indeterminate progress: green light sliding along a hairline. */
 .fp-progress {
   width: 40%;
   background: linear-gradient(90deg, transparent, var(--amber), transparent);

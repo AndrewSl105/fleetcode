@@ -97,7 +97,7 @@ export function AppShell() {
               to={item.to}
               className={cn(
                 'fm-label flex h-11 items-center gap-3 rounded-full px-3 text-[14px] transition-colors',
-                isActive(pathname, item.to) ? 'bg-panel-2 text-foreground font-semibold shadow-[inset_0_0_0_1px_rgb(242_182_90/0.55)]' : 'text-muted-foreground hover:bg-grid hover:text-foreground',
+                isActive(pathname, item.to) ? 'bg-panel-2 text-foreground font-semibold shadow-[inset_0_0_0_1px_rgb(44_106_73/0.45)]' : 'text-muted-foreground hover:bg-grid hover:text-foreground',
               )}
             >
               <item.icon className="size-4" strokeWidth={2} aria-hidden="true" />

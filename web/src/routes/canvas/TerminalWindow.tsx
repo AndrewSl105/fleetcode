@@ -16,21 +16,22 @@ import { TITLE_H, type WindowState } from './layout'
 
 const tc = t.canvas
 
-/** Status lights from the palette (docs/SPEC-web.md section 7): amber while
-    working, fur while asking you, bone when delivered, fur text when failed. */
+/** Status lights from the palette (docs/SPEC-web.md section 7): light green
+    while working, dark green while asking you, ink when delivered, danger red
+    when failed, gray when idle. */
 const LED: Record<TaskStatus, string> = {
-  queued: '#9aa08a',
-  preparing: '#f2b65a',
-  running: '#f2b65a',
-  waiting_input: '#c8722f',
-  paused: '#9aa08a',
-  pushing: '#f2b65a',
-  pr_open: '#eee5d2',
-  branch_ready: '#eee5d2',
-  completed: '#eee5d2',
-  failed: '#e08a4e',
-  cancelled: '#9aa08a',
-  needs_key: '#c8722f',
+  queued: '#8a928a',
+  preparing: '#2c6a49',
+  running: '#2c6a49',
+  waiting_input: '#1e4d35',
+  paused: '#8a928a',
+  pushing: '#2c6a49',
+  pr_open: '#17201a',
+  branch_ready: '#17201a',
+  completed: '#17201a',
+  failed: '#a3372a',
+  cancelled: '#8a928a',
+  needs_key: '#1e4d35',
 }
 const LIVE: TaskStatus[] = ['running', 'waiting_input', 'preparing', 'pushing']
 

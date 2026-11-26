@@ -4,7 +4,7 @@ import { isApiError } from '@/api/errors'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Logo } from '@/components/Logo'
+import { Conductor } from '@/components/Conductor'
 import { Window } from '@/components/Window'
 import { t } from '@/i18n/en'
 
@@ -68,14 +68,9 @@ export function LoginScreen({ onSuccess }: { onSuccess: (session: 'web' | 'teleg
     <main className="fm-ground flex min-h-(--app-height) items-center justify-center px-3 py-10">
       <Window title={t.auth.title} className="w-full max-w-sm" bodyClassName="p-3">
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
-          <img src="/brand/hero.webp" alt="" width={800} height={800} className="block aspect-square w-full rounded-[18px] [mask-image:radial-gradient(ellipse_75%_75%_at_50%_45%,#000_60%,transparent_100%)]" />
-          <div className="flex items-center gap-3">
-            <Logo className="size-10" />
-            <div>
-              <h1 className="text-[26px] leading-tight">{t.auth.title}</h1>
-            </div>
-          </div>
-          <p className="text-muted-foreground text-[14px]">{t.app.tagline}</p>
+          <Conductor className="mx-auto aspect-square w-3/4" />
+          <h1 className="text-center text-[28px] leading-tight">{t.auth.title}</h1>
+          <p className="text-muted-foreground text-center text-[14px]">{t.app.tagline}</p>
           {team && (
             <div className="space-y-1">
               <Label htmlFor="email">{t.auth.email}</Label>

@@ -20,24 +20,24 @@
   color: var(--muted-foreground);
   text-align: right;
 }
-/* Palette only: added lines are lit by amber, removed lines fall back into the
-   dark (fur tint, muted text). The gutter keeps the line numbers readable. */
+/* Palette only: added lines get a green tint, removed lines a danger tint with
+   muted text. The gutter keeps the line numbers readable. */
 .diff-scroll .diff-gutter-insert,
 .diff-scroll .diff-code-insert {
-  background: rgb(242 182 90 / 0.13);
+  background: rgb(44 106 73 / 0.1);
 }
 .diff-scroll .diff-gutter-insert {
   box-shadow: inset 2px 0 0 var(--amber);
 }
 .diff-scroll .diff-gutter-delete,
 .diff-scroll .diff-code-delete {
-  background: rgb(200 114 47 / 0.12);
+  background: rgb(163 55 42 / 0.07);
 }
 .diff-scroll .diff-code-delete {
   color: var(--muted-text);
 }
 .diff-scroll .diff-gutter-delete {
-  box-shadow: inset 2px 0 0 var(--fur);
+  box-shadow: inset 2px 0 0 var(--danger-text);
 }
 .diff-scroll .diff-code-edit {
   color: inherit;

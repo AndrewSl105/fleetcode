@@ -33,8 +33,8 @@ const tc = t.canvas
 const STORE = 'fleetpocket.canvas.v1'
 
 /** Host accents from the palette: the server, then one per computer (cycled). */
-const SERVER_ACCENT = '#f2b65a'
-const NODE_ACCENTS = ['#e08a4e', '#eee5d2', '#9aa08a', '#c8722f', '#d6cebd']
+const SERVER_ACCENT = '#1e4d35'
+const NODE_ACCENTS = ['#2c6a49', '#3a443c', '#4f6b3a', '#59625a', '#2f5d5a']
 
 type Filter = 'live' | 'all'
 type Mode = 'terminal' | 'node'

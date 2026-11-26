@@ -25,7 +25,7 @@ export function PeopleFilter({ people, className }: Props) {
               haptic.select()
               people.setScope(s)
             }}
-            className={cn('fm-label h-8 rounded-full px-3 text-[13px]', people.scope === s ? 'bg-panel-2 text-foreground font-semibold shadow-[inset_0_0_0_1px_rgb(242_182_90/0.55)]' : 'text-muted-foreground hover:bg-grid')}
+            className={cn('fm-label h-8 rounded-full px-3 text-[13px]', people.scope === s ? 'bg-panel-2 text-foreground font-semibold shadow-[inset_0_0_0_1px_rgb(44_106_73/0.45)]' : 'text-muted-foreground hover:bg-grid')}
           >
             {s === 'mine' ? tm.mine : tm.everyone}
           </button>

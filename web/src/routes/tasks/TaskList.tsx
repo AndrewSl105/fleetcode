@@ -122,7 +122,7 @@ export function TaskList({ selectedId }: { selectedId?: number }) {
               onClick={() => setFilter({ filter: g })}
               className={cn(
                 'fm-label h-10 rounded-full text-[13px] transition-colors',
-                group === g ? 'bg-panel-2 text-foreground font-semibold shadow-[inset_0_0_0_1px_rgb(242_182_90/0.55)]' : 'text-muted-foreground hover:bg-grid hover:text-foreground',
+                group === g ? 'bg-panel-2 text-foreground font-semibold shadow-[inset_0_0_0_1px_rgb(44_106_73/0.45)]' : 'text-muted-foreground hover:bg-grid hover:text-foreground',
               )}
             >
               {t.tasks.filters[g]}
