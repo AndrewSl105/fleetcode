@@ -247,16 +247,16 @@ Design mobile-first for a 360–430 px wide phone inside Telegram, then scale up
 - Breakpoints: phone (< 640), tablet (640–1023, single column wider), desktop (≥ 1024, sidebar + list + detail).
 - Keyboard: the composer stays above the on-screen keyboard; on desktop, `Ctrl/Cmd+Enter` sends, `Esc` closes dialogs, `/` focuses search on the task list.
 
-**Visual design: "Night rehearsal"**
+**Visual design: "Clearing"**
 
-The monkey is the conductor and the coding agents are the orchestra: a dark jungle stage under warm amber light, just before the downbeat. Every screen has one lit point of focus; everything else stays in the dark. Tokens and `fm-*` utilities live in `src/index.css`; the full guide is the project style guide (landing page and app share it).
+Light, round and quiet: a light gray ground, white surfaces and one dark green accent. The chimp conductor waving his baton is the brand image, on the landing page and the login screen. Tokens and `fm-*` utilities live in `src/index.css`; the full guide is `docs/brand/STYLE.md` (landing page and app share it).
 
-- Dark only, no light theme and no theme setting; the Mini App ignores Telegram's light scheme and paints its chrome with the background. Palette: jungle `#14170F` (background, theme-color), panel `#1F2618` (raised surfaces), line `#3A4530` (hairlines, decorative only), amber `#F2B65A` (stage light: focus rings, glows, the asking state), fur `#C8722F` (the accent fill, always with jungle text), fur-text `#E08A4E` (fur-coloured text, 6.8:1), bone `#EEE5D2` (text, 14.5:1), muted `#9AA08A` (secondary text, 6.7:1). One fur focal point per view; amber falls on things and is never a flat decorative fill.
+- Light only, no dark theme and no theme setting; the Mini App ignores Telegram's dark scheme and paints its chrome with the background. Palette (the old token names keep their roles): jungle `#ECEEEA` (background, theme-color), panel `#FFFFFF` (raised surfaces), panel-2 `#F2F4F0` (hover, wells, terminal bodies), line `#D7DCD3` (hairlines, decorative only), fur `#1E4D35` (the dark green accent fill, always with white text, 9.7:1), fur-text `#1E4D35` (accent text and links, 8.3:1), amber `#2C6A49` (lighter green: focus rings, the running dot, the asking edge, 5.5:1), bone `#17201A` (text, 14.3:1), bone-2 `#3A443C` (secondary body, 8.7:1), muted `#59625A` (secondary text, 5.4:1), danger `#A3372A` (failed, destructive, 5.6:1), ask-bg `#E8F1EB` (the surface of whatever waits on the user). One dark green focal point per view.
 - Type: Gloock for page titles only (one weight, `text-wrap: balance`); Figtree 400/600 for text, labels, nav and buttons; JetBrains Mono 400/600 only for product data (task numbers, paths, commands, logs, costs, counters, diffs). Sentence case everywhere, no letter-spaced capitals, nothing below 13 px. Self-hosted via `@fontsource/*`, Latin subsets.
-- Shapes: pill buttons (999 px), 14 px cards and panels, 10 px fields; 1 px hairline borders; sections separated by space and light, not rules or numbers. No dashed borders.
-- Status chips from the palette, always label plus icon: running and working states have an amber dot; asks you / needs key is a fur badge with jungle text and an amber-lit frame around whatever waits on the user; PR open / completed / branch ready are bone with a check or branch icon; failed is fur text; paused / cancelled / queued are muted.
-- Focus ring: 2 px amber, 2 px offset. Hover: a soft amber glow (`0 0 0 4px rgb(242 182 90 / .18)`), no offset shadows. Lucide icons; no emoji.
-- Motion: 200–400 ms UI transitions on `cubic-bezier(.2,.7,.2,1)`, slower for light; a slow pulse on the running dot; `prefers-reduced-motion` shows the final state.
+- Shapes: round. Pill buttons (999 px), 20 px cards and panels, 16 px menus, 14 px fields and wells; 1 px hairline borders; soft low shadows only on floating things (menus, the install card). Sections separated by space, not rules or numbers. No dashed borders.
+- Status chips from the palette, always label plus icon: running and working states have a green dot; asks you / needs key is a dark green badge with white text and a green edge on a green tint around whatever waits on the user; PR open / completed / branch ready are ink with a check or branch icon; failed is danger text; paused / cancelled / queued are muted.
+- Focus ring: 2 px green, 2 px offset. Hover: a soft green ring (`0 0 0 4px rgb(30 77 53 / .14)`), no offset shadows. Lucide icons; no emoji.
+- Motion: 200–400 ms UI transitions on `cubic-bezier(.2,.7,.2,1)`; a slow pulse on the running dot; the conductor waves only while the tab is visible; `prefers-reduced-motion` shows the final state.
 
 **Performance budgets** (measure in CI with a bundle analyser)
 
