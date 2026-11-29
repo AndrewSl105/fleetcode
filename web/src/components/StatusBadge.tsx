@@ -2,7 +2,7 @@ import type { TaskStatus } from '@/api/types'
 import { STATUS } from '@/lib/status'
 import { cn } from '@/lib/utils'
 
-/** A status chip in the palette (docs/SPEC-web.md section 7): running has a green dot, asks you is a dark green badge. */
+/** A status chip in the palette (docs/SPEC-web.md section 7): running has a blue dot, asks you is a navy badge. */
 export function StatusBadge({ status, className }: { status: TaskStatus; className?: string }) {
   const meta = STATUS[status]
   const Icon = meta.icon

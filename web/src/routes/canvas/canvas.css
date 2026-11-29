@@ -2,7 +2,7 @@
    on the light gray ground (docs/SPEC-web.md section 7). */
 
 .fp-board {
-  background-color: var(--jungle);
+  background-color: var(--ground);
   touch-action: none;
 }
 
@@ -14,7 +14,7 @@
   --term-rule: var(--line);
   --term-ok: var(--bone);
   --term-bad: var(--danger-text);
-  --term-ask: var(--amber);
+  --term-ask: var(--navy-2);
   border: 1px solid var(--line);
   border-radius: 20px;
   overflow: hidden;
@@ -22,7 +22,7 @@
   color: var(--term-fg);
 }
 .fp-term[data-focused='true'] {
-  border-color: rgb(44 106 73 / 0.6);
+  border-color: rgb(47 90 158 / 0.6);
   box-shadow: var(--glow);
 }
 
@@ -82,8 +82,8 @@
 .fp-node {
   --lane-read: rgb(23 32 26 / 0.45);
   --lane-web: var(--muted-text);
-  --lane-edit: var(--fur);
-  --lane-shell: var(--amber);
+  --lane-edit: var(--navy);
+  --lane-shell: var(--navy-2);
   --lane-git: var(--bone);
   /* The shared composer (Prompt) draws with the terminal's variables. */
   --term-bg: var(--panel);
@@ -91,7 +91,7 @@
   --term-dim: var(--muted-text);
   --term-rule: var(--line);
   --term-bad: var(--danger-text);
-  --term-ask: var(--amber);
+  --term-ask: var(--navy-2);
   color: var(--bone);
 }
 .fp-node-frame {
@@ -100,12 +100,12 @@
   overflow: hidden;
   background: var(--panel);
 }
-/* Asking: the one marked card, green edge and a soft ring. */
+/* Asking: the one marked card, blue edge and a soft ring. */
 .fp-node[data-status='waiting_input'] .fp-node-frame {
-  border-color: var(--amber);
-  box-shadow: 0 0 0 4px rgb(30 77 53 / 0.14), 0 12px 32px -12px rgb(30 77 53 / 0.3);
+  border-color: var(--navy-2);
+  box-shadow: 0 0 0 4px rgb(27 47 91 / 0.14), 0 12px 32px -12px rgb(27 47 91 / 0.3);
 }
-/* Running: a soft green light that breathes (opacity of a pseudo layer). */
+/* Running: a soft blue light that breathes (opacity of a pseudo layer). */
 .fp-node::after {
   content: '';
   position: absolute;
@@ -113,7 +113,7 @@
   z-index: -1;
   border-radius: 20px;
   pointer-events: none;
-  box-shadow: 0 0 22px 2px rgb(44 106 73 / 0.35);
+  box-shadow: 0 0 22px 2px rgb(47 90 158 / 0.35);
   opacity: 0;
 }
 .fp-node[data-status='running']::after {
@@ -169,7 +169,7 @@
   justify-content: center;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: var(--jungle);
+  background: var(--ground);
 }
 .fp-glyph svg * {
   transform-box: fill-box;
@@ -320,15 +320,15 @@
   color: var(--bone);
 }
 .fp-node-badge[data-mode='W'] {
-  background: var(--fur);
+  background: var(--navy);
   color: var(--on-accent);
 }
 
 .fp-node-option {
-  border: 1px solid rgb(44 106 73 / 0.6);
+  border: 1px solid rgb(47 90 158 / 0.6);
   border-radius: 999px;
   background: transparent;
-  color: var(--amber);
+  color: var(--navy-2);
   padding: 2px 10px;
   font-size: 13px;
   transition:
@@ -336,7 +336,7 @@
     color 200ms var(--ease);
 }
 .fp-node-option:hover:not(:disabled) {
-  background: var(--fur);
+  background: var(--navy);
   color: var(--on-accent);
 }
 .fp-node-input {

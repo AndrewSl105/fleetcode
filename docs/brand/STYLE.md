@@ -1,34 +1,34 @@
 # Fleetpocket — style guide
 
-Read this before touching any page, component or copy. It replaces Night rehearsal (dark stage, amber light). When something isn't covered here, choose the quieter option.
+Read this before touching any page, component or copy. It replaces Clearing (light gray, dark green). When something isn't covered here, choose the quieter option.
 
 ## 1. Idea
 
-**Clearing.** A light, calm, rounded tool. Light gray ground, white surfaces, one dark green accent. The brand image is the chimp conductor in white tie, waving his baton: he conducts, the coding agents play.
+**Harbor.** A light, calm, rounded tool. Cool light gray ground, white surfaces, one navy accent. The brand image is the fleet: a navy flagship and two smaller boats sailing in formation. You run the fleet, the coding agents are the boats.
 
-Every screen has one dark green focal point. Everything else is gray, white and ink.
+Every screen has one navy focal point. Everything else is gray, white and ink.
 
 ## 2. Colour
 
 | Token (app name) | Hex | Use |
 |---|---|---|
-| `--jungle` (`--bg` on the landing) | `#ECEEEA` | Page background, `theme-color` |
+| `--ground` (`--bg` on the landing) | `#ECEFF4` | Page background, `theme-color` |
 | `--panel` | `#FFFFFF` | Cards, panels, menus, the install card |
-| `--panel-2` | `#F2F4F0` | Hover, wells, segmented-control track, code and terminal bodies |
-| `--line` | `#D7DCD3` | Hairlines (decorative only, not for text) |
-| `--fur` (`--green`) | `#1E4D35` | The accent: primary button fill, the selected tab, the "asks you" badge, links |
-| `--amber` (`--green-2`) | `#2C6A49` | Lighter green: focus rings, running dot, the asking edge, link hover |
-| `--on-accent` | `#FFFFFF` | Text on a dark green fill (9.7:1) |
-| `--bone` (`--ink`) | `#17201A` | Body and heading text (14.3:1 on bg, 16.7:1 on white) |
-| `--bone-2` (`--ink-2`) | `#3A443C` | Secondary body text (8.7:1) |
-| `--muted-text` (`--muted`) | `#59625A` | Secondary text (5.4:1 on bg, 6.3:1 on white) |
-| `--danger-text` | `#A3372A` | Failed, destructive (5.6:1) |
-| `--ask-bg` | `#E8F1EB` | Surface of whatever waits on the user |
+| `--panel-2` | `#F3F5F9` | Hover, wells, segmented-control track, code and terminal bodies |
+| `--line` | `#D5DBE5` | Hairlines (decorative only, not for text) |
+| `--navy` (`--navy` on the landing) | `#1B2F5B` | The accent: primary button fill, the selected tab, the "asks you" badge, links (11.4:1 on bg) |
+| `--navy-2` | `#2F5A9E` | Lighter navy: focus rings, running dot, the asking edge, link hover (5.9:1) |
+| `--on-accent` | `#FFFFFF` | Text on a navy fill (13.1:1) |
+| `--bone` (`--ink`) | `#141B2D` | Body and heading text (14.9:1 on bg, 17.2:1 on white) |
+| `--bone-2` (`--ink-2`) | `#364057` | Secondary body text (9.0:1) |
+| `--muted-text` (`--muted`) | `#566078` | Secondary text (5.5:1 on bg, 6.3:1 on white) |
+| `--danger-text` | `#A3372A` | Failed, destructive (5.8:1) |
+| `--ask-bg` | `#E6ECF7` | Surface of whatever waits on the user |
 
 Rules:
 - **Light only.** No dark theme, no theme setting.
-- **One accent.** Dark green marks the single most important action or state on screen. No second hue except danger red for failures.
-- Status colours: running = light green dot, asks you = dark green badge, done/PR = ink with a check, failed = danger text, idle = muted.
+- **One accent.** Navy marks the single most important action or state on screen. No second hue except danger red for failures.
+- Status colours: running = navy-2 dot, asks you = navy badge, done/PR = ink with a check, failed = danger text, idle = muted.
 
 ## 3. Type
 
@@ -44,22 +44,22 @@ Rules:
 
 ## 5. Imagery
 
-- The **conductor**: `docs/brand/orchestra/c3_*.webp` (body, upper arm, forearm) composed in SVG with a painted white tie and a baton (`index.html`, `web/src/components/Conductor.tsx`). He sits on a green podium and waves; the arm pivots via SVG `transform` attributes.
-- A soft neutral drop shadow, no glow. On a light stage the white baton gets a thin ink outline so it stays visible.
-- The painted monkey stamp stays as the small app icon and favicon.
-- No stock photography, no 3D, no emoji. Icons are Lucide line icons.
+- The **mark**: three white sails of rising size over a wave line, in a navy rounded tile (`docs/brand/fleetpocket-mark.svg`). It is the only source for the header logo, app icons, favicons and the OpenGraph card; `node web/scripts/brand-assets.mjs` regenerates them all.
+- The **fleet**: three sailboats on three layered waves inside a round porthole, the pale far boat, a mid-blue one and the navy flagship in front (`web/src/components/fleetScene.ts`, inlined in `index.html`). The water flows left, so the boats sail right; each boat pitches with the slope of its own wave and its pennant flutters.
+- Flat fills from the palette, no gradients, no glow. Sails are white with a navy edge so they stay visible on the light sky.
+- No stock photography, no 3D, no emoji in the product. Icons are Lucide line icons.
 
 ## 6. Components
 
-- **Buttons:** 44px minimum height, Figtree 600. Primary: dark green fill, white text. Secondary: white or transparent with a hairline. Hover: a soft green ring (`0 0 0 4px rgb(30 77 53 / .14)`).
-- **Segmented control** (install options, filters): a `--panel-2` track with 20px radius; the selected segment is dark green with white text.
+- **Buttons:** 44px minimum height, Figtree 600. Primary: navy fill, white text. Secondary: white or transparent with a hairline. Hover: a soft navy ring (`0 0 0 4px rgb(27 47 91 / .14)`).
+- **Segmented control** (install options, filters): a `--panel-2` track with 20px radius; the selected segment is navy with white text.
 - **Command box:** `--panel-2`, 18px radius, mono command, a white pill "Copy" button.
 - **Cards:** white, hairline, 20–24px radius. Title in Figtree 600, text in muted.
-- **Asking:** green edge on `--ask-bg`.
+- **Asking:** navy-2 edge on `--ask-bg`.
 
 ## 7. Motion
 
-- One motion per view. On the landing and the login it is the conductor waving (a 1.6s cycle).
+- One motion per view. On the landing and the login it is the fleet sailing (waves at 18–36 px/s, the pennants at 2.4 Hz).
 - 200–400ms UI transitions on `cubic-bezier(.2,.7,.2,1)`.
 - Animation stops while the tab is hidden. `prefers-reduced-motion` shows a still pose.
 
@@ -71,11 +71,11 @@ Rules:
 
 ## 9. Landing
 
-One page, one centred column (max 680px): the conductor, the wordmark "Fleetpocket", one sentence, the install card (Docker / npx / Server, with Copy and a one-line note each), three short reasons, a footer with GitHub, Docs and the licence. Nothing else.
+One page, one centred column (max 680px): the fleet, the wordmark "Fleetpocket", one sentence, the install card (Docker / npx / Server, with Copy and a one-line note each), three short reasons, a footer with GitHub, Docs and the licence. Nothing else.
 
 ## 10. Done means
 
 - [ ] Every text colour pair passes WCAG AA.
-- [ ] Exactly one dark green focal point per view.
+- [ ] Exactly one navy focal point per view.
 - [ ] Works at 360px, 768px and 1440px with no horizontal scroll.
 - [ ] Reduced motion shows a complete still state.

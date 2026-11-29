@@ -1,6 +1,6 @@
 {
   "name": "Fleetpocket",
-  "short_name": "JMonkey",
+  "short_name": "Fleetpocket",
   "description": "Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor.",
   "id": "/",
   "start_url": "/",
@@ -10,8 +10,8 @@
     "window-controls-overlay",
     "standalone"
   ],
-  "background_color": "#ECEEEA",
-  "theme_color": "#ECEEEA",
+  "background_color": "#eceff4",
+  "theme_color": "#eceff4",
   "icons": [
     {
       "src": "/icons/icon-192.png",

@@ -78,7 +78,7 @@ function StatusDot({ node }: { node: HostNode }) {
   const label = node.online ? c.online : node.last_seen_at ? c.offline : c.neverConnected
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-      <span className={cn('size-2 rounded-full', node.online ? 'bg-amber' : 'bg-muted-foreground/40')} aria-hidden="true" />
+      <span className={cn('size-2 rounded-full', node.online ? 'bg-navy-2' : 'bg-muted-foreground/40')} aria-hidden="true" />
       {label}
       {!node.online && node.last_seen_at && <span>· {c.lastSeen(relativeTime(node.last_seen_at))}</span>}
     </span>

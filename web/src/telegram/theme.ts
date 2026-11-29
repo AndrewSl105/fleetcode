@@ -1,6 +1,6 @@
 import { supports, type WebApp } from './webapp'
 
-/** Reads a colour token from src/index.css, e.g. --jungle → "#eceeea". */
+/** Reads a colour token from src/index.css, e.g. --ground → "#eceff4". */
 function token(root: HTMLElement, name: string, fallback: string) {
   return getComputedStyle(root).getPropertyValue(name).trim() || fallback
 }
@@ -14,13 +14,13 @@ export function applyTelegramTheme(tg: WebApp, root: HTMLElement = document.docu
   root.classList.remove('dark')
   root.style.colorScheme = 'light'
 
-  const jungle = token(root, '--jungle', '#eceeea')
+  const ground = token(root, '--ground', '#eceff4')
   try {
     if (supports(tg, 'headerColor')) {
-      tg.setHeaderColor(jungle)
-      tg.setBackgroundColor(jungle)
+      tg.setHeaderColor(ground)
+      tg.setBackgroundColor(ground)
     }
-    if (supports(tg, 'bottomBarColor')) tg.setBottomBarColor(jungle)
+    if (supports(tg, 'bottomBarColor')) tg.setBottomBarColor(ground)
   } catch {
     // Older clients reject custom colours; the default chrome is fine.
   }

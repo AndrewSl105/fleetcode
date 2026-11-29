@@ -266,7 +266,7 @@ function Editor({ id, initial, projects }: { id?: number; initial: ScheduleValue
                     aria-pressed={on}
                     disabled={fromProject}
                     onClick={() => set({ skills: on ? v.skills.filter((x) => x !== s.slug) : [...v.skills, s.slug] })}
-                    className={cn('flex min-h-11 items-center gap-1.5 border px-2.5 font-mono text-xs', on ? 'border-amber/60 bg-grid' : 'border-border text-muted-foreground', fromProject && 'opacity-70')}
+                    className={cn('flex min-h-11 items-center gap-1.5 border px-2.5 font-mono text-xs', on ? 'border-navy-2/60 bg-grid' : 'border-border text-muted-foreground', fromProject && 'opacity-70')}
                   >
                     {on && <Check className="size-3.5" aria-hidden="true" />}
                     {s.slug}
@@ -291,7 +291,7 @@ function Editor({ id, initial, projects }: { id?: number; initial: ScheduleValue
                     type="button"
                     aria-pressed={on}
                     onClick={() => toggleServer(s.name)}
-                    className={cn('flex min-h-11 items-center gap-1.5 border px-2.5 font-mono text-xs', on ? 'border-amber/60 bg-grid' : 'border-border text-muted-foreground')}
+                    className={cn('flex min-h-11 items-center gap-1.5 border px-2.5 font-mono text-xs', on ? 'border-navy-2/60 bg-grid' : 'border-border text-muted-foreground')}
                   >
                     {on && <Check className="size-3.5" aria-hidden="true" />}
                     {s.name}

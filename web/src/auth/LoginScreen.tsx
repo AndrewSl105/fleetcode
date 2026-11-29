@@ -4,7 +4,7 @@ import { isApiError } from '@/api/errors'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Conductor } from '@/components/Conductor'
+import { Fleet } from '@/components/Fleet'
 import { Window } from '@/components/Window'
 import { t } from '@/i18n/en'
 
@@ -68,7 +68,7 @@ export function LoginScreen({ onSuccess }: { onSuccess: (session: 'web' | 'teleg
     <main className="fm-ground flex min-h-(--app-height) items-center justify-center px-3 py-10">
       <Window title={t.auth.title} className="w-full max-w-sm" bodyClassName="p-3">
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
-          <Conductor className="mx-auto aspect-square w-3/4" />
+          <Fleet className="mx-auto aspect-square w-3/4" />
           <h1 className="text-center text-[28px] leading-tight">{t.auth.title}</h1>
           <p className="text-muted-foreground text-center text-[14px]">{t.app.tagline}</p>
           {team && (

@@ -23,7 +23,7 @@ export function OfflineBanner() {
   const online = useOnline()
   if (online && status !== 'closed') return null
   return (
-    <div role="status" className="flex items-center justify-center gap-2 border-b border-amber/40 bg-panel px-4 py-1.5 text-xs text-amber">
+    <div role="status" className="flex items-center justify-center gap-2 border-b border-navy-2/40 bg-panel px-4 py-1.5 text-xs text-navy-2">
       <WifiOff className="size-3.5" aria-hidden="true" />
       {t.system.offline}
     </div>
