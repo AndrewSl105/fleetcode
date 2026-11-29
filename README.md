@@ -66,8 +66,8 @@ Built from a Go server, a TypeScript agent runner and a React web app that doubl
 You need **Docker** running and one agent login or key (Claude, Codex or Cursor). One command starts the server, its database and the web app on your machine.
 
 ```sh
-npx fleetpocket          # start and open the browser; inside a git repo it adds that repo
-fleetpocket add ../api   # add another local repository
+npx fleetpocket              # start and open the browser; inside a git repo it adds that repo
+npx fleetpocket add ../api   # add another local repository
 ```
 
 > [!IMPORTANT]
@@ -176,7 +176,7 @@ Fleetpocket runs for one owner: you.
 | CI status | polled | server: GitHub webhooks; local: polled |
 
 > [!NOTE]
-> **Coming from Jungle Monkey?** Nothing to migrate. `npx fleetpocket` keeps using your existing data folder, `JM_DATA_DIR` and the keys in your keychain. `fleetpocket service install` replaces the old login item. Older task branches keep their `jm/` names.
+> **Coming from Jungle Monkey?** `npx fleetpocket` keeps using your existing data folder, `JM_DATA_DIR` and the keys in your keychain, and older checkpoints still restore. Run `fleetpocket service install` once to replace the old login item, update `fleetpocket-node` on computers you added, and let running pipelines finish before you update. Older task branches keep their `jm/` names.
 
 ## 🖼 Screenshots
 

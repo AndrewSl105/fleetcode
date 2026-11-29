@@ -97,7 +97,7 @@ is `true` in `config.json`.
 | Linux | `$XDG_DATA_HOME/fleetpocket` (default `~/.local/share/fleetpocket`) |
 | Windows | `%LOCALAPPDATA%\Fleetpocket` |
 
-Override with `--data-dir` or `FP_DATA_DIR`. Inside:
+Override with `--data-dir` or `FP_DATA_DIR`. An install from before the rename keeps its old folder (`JungleMonkey` on macOS and Windows, `jungle-monkey` on Linux) as long as no Fleetpocket folder exists, and `JM_DATA_DIR` is still read. Inside:
 
 - `config.json`: port, generated secrets (session, database password, CLI control token), defaults. Mode 0600.
 - `db/`: Postgres 17 (`data/`, downloaded binaries in `cache/`).
@@ -136,7 +136,7 @@ not built yet (DECISIONS.md). Until then use the server install for phone access
 
 - **Backup**: `fleetpocket stop`, then copy the data directory.
 - **Uninstall**: `fleetpocket stop`; `fleetpocket service uninstall`; delete the data directory;
-  remove the keychain entries of service `fleetpocket` (Keychain Access on
+  remove the keychain entries of service `fleetpocket` (and `jungle-monkey` on an install from before the rename; Keychain Access on
   macOS, Credential Manager on Windows, `secret-tool clear service fleetpocket`
   on Linux); `docker image rm ghcr.io/andrewsl105/fleetpocket-agent:<version>`;
   `npm uninstall -g fleetpocket` if you installed it globally (`npx` keeps
