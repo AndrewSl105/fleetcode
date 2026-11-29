@@ -25,7 +25,7 @@ import (
 
 const dockerMissing = `✕ Docker is not running.
 
-  Jungle Monkey runs each task in a Docker container. Start Docker and try again.
+  Fleetpocket runs each task in a Docker container. Start Docker and try again.
   No Docker yet? Install one of:
     Docker Desktop  https://www.docker.com/products/docker-desktop/
     OrbStack (Mac)  https://orbstack.dev/`
@@ -44,7 +44,7 @@ func runStart(args []string) error {
 	cwd, _ := os.Getwd()
 	startRepo := workTree(cwd)
 	if c := newControl(p); c != nil && c.ping() {
-		fmt.Fprintf(os.Stderr, "Jungle Monkey is already running at %s\n", c.base)
+		fmt.Fprintf(os.Stderr, "Fleetpocket is already running at %s\n", c.base)
 		next := ""
 		if startRepo != "" {
 			if a, err := addRepo(c, startRepo); err == nil {
@@ -70,7 +70,7 @@ func runStart(args []string) error {
 	cfg.HTTPAddr = fmt.Sprintf("127.0.0.1:%d", st.Port)
 	cfg.PublicBaseURL = fmt.Sprintf("http://127.0.0.1:%d", st.Port)
 
-	logf, err := os.OpenFile(filepath.Join(p.Logs(), "jungle-monkey.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+	logf, err := os.OpenFile(filepath.Join(p.Logs(), "fleetpocket.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
 	if err != nil {
 		return err
 	}
@@ -81,7 +81,7 @@ func runStart(args []string) error {
 	}
 	slog.SetDefault(slog.New(slog.NewJSONHandler(logw, &slog.HandlerOptions{Level: slog.LevelInfo})))
 
-	fmt.Fprintf(os.Stderr, "\n%s %s\n\n", bold("🐒 Jungle Monkey"), dim(config.Version))
+	fmt.Fprintf(os.Stderr, "\n%s %s\n\n", bold("🚢 Fleetpocket"), dim(config.Version))
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
@@ -115,7 +115,7 @@ func runStart(args []string) error {
 	s = startStep(label)
 	db.Progress = s.progress
 	if err := s.finish(db.Start()); err != nil {
-		return fmt.Errorf("database: %w (details in %s)", err, filepath.Join(p.Logs(), "jungle-monkey.log"))
+		return fmt.Errorf("database: %w (details in %s)", err, filepath.Join(p.Logs(), "fleetpocket.log"))
 	}
 	defer func() { _ = db.Stop() }()
 	cfg.DatabaseURL = db.URL()
@@ -180,9 +180,9 @@ func runStart(args []string) error {
 			fmt.Fprintln(os.Stderr, dim("  (built without the embedweb tag: run the web app with `npm run dev` in web/)"))
 		}
 		if !f.noOpen && openBrowser(u) == nil {
-			fmt.Fprintln(os.Stderr, dim("  Opened your browser. Ctrl-C stops Jungle Monkey."))
+			fmt.Fprintln(os.Stderr, dim("  Opened your browser. Ctrl-C stops Fleetpocket."))
 		} else {
-			fmt.Fprintf(os.Stderr, "  Log in: %s %s\n", u, dim("(valid 60 s; `jungle-monkey open` makes a new one)"))
+			fmt.Fprintf(os.Stderr, "  Log in: %s %s\n", u, dim("(valid 60 s; `fleetpocket open` makes a new one)"))
 		}
 	}
 	opts.Stopping = func(ctx context.Context, _ *store.Store) {

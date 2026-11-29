@@ -14,7 +14,7 @@ import { parseCommand, type EventBody } from "../src/protocol.ts";
 const MAIN = fileURLToPath(new URL("../src/main.ts", import.meta.url));
 
 function repo(): { dir: string; git: (...a: string[]) => string } {
-  const dir = mkdtempSync(join(tmpdir(), "jm-checkpoint-"));
+  const dir = mkdtempSync(join(tmpdir(), "fp-checkpoint-"));
   const git = (...a: string[]) => execFileSync("git", a, { cwd: dir, encoding: "utf8" }).trim();
   git("init", "-q", "-b", "agent/1-x");
   writeFileSync(join(dir, "README.md"), "# test\n");
@@ -165,7 +165,7 @@ test("fake run with checkpoints: one at the question, one after the write; none 
   // The checkpoint comes right before its question.
   const qi = r.events.findIndex((e) => e.type === "question");
   assert.equal(r.events[qi - 1].type, "checkpoint");
-  assert.equal(git("for-each-ref", "--format=%(refname)", "refs/jm/"), "refs/jm/checkpoints/5/1\nrefs/jm/checkpoints/5/2");
+  assert.equal(git("for-each-ref", "--format=%(refname)", "refs/fp/"), "refs/fp/checkpoints/5/1\nrefs/fp/checkpoints/5/2");
   for (const c of cps) assert.throws(() => git("merge-base", "--is-ancestor", c.ref_sha, "HEAD"));
 
   const { dir: dir2, git: git2 } = repo();
@@ -173,7 +173,7 @@ test("fake run with checkpoints: one at the question, one after the write; none 
   r2.send(runCmd);
   assert.equal(await r2.exited, 0);
   assert.equal(r2.events.filter((e) => e.type === "checkpoint").length, 0);
-  assert.equal(git2("for-each-ref", "refs/jm/"), "");
+  assert.equal(git2("for-each-ref", "refs/fp/"), "");
 });
 
 test("fake run with resume_session_ref forks and echoes the fork point", async () => {

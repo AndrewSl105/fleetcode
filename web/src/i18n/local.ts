@@ -1,4 +1,4 @@
-// Strings of local mode (npx jungle-monkey): onboarding, the folder picker,
+// Strings of local mode (npx fleetpocket): onboarding, the folder picker,
 // branch delivery actions and the optional GitHub connection. Kept out of
 // en.ts so they load with the screens that use them.
 
@@ -20,7 +20,7 @@ export const lc = {
     agentOk: (names: string) => `Agent login found: ${names}.`,
     agentNone: 'No agent login found yet.',
     agentHow:
-      'Add a Claude subscription token or an Anthropic, OpenAI or Cursor key (for example ANTHROPIC_API_KEY in the environment), then restart npx jungle-monkey. `npx jungle-monkey doctor` checks agent credentials.',
+      'Add a Claude subscription token or an Anthropic, OpenAI or Cursor key (for example ANTHROPIC_API_KEY in the environment), then restart npx fleetpocket. `npx fleetpocket doctor` checks agent credentials.',
     folderIntro: 'Pick a git repository on this computer. Tasks work in a copy and give you a branch back in it.',
     taskIntro: (name: string) => `What should the agent do in ${name}?`,
     taskPlaceholder: 'Fix the flaky login test and explain the cause',
@@ -32,7 +32,7 @@ export const lc = {
   folder: {
     suggestions: 'Repositories on this computer',
     thisFolder: 'This folder',
-    thisFolderHint: 'where you started jungle-monkey',
+    thisFolderHint: 'where you started fleetpocket',
     noSuggestions: 'No repositories found in the usual folders. Browse to one below.',
     browse: 'Browse folders',
     browser: 'Folder browser',
@@ -56,7 +56,7 @@ export const lc = {
     branch: 'Current branch',
     state: 'Working tree',
     missing: 'Repository folder not found',
-    missingHint: 'It was moved or deleted. Point Jungle Monkey at its new location.',
+    missingHint: 'It was moved or deleted. Point Fleetpocket at its new location.',
     locate: 'Locate…',
     locateTitle: 'Locate the repository folder',
     located: 'Repository folder updated',
@@ -124,7 +124,7 @@ export const lc = {
     deviceDenied: 'The request was denied on GitHub.',
     deviceCancel: 'Cancel',
     gh: 'Use GitHub CLI login',
-    confirmGh: 'Import the token of your GitHub CLI login (`gh auth token`)? Jungle Monkey keeps it in your OS keychain.',
+    confirmGh: 'Import the token of your GitHub CLI login (`gh auth token`)? Fleetpocket keeps it in your OS keychain.',
     pat: 'Paste a token',
     patLabel: 'Fine-grained personal access token',
     patHint: 'Repository access to the repos you use, with Contents and Pull requests: read and write.',

@@ -220,8 +220,8 @@ func StdioCommand(s StdioSpec, agentImage string) (StdioContainer, error) {
 		if cmd == "" {
 			cmd = s.Package
 		}
-		env["JM_MCP_PACKAGE"], env["JM_MCP_COMMAND"] = s.Package, cmd
-		script := `python3 -m venv /tmp/mcp >&2 && /tmp/mcp/bin/pip install -q --disable-pip-version-check "$JM_MCP_PACKAGE" >&2 && exec "/tmp/mcp/bin/$JM_MCP_COMMAND" "$@"`
+		env["FP_MCP_PACKAGE"], env["FP_MCP_COMMAND"] = s.Package, cmd
+		script := `python3 -m venv /tmp/mcp >&2 && /tmp/mcp/bin/pip install -q --disable-pip-version-check "$FP_MCP_PACKAGE" >&2 && exec "/tmp/mcp/bin/$FP_MCP_COMMAND" "$@"`
 		return StdioContainer{Image: agentImage, Entrypoint: []string{"sh", "-c", script, "mcp"}, Cmd: s.Args, Env: env, User: "1000:1000"}, nil
 	case RuntimeImage:
 		return StdioContainer{Image: s.Package, Cmd: s.Args, Env: env}, nil

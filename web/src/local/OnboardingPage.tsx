@@ -265,7 +265,7 @@ export function FirstTaskStep({ added, dirty }: { added: LocalRepoAdded; dirty: 
   )
 }
 
-/** Local mode first run (`npx jungle-monkey`): Docker, agent, a folder, GitHub (optional), the first task. */
+/** Local mode first run (`npx fleetpocket`): Docker, agent, a folder, GitHub (optional), the first task. */
 export default function OnboardingPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()

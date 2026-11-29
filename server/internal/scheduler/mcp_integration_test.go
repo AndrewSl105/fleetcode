@@ -214,8 +214,8 @@ func TestEgressAllowlist(t *testing.T) {
 	withGateway(t, e)
 	bin := proxyBinary(t, e)
 	e.sched.Cfg.EgressProxyImage = runnerImage()
-	e.sched.EgressBinary = "/opt/jm/fleetpocket"
-	e.sched.EgressBinds = []string{bin + ":/opt/jm/fleetpocket:ro"}
+	e.sched.EgressBinary = "/opt/fp/fleetpocket"
+	e.sched.EgressBinds = []string{bin + ":/opt/fp/fleetpocket:ro"}
 	ctx := context.Background()
 
 	var mu sync.Mutex

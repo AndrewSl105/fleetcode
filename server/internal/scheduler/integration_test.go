@@ -210,7 +210,7 @@ func TestFakeRunQueuedToCommit(t *testing.T) {
 	if strings.Contains(types, "checkpoint") {
 		t.Fatalf("checkpoint without the setting: %s", types)
 	}
-	if refs, _ := exec.Command("git", "-C", wsDir, "for-each-ref", "refs/jm/").Output(); len(refs) != 0 {
+	if refs, _ := exec.Command("git", "-C", wsDir, "for-each-ref", "refs/fp/").Output(); len(refs) != 0 {
 		t.Fatalf("checkpoint refs without the setting: %s", refs)
 	}
 	for _, want := range []string{"run_started", "started", "question", "answer", "committed", "done", "run_finished"} {

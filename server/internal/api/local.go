@@ -16,7 +16,7 @@ import (
 // LoginCodeTTL is how long a one-time login link from the CLI works.
 const LoginCodeTTL = 60 * time.Second
 
-// Local holds what only local mode (the jungle-monkey CLI) serves: the
+// Local holds what only local mode (the fleetpocket CLI) serves: the
 // one-time login link instead of password + TOTP, and the control endpoints
 // the CLI's `open`, `status` and `stop` call.
 type Local struct {
@@ -24,7 +24,7 @@ type Local struct {
 	Port int
 	// ControlToken authenticates the CLI (it reads it from config.json, 0600).
 	ControlToken string
-	// Status reports what `jungle-monkey status` prints.
+	// Status reports what `fleetpocket status` prints.
 	Status   func(ctx context.Context) map[string]any
 	Shutdown func()
 
@@ -97,7 +97,7 @@ func (s *Server) localLogin(w http.ResponseWriter, r *http.Request) {
 		s.Limiter.Fail(ip)
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.WriteHeader(http.StatusUnauthorized)
-		_, _ = fmt.Fprintln(w, "This login link expired or was already used. Run `jungle-monkey open` for a new one.")
+		_, _ = fmt.Fprintln(w, "This login link expired or was already used. Run `fleetpocket open` for a new one.")
 		return
 	}
 	if _, err := s.Auth.StartSession(r.Context(), w, "web"); err != nil {

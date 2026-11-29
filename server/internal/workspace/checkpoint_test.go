@@ -69,7 +69,7 @@ func setupRestore(t *testing.T) (*Manager, Repo, string, string, string, string)
 	}
 	run1 := gitT(t, ws, nil, "rev-parse", "HEAD")
 	write(t, ws, "a.txt", "checkpoint\n")
-	ref := "refs/jm/checkpoints/2/1"
+	ref := "refs/fp/checkpoints/2/1"
 	sha := checkpoint(t, ws, ref)
 	write(t, ws, "a.txt", "later\n")
 	write(t, ws, "b.txt", "later\n")
@@ -118,7 +118,7 @@ func TestRestoreCheckpointResetsFiles(t *testing.T) {
 	if err := m.RestoreCheckpoint(ctx, 1, ref, "0000000000000000000000000000000000000000"); !errors.Is(err, ErrCheckpointGone) {
 		t.Fatalf("stale sha: %v", err)
 	}
-	if _, _, err := m.CheckpointDiff(ctx, 1, "refs/jm/checkpoints/9/9", sha, 10); !errors.Is(err, ErrCheckpointGone) {
+	if _, _, err := m.CheckpointDiff(ctx, 1, "refs/fp/checkpoints/9/9", sha, 10); !errors.Is(err, ErrCheckpointGone) {
 		t.Fatalf("missing ref: %v", err)
 	}
 }

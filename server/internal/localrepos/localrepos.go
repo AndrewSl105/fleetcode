@@ -74,7 +74,7 @@ type Service struct {
 	Start string
 	// Roots override DefaultRoots (tests).
 	Roots []string
-	// DataDir is the Jungle Monkey data directory, which cannot be added.
+	// DataDir is the Fleetpocket data directory, which cannot be added.
 	DataDir string
 	// CreateProject makes the project for a new repository (projects.Service).
 	CreateProject func(ctx context.Context, id, name string) (*store.Project, error)

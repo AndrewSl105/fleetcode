@@ -89,7 +89,7 @@ func runToPR(t *testing.T, agent string) (*env, *pushPublisher, int64, []*store.
 		t.Fatalf("checkpoints: %+v", cps)
 	}
 	ws := e.ws.Path(v.ID)
-	if refs := git(t, ws, "for-each-ref", "--format=%(refname)", "refs/jm/"); strings.Count(refs, "refs/jm/checkpoints/") != 2 {
+	if refs := git(t, ws, "for-each-ref", "--format=%(refname)", "refs/fp/"); strings.Count(refs, "refs/fp/checkpoints/") != 2 {
 		t.Fatalf("refs: %s", refs)
 	}
 	if refs := git(t, e.bare, "for-each-ref", "--format=%(refname)"); strings.Contains(refs, "refs/jm") {

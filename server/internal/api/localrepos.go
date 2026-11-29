@@ -11,8 +11,8 @@ import (
 )
 
 // errLocalModeOnly: local repositories exist only in local mode
-// (`npx jungle-monkey`); the self-hosted server refuses them.
-var errLocalModeOnly = errors.New("local repositories are only available in local mode (npx jungle-monkey)")
+// (`npx fleetpocket`); the self-hosted server refuses them.
+var errLocalModeOnly = errors.New("local repositories are only available in local mode (npx fleetpocket)")
 
 // localRepos guards the /local endpoints: 400 local_mode_only in server mode.
 func (s *Server) localRepos(next http.HandlerFunc) http.HandlerFunc {
@@ -26,7 +26,7 @@ func (s *Server) localRepos(next http.HandlerFunc) http.HandlerFunc {
 }
 
 // sessionOrControl accepts the browser session, or the CLI's control token
-// (`jungle-monkey add`, and the repository the CLI was started in).
+// (`fleetpocket add`, and the repository the CLI was started in).
 func (s *Server) sessionOrControl(next http.HandlerFunc) http.HandlerFunc {
 	withSession := s.requireSession(next)
 	return func(w http.ResponseWriter, r *http.Request) {

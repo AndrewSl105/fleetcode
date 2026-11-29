@@ -62,7 +62,7 @@ type CheckpointPreview struct {
 const maxCheckpointDiff = 512 << 10
 
 func checkpointRef(c *store.Checkpoint) string {
-	return fmt.Sprintf("refs/jm/checkpoints/%d/%d", c.RunID, c.N)
+	return fmt.Sprintf("refs/fp/checkpoints/%d/%d", c.RunID, c.N)
 }
 
 // RestoreMode is how a restore from c continues the conversation.

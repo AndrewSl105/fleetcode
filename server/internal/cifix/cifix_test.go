@@ -57,7 +57,7 @@ type fixture struct {
 	id    int64
 }
 
-// newFixture: a task whose PR Jungle Monkey opened at commit "sha1", CI
+// newFixture: a task whose PR Fleetpocket opened at commit "sha1", CI
 // auto-fix on (2 attempts) for its project.
 func newFixture(t *testing.T) *fixture {
 	t.Helper()

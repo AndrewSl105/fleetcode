@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 // Local mode in the mock (src/mocks/localdb.ts): `fleetpocket.mock.mode=local`
-// pretends to be `npx jungle-monkey` with no folders added yet, a fake home
+// pretends to be `npx fleetpocket` with no folders added yet, a fake home
 // directory (~/code/shop-api is "this folder") and the CLI's login already done.
 
 async function localMode(page: Page, mode: 'local' | 'local-demo' = 'local', path = '/') {
@@ -45,7 +45,7 @@ test('local onboarding → pick a folder → first task → answer → branch re
   await expect(page.getByText('Should failed logins be limited per IP address or per account?')).toBeVisible({ timeout: 20_000 })
   await page.getByRole('button', { name: 'Per IP address' }).click()
 
-  // Delivered into the repository as jm/<id>-<slug>.
+  // Delivered into the repository as fp/<id>-<slug>.
   const merge = page.getByRole('button', { name: 'Merge into current branch' })
   await expect(merge).toBeVisible({ timeout: 20_000 })
   await expect(page.getByText(/Branch jm\/\d+-rate-limit-failed-logins is in your repository\./)).toBeVisible()

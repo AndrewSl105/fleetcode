@@ -4,7 +4,7 @@
 export const lp = {
   toggle: 'Loop until a check passes',
   short: 'Loop',
-  toggleHint: 'After each run Jungle Monkey runs the check in the task container; if it fails, the agent gets its output and tries again. The PR opens once, at the end.',
+  toggleHint: 'After each run Fleetpocket runs the check in the task container; if it fails, the agent gets its output and tries again. The PR opens once, at the end.',
   check: 'Check command',
   checkPlaceholder: 'npm test',
   checkRequired: 'Enter the command that exits 0 when the task is done',

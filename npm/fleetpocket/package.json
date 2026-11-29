@@ -1,0 +1,18 @@
+{
+  "name": "fleetpocket",
+  "version": "0.0.0",
+  "description": "Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/AndrewSl105/fleetpocket.git", "directory": "npm/fleetpocket" },
+  "bin": { "fleetpocket": "bin/fleetpocket.js" },
+  "files": ["bin/fleetpocket.js", "checksums.txt"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/*.test.js" },
+  "optionalDependencies": {
+    "@fleetpocket/darwin-arm64": "0.0.0",
+    "@fleetpocket/darwin-x64": "0.0.0",
+    "@fleetpocket/linux-x64": "0.0.0",
+    "@fleetpocket/linux-arm64": "0.0.0",
+    "@fleetpocket/win32-x64": "0.0.0"
+  }
+}

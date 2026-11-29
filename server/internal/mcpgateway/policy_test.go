@@ -36,7 +36,7 @@ func TestStdioCommand(t *testing.T) {
 		t.Fatalf("npm: %+v", c)
 	}
 	c, _ = StdioCommand(StdioSpec{Runtime: RuntimePip, Package: "mcp-server-x"}, "agent:1")
-	if c.Env["JM_MCP_COMMAND"] != "mcp-server-x" || c.Entrypoint[0] != "sh" {
+	if c.Env["FP_MCP_COMMAND"] != "mcp-server-x" || c.Entrypoint[0] != "sh" {
 		t.Fatalf("pip: %+v", c)
 	}
 	c, _ = StdioCommand(StdioSpec{Runtime: RuntimeImage, Package: "ghcr.io/x/mcp:1", Args: []string{"stdio"}}, "agent:1")

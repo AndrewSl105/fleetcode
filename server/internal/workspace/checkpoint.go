@@ -12,8 +12,8 @@ import (
 // workspace (it was cleaned up after WORKSPACE_RETENTION, or re-cloned).
 var ErrCheckpointGone = errors.New("checkpoint is no longer in the workspace")
 
-// ErrNotAgentBranch refuses a force push to a branch Jungle Monkey did not create.
-var ErrNotAgentBranch = errors.New("not a branch Jungle Monkey created")
+// ErrNotAgentBranch refuses a force push to a branch Fleetpocket did not create.
+var ErrNotAgentBranch = errors.New("not a branch Fleetpocket created")
 
 // IsAgentBranch reports whether branch is one Branch(taskID, …) creates:
 // "agent/<id>" or "agent/<id>-<slug>". Only those may be force-pushed.
@@ -22,13 +22,13 @@ func IsAgentBranch(taskID int64, branch string) bool {
 	return branch == p || strings.HasPrefix(branch, p+"-")
 }
 
-// checkpointCommit resolves ref (refs/jm/checkpoints/<run>/<n>) and checks
-// it still points at sha.
+// checkpointCommit resolves ref (refs/fp/checkpoints/<run>/<n>, or
+// refs/jm/... recorded before the rename) and checks it still points at sha.
 func (m *Manager) checkpointCommit(ctx context.Context, taskID int64, ref, sha string) error {
 	if !m.Exists(taskID) {
 		return ErrCheckpointGone
 	}
-	if !strings.HasPrefix(ref, "refs/jm/checkpoints/") {
+	if !strings.HasPrefix(ref, "refs/fp/checkpoints/") && !strings.HasPrefix(ref, "refs/jm/checkpoints/") {
 		return fmt.Errorf("not a checkpoint ref: %s", ref)
 	}
 	out, err := git(ctx, m.Path(taskID), nil, "rev-parse", "--verify", "--quiet", ref+"^{commit}")
@@ -96,7 +96,7 @@ func (m *Manager) Diverged(ctx context.Context, taskID int64, branch string) (bo
 
 // ForcePush pushes HEAD to origin/<branch> with --force-with-lease, expecting
 // the remote to still be at what this workspace last pushed (its
-// remote-tracking ref). Only branches Jungle Monkey created may be
+// remote-tracking ref). Only branches Fleetpocket created may be
 // rewritten. It returns the replaced remote commit.
 func (m *Manager) ForcePush(ctx context.Context, taskID int64, repo Repo, branch string) (string, error) {
 	if !IsAgentBranch(taskID, branch) {

@@ -4,28 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Jungle Monkey: run coding agents on your own machines</title>
+<title>Fleetpocket: run coding agents on your own machines</title>
 <meta name="description" content="Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor. Run them side by side, sandboxed and on a budget, on your server or your own computer, and get a branch or a pull request back. MIT.">
 <meta name="theme-color" content="#ECEEEA">
-<link rel="canonical" href="https://andrewsl105.github.io/jungle_monkey/">
+<link rel="canonical" href="https://andrewsl105.github.io/fleetpocket/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Jungle Monkey">
-<meta property="og:url" content="https://andrewsl105.github.io/jungle_monkey/">
-<meta property="og:title" content="Jungle Monkey">
+<meta property="og:site_name" content="Fleetpocket">
+<meta property="og:url" content="https://andrewsl105.github.io/fleetpocket/">
+<meta property="og:title" content="Fleetpocket">
 <meta property="og:description" content="Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor. Parallel runs in sealed containers, on your server or your own computer.">
-<meta property="og:image" content="https://andrewsl105.github.io/jungle_monkey/docs/brand/jungle-monkey-og.jpg">
+<meta property="og:image" content="https://andrewsl105.github.io/fleetpocket/docs/brand/fleetpocket-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Jungle Monkey, agent orchestrator">
+<meta property="og:image:alt" content="Fleetpocket, agent orchestrator">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Jungle Monkey">
+<meta name="twitter:title" content="Fleetpocket">
 <meta name="twitter:description" content="Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor. Parallel runs in sealed containers, on your server or your own computer.">
-<meta name="twitter:image" content="https://andrewsl105.github.io/jungle_monkey/docs/brand/jungle-monkey-og.jpg">
-<meta name="twitter:image:alt" content="Jungle Monkey, agent orchestrator">
-<link rel="icon" type="image/png" sizes="32x32" href="docs/brand/jungle-monkey-icon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="docs/brand/jungle-monkey-icon-16.png">
-<link rel="icon" type="image/png" sizes="192x192" href="docs/brand/jungle-monkey-icon-192.png">
-<link rel="apple-touch-icon" href="docs/brand/jungle-monkey-icon-180.png">
+<meta name="twitter:image" content="https://andrewsl105.github.io/fleetpocket/docs/brand/fleetpocket-og.jpg">
+<meta name="twitter:image:alt" content="Fleetpocket, agent orchestrator">
+<link rel="icon" type="image/png" sizes="32x32" href="docs/brand/fleetpocket-icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="docs/brand/fleetpocket-icon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="docs/brand/fleetpocket-icon-192.png">
+<link rel="apple-touch-icon" href="docs/brand/fleetpocket-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -91,15 +91,15 @@ footer a:hover{color:var(--green)}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-  <filter id="jm-soft" x="-10%" y="-10%" width="120%" height="125%" color-interpolation-filters="sRGB">
+  <filter id="fp-soft" x="-10%" y="-10%" width="120%" height="125%" color-interpolation-filters="sRGB">
     <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#17201A" flood-opacity=".18"/></filter>
-  <linearGradient id="jm-shirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d9d6"/><stop offset=".35" stop-color="#fafaf8"/><stop offset="1" stop-color="#bdbdb8"/></linearGradient>
-  <linearGradient id="jm-silk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a40"/><stop offset=".5" stop-color="#0c0c0f"/><stop offset="1" stop-color="#232328"/></linearGradient>
+  <linearGradient id="fp-shirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d9d6"/><stop offset=".35" stop-color="#fafaf8"/><stop offset="1" stop-color="#bdbdb8"/></linearGradient>
+  <linearGradient id="fp-silk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a40"/><stop offset=".5" stop-color="#0c0c0f"/><stop offset="1" stop-color="#232328"/></linearGradient>
 </defs></svg>
 
 <main>
   <div class="stage"><svg id="conductor" viewBox="0 0 300 300" role="img" aria-label="A chimp in white tie waving a conductor's baton"></svg></div>
-  <h1>Jungle Monkey</h1>
+  <h1>Fleetpocket</h1>
   <p class="sub">Runs Claude Code, Codex and Cursor side by side in sealed containers on your own server or computer, and hands their work back as a branch or a pull request.</p>
 
   <section class="install" aria-label="Install">
@@ -110,15 +110,15 @@ footer a:hover{color:var(--green)}
     </div>
     <div class="pane" role="tabpanel" id="pane-docker" aria-labelledby="tab-docker">
       <div class="cmd"><code>docker compose -f docker-compose.deploy.yml up -d</code><button type="button" class="copy">Copy</button></div>
-      <p class="note">Self-hosted on any box with Docker. <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/deploy/docker-compose.deploy.yml">docker-compose.deploy.yml</a> brings up Caddy, the web app, the server, Postgres and a Docker socket proxy. <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/docs/DEPLOY.md#manual-setup">Setup guide</a></p>
+      <p class="note">Self-hosted on any box with Docker. <a href="https://github.com/AndrewSl105/fleetpocket/blob/main/deploy/docker-compose.deploy.yml">docker-compose.deploy.yml</a> brings up Caddy, the web app, the server, Postgres and a Docker socket proxy. <a href="https://github.com/AndrewSl105/fleetpocket/blob/main/docs/DEPLOY.md#manual-setup">Setup guide</a></p>
     </div>
     <div class="pane" role="tabpanel" id="pane-npx" aria-labelledby="tab-npx" hidden>
-      <div class="cmd"><code>npx jungle-monkey</code><button type="button" class="copy">Copy</button></div>
-      <p class="note">On your laptop in a minute. Needs Docker and an agent login; works with repos on your disk and stops when the computer sleeps. <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/docs/LOCAL.md">Local mode</a></p>
+      <div class="cmd"><code>npx fleetpocket</code><button type="button" class="copy">Copy</button></div>
+      <p class="note">On your laptop in a minute. Needs Docker and an agent login; works with repos on your disk and stops when the computer sleeps. <a href="https://github.com/AndrewSl105/fleetpocket/blob/main/docs/LOCAL.md">Local mode</a></p>
     </div>
     <div class="pane" role="tabpanel" id="pane-script" aria-labelledby="tab-script" hidden>
-      <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/AndrewSl105/jungle_monkey/main/deploy/install.sh | sh</code><button type="button" class="copy">Copy</button></div>
-      <p class="note">One install script for a small Linux VPS running 24/7, with your own GitHub App, phone and Telegram access. Run it again to update. <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/docs/DEPLOY.md#quick-setup">Quick setup</a></p>
+      <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleetpocket/main/deploy/install.sh | sh</code><button type="button" class="copy">Copy</button></div>
+      <p class="note">One install script for a small Linux VPS running 24/7, with your own GitHub App, phone and Telegram access. Run it again to update. <a href="https://github.com/AndrewSl105/fleetpocket/blob/main/docs/DEPLOY.md#quick-setup">Quick setup</a></p>
     </div>
   </section>
 
@@ -130,9 +130,9 @@ footer a:hover{color:var(--green)}
 </main>
 
 <footer>
-  <a href="https://github.com/AndrewSl105/jungle_monkey">GitHub</a>
-  <a href="https://github.com/AndrewSl105/jungle_monkey#docs">Docs</a>
-  <a href="https://github.com/AndrewSl105/jungle_monkey/blob/main/LICENSE">MIT licence</a>
+  <a href="https://github.com/AndrewSl105/fleetpocket">GitHub</a>
+  <a href="https://github.com/AndrewSl105/fleetpocket#docs">Docs</a>
+  <a href="https://github.com/AndrewSl105/fleetpocket/blob/main/LICENSE">MIT licence</a>
 </footer>
 
 <script>
@@ -172,17 +172,17 @@ footer a:hover{color:var(--green)}
   var svg = document.getElementById('conductor')
   var M = { c3_body: [217, 236, 738, 881], c3_upper: [647, 336, 409, 263], c3_fore: [846, 0, 364, 501] }
   function im(k) { var r = M[k]; return '<image href="docs/brand/orchestra/' + k + '.webp" x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '"/>' }
-  var TIE = '<path d="M470,512 C520,530 600,530 655,508 L612,735 C590,760 560,760 545,735Z" fill="url(#jm-shirt)"/>' +
+  var TIE = '<path d="M470,512 C520,530 600,530 655,508 L612,735 C590,760 560,760 545,735Z" fill="url(#fp-shirt)"/>' +
     '<path d="M470,512 C500,560 535,610 560,700 L545,735 C520,650 490,580 452,530Z" fill="#0d0d10" opacity=".85"/>' +
     '<path d="M655,508 C630,560 600,620 580,700 L600,735 C620,660 645,590 672,528Z" fill="#0d0d10" opacity=".85"/>' +
     '<path d="M512,508 L560,540 L612,505 L600,545 L560,552 L522,546Z" fill="#f4efe6"/>' +
-    '<g transform="translate(562,548)"><path d="M0,0 C-20,-26 -52,-30 -64,-22 C-72,-4 -70,10 -62,24 C-48,30 -20,24 0,0Z" fill="url(#jm-silk)"/><path d="M0,0 C20,-26 52,-30 64,-22 C72,-4 70,10 62,24 C48,30 20,24 0,0Z" fill="url(#jm-silk)"/><rect x="-12" y="-14" width="24" height="26" rx="8" fill="url(#jm-silk)"/></g>'
+    '<g transform="translate(562,548)"><path d="M0,0 C-20,-26 -52,-30 -64,-22 C-72,-4 -70,10 -62,24 C-48,30 -20,24 0,0Z" fill="url(#fp-silk)"/><path d="M0,0 C20,-26 52,-30 64,-22 C72,-4 70,10 62,24 C48,30 20,24 0,0Z" fill="url(#fp-silk)"/><rect x="-12" y="-14" width="24" height="26" rx="8" fill="url(#fp-silk)"/></g>'
   var BATON = '<line x1="1132" y1="62" x2="955" y2="-218" stroke="#17201A" stroke-width="14" stroke-linecap="round"/><line x1="1132" y1="62" x2="955" y2="-218" stroke="#f6f1e4" stroke-width="7" stroke-linecap="round"/><line x1="1128" y1="56" x2="1085" y2="-12" stroke="#7a5a3a" stroke-width="15" stroke-linecap="round"/>'
   svg.innerHTML =
     '<ellipse cx="150" cy="290" rx="112" ry="9" fill="#17201A" opacity=".12"/>' +
     '<rect x="40" y="280" width="220" height="16" rx="8" fill="#1E4D35"/>' +
     '<rect x="32" y="272" width="236" height="14" rx="7" fill="#2C6A49"/>' +
-    '<g filter="url(#jm-soft)"><g class="ch" transform="translate(7,52) scale(.2)">' +
+    '<g filter="url(#fp-soft)"><g class="ch" transform="translate(7,52) scale(.2)">' +
     '<g class="b">' + im('c3_body') + TIE + '</g>' +
     '<g class="up">' + im('c3_upper') + '<g class="fo">' + BATON + im('c3_fore') + '</g></g>' +
     '</g></g>'

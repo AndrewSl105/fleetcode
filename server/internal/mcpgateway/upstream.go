@@ -65,7 +65,7 @@ func (u *upstream) Close() {
 	}
 }
 
-var clientImpl = &mcp.Implementation{Name: "jungle-monkey-gateway", Version: "1"}
+var clientImpl = &mcp.Implementation{Name: "fleetpocket-gateway", Version: "1"}
 
 // connect opens a client session to the server with its secrets.
 func (g *Gateway) connect(ctx context.Context, m *store.MCPServer, secrets map[string]string, taskID int64, project string) (*upstream, error) {

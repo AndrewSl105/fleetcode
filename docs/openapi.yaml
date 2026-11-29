@@ -1147,7 +1147,7 @@ paths:
       operationId: addLocalRepo
       tags: [local]
       summary: Add a folder as a local repository (local mode)
-      description: 'The folder must be the top of a non-bare git work tree with at least one commit, outside the Jungle Monkey data directory. Without `project_id` a project named after the folder is created (id: its slug, `-2`… when taken). Idempotent: an added folder returns its repository (`200`, `created: false`). Also accepts the CLI''s control token (`Authorization: Bearer`) for `jungle-monkey add`'
+      description: 'The folder must be the top of a non-bare git work tree with at least one commit, outside the Fleetpocket data directory. Without `project_id` a project named after the folder is created (id: its slug, `-2`… when taken). Idempotent: an added folder returns its repository (`200`, `created: false`). Also accepts the CLI''s control token (`Authorization: Bearer`) for `fleetpocket add`'
       parameters:
         - $ref: '#/components/parameters/XRequestedWith'
       requestBody:
@@ -1222,7 +1222,7 @@ paths:
       operationId: localGitHubDeviceStart
       tags: [local]
       summary: Start the OAuth device flow (scope `repo`)
-      description: 'POST https://github.com/login/device/code with the Jungle Monkey OAuth App client id. The owner opens `verification_uri` and enters `user_code`, then the client polls `/local/github/device/poll` every `interval` seconds. `502 github` when GitHub refuses or no client id is configured'
+      description: 'POST https://github.com/login/device/code with the Fleetpocket OAuth App client id. The owner opens `verification_uri` and enters `user_code`, then the client polls `/local/github/device/poll` every `interval` seconds. `502 github` when GitHub refuses or no client id is configured'
       parameters:
         - $ref: '#/components/parameters/XRequestedWith'
       responses:
@@ -1983,7 +1983,7 @@ paths:
       summary: MCP gateway (runners only)
       description: |
         Streamable HTTP MCP endpoint of one server for a running task (docs/PROTOCOL.md, "MCP servers"). Authenticated
-        only by the run's gateway token (`Authorization: Bearer jmg_…`); no session or CSRF header. 401 for a missing,
+        only by the run's gateway token (`Authorization: Bearer fpg_…`); no session or CSRF header. 401 for a missing,
         expired or finished run's token; 404 for a server outside the run's scope; 502 when the upstream cannot be reached.
       security: []
       parameters:
@@ -2987,7 +2987,7 @@ components:
         user: { $ref: '#/components/schemas/Me', description: 'Team mode only: the signed-in user' }
         ideas_enabled: { type: boolean, description: 'The Ideas board is on (settings `ideas`)' }
         kind: { type: string, enum: [web, telegram] }
-        mode: { type: string, enum: [server, local], description: '`local`: `npx jungle-monkey` on the owner''s computer (local repositories, optional GitHub)' }
+        mode: { type: string, enum: [server, local], description: '`local`: `npx fleetpocket` on the owner''s computer (local repositories, optional GitHub)' }
         agents:
           type: array
           items: { $ref: '#/components/schemas/Agent' }
@@ -3165,7 +3165,7 @@ components:
       additionalProperties: false
       description: CI auto-fix settings (docs/SPEC-server.md "CI auto-fix"). A null field inherits the level below (project → global default → built-in default).
       properties:
-        enabled: { type: [boolean, 'null'], description: 'Fix failing CI on PRs Jungle Monkey opened; built-in default false' }
+        enabled: { type: [boolean, 'null'], description: 'Fix failing CI on PRs Fleetpocket opened; built-in default false' }
         max_attempts: { type: [integer, 'null'], minimum: 1, maximum: 5, description: Fix attempts per loop; built-in default 2 }
         checks: { type: [array, 'null'], items: { type: string }, description: Check names auto-fix handles; null or empty is all }
         budget_usd: { type: [number, 'null'], minimum: 0, description: Budget of one attempt; null or 0 is half the project's task budget }
@@ -3529,7 +3529,7 @@ components:
     RepositorySource:
       type: string
       enum: [github, local]
-      description: '`local` (a folder on the owner''s disk) exists only in local mode (`npx jungle-monkey`)'
+      description: '`local` (a folder on the owner''s disk) exists only in local mode (`npx fleetpocket`)'
 
     BranchName:
       type: string
@@ -3617,7 +3617,7 @@ components:
         skills: { type: array, items: { type: string }, description: Skills (slugs) the last run used }
         skills_add: { type: array, items: { type: string } }
         skills_remove: { type: array, items: { type: string } }
-        local_branch: { type: [string, 'null'], description: 'Branch delivered into a local repository (`jm/<id>-<slug>`, `-2`… on a name collision); null before delivery and after Discard' }
+        local_branch: { type: [string, 'null'], description: 'Branch delivered into a local repository (`fp/<id>-<slug>`, `-2`… on a name collision); null before delivery and after Discard' }
         start_from: { $ref: '#/components/schemas/StartFrom' }
         queued_message:
           type: [string, 'null']
@@ -4020,7 +4020,7 @@ components:
             payload: { $ref: '#/components/schemas/CommittedPayload' }
 
     CheckpointEvent:
-      description: The runner committed the working tree to the hidden ref refs/jm/checkpoints/<run_id>/<n> (docs/PROTOCOL.md, "Checkpoints"). Only with checkpoints on (GET /settings/checkpoints).
+      description: The runner committed the working tree to the hidden ref refs/fp/checkpoints/<run_id>/<n> (docs/PROTOCOL.md, "Checkpoints"). Only with checkpoints on (GET /settings/checkpoints).
       allOf:
         - $ref: '#/components/schemas/EventBase'
         - type: object
@@ -4320,7 +4320,7 @@ components:
       type: object
       required: [branch, commits, diffstat, updated]
       properties:
-        branch: { type: string, description: 'Branch in the owner''s repository, e.g. jm/42-fix-login' }
+        branch: { type: string, description: 'Branch in the owner''s repository, e.g. fp/42-fix-login' }
         commits: { type: integer, description: Commits on the branch that are not on the base branch }
         diffstat: { type: string, description: '`git diff --stat` summary line against the base branch' }
         updated: { type: boolean, description: 'A follow-up fast-forwarded a branch delivered before' }
@@ -4629,7 +4629,7 @@ components:
         files_changed: { type: integer }
         reason: { type: string, enum: [turn, question] }
         created_at: { type: string, format: date-time }
-        ref: { type: string, description: 'refs/jm/checkpoints/<run_id>/<n> (workspace only, never pushed)' }
+        ref: { type: string, description: 'refs/fp/checkpoints/<run_id>/<n> (workspace only, never pushed)' }
         mode: { type: string, enum: [fork, summary] }
         available: { type: boolean }
         unavailable_reason: { type: string, description: Why it cannot be restored now (absent when available) }

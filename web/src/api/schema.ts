@@ -869,7 +869,7 @@ export interface paths {
         put?: never;
         /**
          * Add a folder as a local repository (local mode)
-         * @description The folder must be the top of a non-bare git work tree with at least one commit, outside the Jungle Monkey data directory. Without `project_id` a project named after the folder is created (id: its slug, `-2`… when taken). Idempotent: an added folder returns its repository (`200`, `created: false`). Also accepts the CLI's control token (`Authorization: Bearer`) for `jungle-monkey add`
+         * @description The folder must be the top of a non-bare git work tree with at least one commit, outside the Fleetpocket data directory. Without `project_id` a project named after the folder is created (id: its slug, `-2`… when taken). Idempotent: an added folder returns its repository (`200`, `created: false`). Also accepts the CLI's control token (`Authorization: Bearer`) for `fleetpocket add`
          */
         post: operations["addLocalRepo"];
         delete?: never;
@@ -944,7 +944,7 @@ export interface paths {
         put?: never;
         /**
          * Start the OAuth device flow (scope `repo`)
-         * @description POST https://github.com/login/device/code with the Jungle Monkey OAuth App client id. The owner opens `verification_uri` and enters `user_code`, then the client polls `/local/github/device/poll` every `interval` seconds. `502 github` when GitHub refuses or no client id is configured
+         * @description POST https://github.com/login/device/code with the Fleetpocket OAuth App client id. The owner opens `verification_uri` and enters `user_code`, then the client polls `/local/github/device/poll` every `interval` seconds. `502 github` when GitHub refuses or no client id is configured
          */
         post: operations["localGitHubDeviceStart"];
         delete?: never;
@@ -1551,7 +1551,7 @@ export interface paths {
         /**
          * MCP gateway (runners only)
          * @description Streamable HTTP MCP endpoint of one server for a running task (docs/PROTOCOL.md, "MCP servers"). Authenticated
-         *     only by the run's gateway token (`Authorization: Bearer jmg_…`); no session or CSRF header. 401 for a missing,
+         *     only by the run's gateway token (`Authorization: Bearer fpg_…`); no session or CSRF header. 401 for a missing,
          *     expired or finished run's token; 404 for a server outside the run's scope; 502 when the upstream cannot be reached.
          */
         post: operations["gatewayMCP"];
@@ -2613,7 +2613,7 @@ export interface components {
             /** @enum {string} */
             kind: "web" | "telegram";
             /**
-             * @description `local`: `npx jungle-monkey` on the owner's computer (local repositories, optional GitHub)
+             * @description `local`: `npx fleetpocket` on the owner's computer (local repositories, optional GitHub)
              * @enum {string}
              */
             mode: "server" | "local";
@@ -2790,7 +2790,7 @@ export interface components {
         };
         /** @description CI auto-fix settings (docs/SPEC-server.md "CI auto-fix"). A null field inherits the level below (project → global default → built-in default). */
         CIAutoFixSettings: {
-            /** @description Fix failing CI on PRs Jungle Monkey opened; built-in default false */
+            /** @description Fix failing CI on PRs Fleetpocket opened; built-in default false */
             enabled?: boolean | null;
             /** @description Fix attempts per loop; built-in default 2 */
             max_attempts?: number | null;
@@ -3194,7 +3194,7 @@ export interface components {
             interval: number;
         };
         /**
-         * @description `local` (a folder on the owner's disk) exists only in local mode (`npx jungle-monkey`)
+         * @description `local` (a folder on the owner's disk) exists only in local mode (`npx fleetpocket`)
          * @enum {string}
          */
         RepositorySource: "github" | "local";
@@ -3292,7 +3292,7 @@ export interface components {
             skills: string[];
             skills_add: string[];
             skills_remove: string[];
-            /** @description Branch delivered into a local repository (`jm/<id>-<slug>`, `-2`… on a name collision); null before delivery and after Discard */
+            /** @description Branch delivered into a local repository (`fp/<id>-<slug>`, `-2`… on a name collision); null before delivery and after Discard */
             local_branch: string | null;
             start_from: components["schemas"]["StartFrom"];
             /** @description Text sent while a run was active (several messages joined by a blank line); it becomes the input of the next run when the current one ends. `null` when nothing is queued. */
@@ -3668,7 +3668,7 @@ export interface components {
              */
             type: "committed";
         };
-        /** @description The runner committed the working tree to the hidden ref refs/jm/checkpoints/<run_id>/<n> (docs/PROTOCOL.md, "Checkpoints"). Only with checkpoints on (GET /settings/checkpoints). */
+        /** @description The runner committed the working tree to the hidden ref refs/fp/checkpoints/<run_id>/<n> (docs/PROTOCOL.md, "Checkpoints"). Only with checkpoints on (GET /settings/checkpoints). */
         CheckpointEvent: components["schemas"]["EventBase"] & {
             /** @enum {string} */
             type: "checkpoint";
@@ -3991,7 +3991,7 @@ export interface components {
             type: "branch_ready";
         };
         BranchReadyPayload: {
-            /** @description Branch in the owner's repository, e.g. jm/42-fix-login */
+            /** @description Branch in the owner's repository, e.g. fp/42-fix-login */
             branch: string;
             /** @description Commits on the branch that are not on the base branch */
             commits: number;
@@ -4319,7 +4319,7 @@ export interface components {
             reason: "turn" | "question";
             /** Format: date-time */
             created_at: string;
-            /** @description refs/jm/checkpoints/<run_id>/<n> (workspace only, never pushed) */
+            /** @description refs/fp/checkpoints/<run_id>/<n> (workspace only, never pushed) */
             ref: string;
             /** @enum {string} */
             mode: "fork" | "summary";

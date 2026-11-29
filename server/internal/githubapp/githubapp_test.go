@@ -402,7 +402,7 @@ func TestMerge(t *testing.T) {
 }
 
 // After a restore the publisher force-pushes with a lease and says so on the
-// PR; a branch Jungle Monkey did not create is never rewritten.
+// PR; a branch Fleetpocket did not create is never rewritten.
 func TestPublisherForcePushAfterRestore(t *testing.T) {
 	ctx := context.Background()
 	f, srv := newFakeGitHub(t)

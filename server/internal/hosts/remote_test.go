@@ -157,7 +157,7 @@ func TestRemoteCheckpointCalls(t *testing.T) {
 	}}
 	r.Install(c, &Hello{})
 	ctx := context.Background()
-	err := r.RestoreCheckpoint(ctx, 3, "refs/jm/checkpoints/5/1", "abc")
+	err := r.RestoreCheckpoint(ctx, 3, "refs/fp/checkpoints/5/1", "abc")
 	if !errors.Is(err, workspace.ErrCheckpointGone) {
 		t.Fatalf("restore: %v", err)
 	}
@@ -166,7 +166,7 @@ func TestRemoteCheckpointCalls(t *testing.T) {
 	}
 	mu.Lock()
 	defer mu.Unlock()
-	if len(got) != 2 || !strings.Contains(string(got[0].Params), `"ref":"refs/jm/checkpoints/5/1","sha":"abc"`) {
+	if len(got) != 2 || !strings.Contains(string(got[0].Params), `"ref":"refs/fp/checkpoints/5/1","sha":"abc"`) {
 		t.Fatalf("%+v", got)
 	}
 }

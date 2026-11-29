@@ -1,10 +1,10 @@
 // Strings of the first-run setup wizard. Kept out of en.ts: only the lazy
 // SetupPage uses them (the initial bundle has a size budget).
 export const st = {
-  title: 'Set up Jungle Monkey',
+  title: 'Set up Fleetpocket',
   progress: 'Setup progress',
   steps: { password: 'Password', totp: 'Authenticator', github: 'GitHub', repo: 'Repository' },
-  required: 'Jungle Monkey is not set up yet. Open the setup link printed in the server log.',
+  required: 'Fleetpocket is not set up yet. Open the setup link printed in the server log.',
   code: 'Setup code (from the server log)',
   passwordIntro: 'Choose the owner password (at least 12 characters).',
   repeat: 'Repeat password',
@@ -19,7 +19,7 @@ export const st = {
   badTotp: 'Wrong code. Check the time on your phone and try again.',
   githubReady: 'The GitHub App is configured.',
   githubIntro:
-    'Create the GitHub App Jungle Monkey uses to push branches and open pull requests. GitHub asks you to confirm, then to pick the repositories to install it on.',
+    'Create the GitHub App Fleetpocket uses to push branches and open pull requests. GitHub asks you to confirm, then to pick the repositories to install it on.',
   githubOwner: 'Where to create the App',
   githubPersonal: 'My personal account',
   githubOrg: 'An organization',
@@ -34,6 +34,6 @@ export const st = {
     key: 'The server could not save the App key. Check that /srv/fleetpocket/secrets/github-app.pem exists and belongs to uid 1000.',
     save: 'The server could not save the App. Check the server log.',
   },
-  repoIntro: 'Add the repositories Jungle Monkey may work on to a project, then start your first task.',
+  repoIntro: 'Add the repositories Fleetpocket may work on to a project, then start your first task.',
   addRepo: 'Add your first repository',
 } as const

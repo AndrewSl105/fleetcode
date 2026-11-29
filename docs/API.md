@@ -36,7 +36,7 @@ Everything a client (the web app / Telegram Mini App) needs. The machine-readabl
 | `POST /setup/owner/confirm` `{code, totp}` | verifies the first TOTP code of the pending owner, saves it, leaves setup mode and logs in like `auth/login`. `409 setup_out_of_order` before `setup/owner` |
 | `POST /setup/github/manifest` `{organization?}` | session required. Returns `{"action_url","manifest"}`: POST the manifest (JSON text, form field `manifest`) to `action_url` (GitHub, personal account or `organizations/<org>`). `409 github_configured` if an App exists |
 | `GET /setup/github/callback?code&state` | GitHub's `redirect_url`. Checks `state` (one use, this session, 1 hour), converts `code` (`POST /app-manifests/{code}/conversions`), saves App ID + webhook secret, writes the key to `GITHUB_APP_PRIVATE_KEY_PATH`, redirects (303) to the App's installation page and restarts the server to enable it. Failures redirect to `/setup?step=github&github_error=<reason>` |
-| `GET /me` | `{"ok":true,"kind":"web"\|"telegram","agents":["claude","codex"],"default_agent":"claude","mode":"server"\|"local","ideas_enabled":false}`; use it as the session check on app start. `ideas_enabled`: the [Ideas board](#ideas-board) is on. `mode` is `local` for `npx jungle-monkey` (local repositories, optional GitHub). `agents` are the coding agents with credentials on the server (`claude`, `codex`, `cursor`), the ones a task may use. `team_enabled`: [team mode](#teams) is on; then `user` is the signed-in user (`Me`) and `agents` lists every agent (each person's key decides) |
+| `GET /me` | `{"ok":true,"kind":"web"\|"telegram","agents":["claude","codex"],"default_agent":"claude","mode":"server"\|"local","ideas_enabled":false}`; use it as the session check on app start. `ideas_enabled`: the [Ideas board](#ideas-board) is on. `mode` is `local` for `npx fleetpocket` (local repositories, optional GitHub). `agents` are the coding agents with credentials on the server (`claude`, `codex`, `cursor`), the ones a task may use. `team_enabled`: [team mode](#teams) is on; then `user` is the signed-in user (`Me`) and `agents` lists every agent (each person's key decides) |
 
 **Setup mode.** When no owner login exists (neither `ADMIN_PASSWORD_HASH` + `ADMIN_TOTP_SECRET` in the server configuration nor one saved by the wizard), every route except `/healthz`, `/webhooks/*` and `/api/v1/setup/*` answers `409 setup_required`.
 
@@ -131,7 +131,7 @@ A **project** groups repositories and holds run settings. All override fields ar
 | `paused` | question not answered in time; containers removed | answer (resumes), message (resumes), cancel |
 | `pushing` | validating diff, pushing, opening the PR | message (queued), cancel |
 | `pr_open` | PR exists; `ci_status` follows CI. With CI auto-fix, a held fix leaves an `open_question` here | merge, message (new run on the same branch), answer (the auto-fix question), cancel |
-| `branch_ready` | local repositories (local mode): the task branch was delivered into the owner's repository as `local_branch` (`jm/<id>-<slug>`); mirrors `pr_open` | merge into current branch, check out, discard, push & open PR (GitHub remote + GitHub connected), message (new run on the same branch, re-delivered), cancel |
+| `branch_ready` | local repositories (local mode): the task branch was delivered into the owner's repository as `local_branch` (`fp/<id>-<slug>`); mirrors `pr_open` | merge into current branch, check out, discard, push & open PR (GitHub remote + GitHub connected), message (new run on the same branch, re-delivered), cancel |
 | `completed` | PR merged/closed, branch merged or discarded, or finished with no changes | message (new run) |
 | `failed` | see `status_reason` | retry |
 | `cancelled` | | retry |
@@ -213,7 +213,7 @@ Every event type has a typed schema in `openapi.yaml`: `Event` is a `oneOf` disc
 
 ### CI auto-fix
 
-Off by default. When it is on (globally via `PUT /settings/ci-autofix` or per project via `ci_autofix`) and a check fails on the commit Jungle Monkey last pushed to a task's PR, the server fetches the failed checks' logs, attaches them (trimmed) to the task and queues a follow-up run that fixes the cause (`latest_run.autofix_attempt` is set). Task fields: `autofix_state` (`fixing`, `held`, `approved`, `waiting`, `green`, `needs_you`, `cancelled`, or `null`), `autofix_attempts`, `autofix_max_attempts`.
+Off by default. When it is on (globally via `PUT /settings/ci-autofix` or per project via `ci_autofix`) and a check fails on the commit Fleetpocket last pushed to a task's PR, the server fetches the failed checks' logs, attaches them (trimmed) to the task and queues a follow-up run that fixes the cause (`latest_run.autofix_attempt` is set). Task fields: `autofix_state` (`fixing`, `held`, `approved`, `waiting`, `green`, `needs_you`, `cancelled`, or `null`), `autofix_attempts`, `autofix_max_attempts`.
 
 `autofix` event phases: `started` `{attempt, max_attempts, run_id, checks: [{name, url, conclusion}], signature, head_sha, attachments}`; `pushed` `{attempt, max_attempts}`; `held` `{attempt, max_attempts, reasons}` (the fix changes CI or tests; an open question asks "Push anyway?"); `discarded`; `green` `{fixes}`; `needs_you` `{reason, attempt, max_attempts, checks?, signature?}`; `cancelled` `{reason}` (a human push, a follow-up message, the PR closed).
 
@@ -249,12 +249,12 @@ Off by default (`PUT /settings/checkpoints {"enabled": true}`). While on, every 
 ```json
 {"items": [{"id": 4, "task_id": 12, "run_id": 3, "event_id": 57, "n": 2, "ref_sha": "…", "turn": 5,
             "files_changed": 2, "reason": "turn", "created_at": "…",
-            "ref": "refs/jm/checkpoints/3/2", "mode": "fork", "available": true}]}
+            "ref": "refs/fp/checkpoints/3/2", "mode": "fork", "available": true}]}
 ```
 
 `mode` is how the agent continues after a restore: `fork` (Claude resumes its session at that point as a new fork) or `summary` (Codex, Cursor: a new session whose prompt summarises the timeline up to the checkpoint). `available` is `false`, with `unavailable_reason`, while the task is busy, once its PR is closed, and after `WORKSPACE_RETENTION` removed the workspace and the refs with it (the preview also reports a checkpoint whose commit is gone).
 
-`POST …/restore` queues a `restore` run: the scheduler resets the workspace to the checkpoint on the task branch (HEAD back to the commit the checkpoint was taken on, its files uncommitted), then the agent continues with `instruction`. Later events stay in the timeline; clients show the events between the checkpoint and the `checkpoint_restored` event as an abandoned branch. If commits after the checkpoint were already pushed, the push at the end of the run rewrites the branch with `--force-with-lease` (only `agent/<id>…` branches Jungle Monkey created; any other branch fails the task instead), comments on the PR and records `branch_force_pushed`.
+`POST …/restore` queues a `restore` run: the scheduler resets the workspace to the checkpoint on the task branch (HEAD back to the commit the checkpoint was taken on, its files uncommitted), then the agent continues with `instruction`. Later events stay in the timeline; clients show the events between the checkpoint and the `checkpoint_restored` event as an abandoned branch. If commits after the checkpoint were already pushed, the push at the end of the run rewrites the branch with `--force-with-lease` (only `agent/<id>…` branches Fleetpocket created; any other branch fails the task instead), comments on the PR and records `branch_force_pushed`.
 
 ### Attachments
 
@@ -268,7 +268,7 @@ Images and other files go with a task's prompt or with a message. Send the reque
 
 ## Local repositories
 
-Local mode only (`npx jungle-monkey`, `MODE=local`). A repository with
+Local mode only (`npx fleetpocket`, `MODE=local`). A repository with
 `source: "local"` is a folder on the owner's disk: `path` is its absolute work
 tree, `base_branch` the branch detected when it was added, `remote_url` its
 `origin` remote (informational) and `installation_id` 0. In server mode the API
@@ -277,7 +277,7 @@ refuses local repositories (`400 local_mode_only`).
 A task on a local repository works in a copy (`git clone --no-hardlinks
 --local`); the original folder is never mounted into the runner. When a run
 ends with commits, the branch is fetched into the original repository as
-`jm/<id>-<slug>` (`-2`, `-3`… when the name is taken) and the task becomes
+`fp/<id>-<slug>` (`-2`, `-3`… when the name is taken) and the task becomes
 `branch_ready` (event `branch_ready`). The owner's checked-out branch, index and
 working tree are never touched by delivery.
 
@@ -285,7 +285,7 @@ working tree are never touched by delivery.
 |---|---|
 | `GET /local/repos/suggestions` | `{items: [{name, path, branch, dirty, last_commit, added}], start}`: git work trees under `~/code`, `~/Projects`, `~/projects`, `~/dev`, `~/src`, `~/repos`, `~/Documents/GitHub`, `~/work` and the CLI's start directory (`start`, when it is a repository), 3 levels deep, skipping `node_modules`, hidden folders and symlink loops. At most 200 within 2 s, newest commit first, cached 60 s. `dirty` = uncommitted changes to tracked files |
 | `GET /local/fs?path=` | folder browser: `{path, parent, home, is_git, entries: [{name, path, is_git}]}`, subfolders only. `path` defaults to the home directory; its real path must stay inside it (`403 outside_home`) |
-| `POST /local/repos` `{path, project_id?}` | adds a work tree (top level, not bare, has a commit, not inside the data directory; else `400 invalid`) as a repository, in a new project named after the folder or in `project_id`. Idempotent: `200` with `created: false` when already added, `201` otherwise; body `{project, repository, created}`. Also takes the CLI's control token (`jungle-monkey add`) |
+| `POST /local/repos` `{path, project_id?}` | adds a work tree (top level, not bare, has a commit, not inside the data directory; else `400 invalid`) as a repository, in a new project named after the folder or in `project_id`. Idempotent: `200` with `created: false` when already added, `201` otherwise; body `{project, repository, created}`. Also takes the CLI's control token (`fleetpocket add`) |
 | `POST /projects/{id}/repositories` `{source: "local", path}` | the same, into project `id`; returns the repository |
 | `GET /local/repos/{repoId}/status` | `{repository_id, path, missing, branch, detached, dirty}` for the project page; `missing` offers "Locate…" |
 | `POST /local/repos/{repoId}/locate` `{path}` | the folder moved: points the repository at it; deliveries waiting for it (`pushing`, reason `repository folder not found: …`) resume |
@@ -301,7 +301,7 @@ working tree are never touched by delivery.
 | `POST /local/github/token` `{token}` | stores a pasted fine-grained PAT after `GET /user` accepts it |
 | `DELETE /local/github` | forgets the token |
 
-The token lives in the OS keychain (service `jungle-monkey`, a 0600 file when there is none) and is used only by the server process; runners never get it. Without webhooks, the PRs of `pr_open` tasks are polled every 60 s (conditional requests with ETags, backing off to 15 min on errors) and fed into the same code as `POST /webhooks/github`: CI status, CI auto-fix, PR merged or closed.
+The token lives in the OS keychain (service `fleetpocket`, a 0600 file when there is none) and is used only by the server process; runners never get it. Without webhooks, the PRs of `pr_open` tasks are polled every 60 s (conditional requests with ETags, backing off to 15 min on errors) and fed into the same code as `POST /webhooks/github`: CI status, CI auto-fix, PR merged or closed.
 
 `GET /auth/local?code=…&next=/projects/<id>` (the CLI's one-time link) lands on `next` when it is an app path.
 

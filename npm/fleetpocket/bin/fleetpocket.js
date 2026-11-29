@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Launcher for the jungle-monkey Go binary. No dependencies, no postinstall:
+// Launcher for the fleetpocket Go binary. No dependencies, no postinstall:
 // it finds the binary in the platform package npm installed (the
 // optionalDependencies pattern of esbuild and Biome) or, when that package is
 // missing, downloads it from the GitHub Release once, checks its SHA-256
@@ -16,28 +16,28 @@ const path = require('node:path');
 const pkg = require('../package.json');
 
 const TARGETS = {
-  'darwin-arm64': '@jungle-monkey/darwin-arm64',
-  'darwin-x64': '@jungle-monkey/darwin-x64',
-  'linux-x64': '@jungle-monkey/linux-x64',
-  'linux-arm64': '@jungle-monkey/linux-arm64',
-  'win32-x64': '@jungle-monkey/win32-x64',
+  'darwin-arm64': '@fleetpocket/darwin-arm64',
+  'darwin-x64': '@fleetpocket/darwin-x64',
+  'linux-x64': '@fleetpocket/linux-x64',
+  'linux-arm64': '@fleetpocket/linux-arm64',
+  'win32-x64': '@fleetpocket/win32-x64',
 };
 
 function target(platform = process.platform, arch = process.arch) {
   const key = `${platform}-${arch}`;
   if (!TARGETS[key]) {
-    throw new Error(`jungle-monkey does not support ${key} (supported: ${Object.keys(TARGETS).join(', ')})`);
+    throw new Error(`fleetpocket does not support ${key} (supported: ${Object.keys(TARGETS).join(', ')})`);
   }
   return key;
 }
 
 function binName(platform = process.platform) {
-  return platform === 'win32' ? 'jungle-monkey.exe' : 'jungle-monkey';
+  return platform === 'win32' ? 'fleetpocket.exe' : 'fleetpocket';
 }
 
 // Release asset name, as in checksums.txt.
 function assetName(key) {
-  return `jungle-monkey-${key}${key.startsWith('win32') ? '.exe' : ''}`;
+  return `fleetpocket-${key}${key.startsWith('win32') ? '.exe' : ''}`;
 }
 
 // fromPackage returns the binary of the installed platform package, or null.
@@ -51,12 +51,19 @@ function fromPackage(key, resolve = require.resolve) {
   }
 }
 
-function dataDir(env = process.env, platform = process.platform) {
+// The data directory; installs from before the rename keep the Jungle Monkey
+// folder (and JM_DATA_DIR) until a Fleetpocket one exists, like the binary.
+function dataDir(env = process.env, platform = process.platform, exists = fs.existsSync) {
+  if (env.FP_DATA_DIR) return env.FP_DATA_DIR;
   if (env.JM_DATA_DIR) return env.JM_DATA_DIR;
   const home = os.homedir();
-  if (platform === 'darwin') return path.join(home, 'Library', 'Application Support', 'JungleMonkey');
-  if (platform === 'win32') return path.join(env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'JungleMonkey');
-  return path.join(env.XDG_DATA_HOME || path.join(home, '.local', 'share'), 'jungle-monkey');
+  let base, name, legacy;
+  if (platform === 'darwin') [base, name, legacy] = [path.join(home, 'Library', 'Application Support'), 'Fleetpocket', 'JungleMonkey'];
+  else if (platform === 'win32') [base, name, legacy] = [env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'Fleetpocket', 'JungleMonkey'];
+  else [base, name, legacy] = [env.XDG_DATA_HOME || path.join(home, '.local', 'share'), 'fleetpocket', 'jungle-monkey'];
+  const dir = path.join(base, name);
+  const old = path.join(base, legacy);
+  return !exists(dir) && exists(old) ? old : dir;
 }
 
 function expectedSum(asset, checksums) {
@@ -70,7 +77,7 @@ function expectedSum(asset, checksums) {
 function get(url, redirects = 5) {
   return new Promise((resolve, reject) => {
     https
-      .get(url, { headers: { 'User-Agent': `jungle-monkey-launcher/${pkg.version}` } }, (res) => {
+      .get(url, { headers: { 'User-Agent': `fleetpocket-launcher/${pkg.version}` } }, (res) => {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirects > 0) {
           res.resume();
           resolve(get(new URL(res.headers.location, url).toString(), redirects - 1));
@@ -104,8 +111,8 @@ async function download(key, opts = {}) {
     const have = crypto.createHash('sha256').update(fs.readFileSync(dest)).digest('hex');
     if (have === want) return dest;
   }
-  const base = process.env.JM_DOWNLOAD_BASE || `https://github.com/AndrewSl105/jungle_monkey/releases/download/v${pkg.version}`;
-  process.stderr.write(`Downloading jungle-monkey ${pkg.version} for ${key}…\n`);
+  const base = process.env.FP_DOWNLOAD_BASE || `https://github.com/AndrewSl105/fleetpocket/releases/download/v${pkg.version}`;
+  process.stderr.write(`Downloading fleetpocket ${pkg.version} for ${key}…\n`);
   const body = await fetch(`${base}/${asset}`);
   const got = crypto.createHash('sha256').update(body).digest('hex');
   if (got !== want) {
@@ -135,7 +142,7 @@ function run(bin, args = process.argv.slice(2), proc = process, spawnFn = spawn)
     proc.on(sig, handlers[sig]);
   }
   child.on('error', (err) => {
-    proc.stderr.write(`jungle-monkey: ${err.message}\n`);
+    proc.stderr.write(`fleetpocket: ${err.message}\n`);
     proc.exit(1);
   });
   child.on('exit', (code, signal) => {
@@ -151,7 +158,7 @@ function run(bin, args = process.argv.slice(2), proc = process, spawnFn = spawn)
 
 async function main() {
   const key = target();
-  const bin = process.env.JM_BINARY || fromPackage(key) || (await download(key));
+  const bin = process.env.FP_BINARY || fromPackage(key) || (await download(key));
   run(bin);
 }
 
@@ -159,7 +166,7 @@ module.exports = { target, binName, assetName, fromPackage, dataDir, expectedSum
 
 if (require.main === module) {
   main().catch((err) => {
-    process.stderr.write(`jungle-monkey: ${err.message}\n`);
+    process.stderr.write(`fleetpocket: ${err.message}\n`);
     process.exit(1);
   });
 }

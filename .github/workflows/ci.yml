@@ -1,6 +1,6 @@
 name: ci
 
-# Tests stay automatic on pull requests because Jungle Monkey's CI status and CI auto-fix read the PR's check results; remove `pull_request:` to make CI fully manual.
+# Tests stay automatic on pull requests because Fleetpocket's CI status and CI auto-fix read the PR's check results; remove `pull_request:` to make CI fully manual.
 on:
   pull_request:
   workflow_dispatch:
@@ -166,7 +166,7 @@ jobs:
   npm-smoke:
     # Dry run of the npm release (npm/smoke.sh): pack every package, install
     # the tarballs, --version, then on Linux start (fake runner), add a temp
-    # repository, run a task to branch_ready, check the jm/... branch, stop.
+    # repository, run a task to branch_ready, check the fp/... branch, stop.
     # macOS runners have no Docker: there it stops after --version and doctor.
     needs: changes
     if: needs.changes.outputs.npm == 'true' || github.event_name == 'workflow_dispatch'
@@ -187,7 +187,7 @@ jobs:
           go-version-file: server/go.mod
           cache-dependency-path: server/go.sum
       - name: Launcher tests
-        run: cd npm/jungle-monkey && npm test
+        run: cd npm/fleetpocket && npm test
       - name: Web app
         run: cd web && npm ci && cd .. && make embed-web
       - name: Agent image

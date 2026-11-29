@@ -1,5 +1,5 @@
 // Package app wires the service together: the fleetpocket server (server
-// mode) and the jungle-monkey CLI (local mode) both run Serve.
+// mode) and the fleetpocket CLI (local mode) both run Serve.
 package app
 
 import (
@@ -44,7 +44,7 @@ import (
 	"github.com/andrewsl105/fleetpocket/server/internal/workspace"
 )
 
-// Options are what the jungle-monkey CLI adds in local mode; server mode
+// Options are what the fleetpocket CLI adds in local mode; server mode
 // passes the zero value.
 type Options struct {
 	// UI is the embedded web app (nil: nginx serves it).

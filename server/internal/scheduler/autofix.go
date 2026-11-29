@@ -65,7 +65,7 @@ func (s *Scheduler) holdFix(ctx context.Context, t *store.Task, run *store.Run, 
 	for _, r := range reasons {
 		if strings.Contains(r, ".github/") {
 			// workspace.Validate never lets a change under .github/ through.
-			text += "\n\nJungle Monkey never pushes changes under .github/, so this fix can only be discarded."
+			text += "\n\nFleetpocket never pushes changes under .github/, so this fix can only be discarded."
 			options = []string{GuardDiscard}
 			break
 		}

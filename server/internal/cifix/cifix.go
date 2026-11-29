@@ -1,5 +1,5 @@
 // Package cifix runs the CI auto-fix loop (docs/SPEC-server.md "CI
-// auto-fix"): when a check fails on the commit Jungle Monkey last pushed to a
+// auto-fix"): when a check fails on the commit Fleetpocket last pushed to a
 // task's PR, it fetches the failed checks' logs on the server (installation
 // token; the runner never gets one), attaches them to the task and starts a
 // follow-up run that fixes the cause. It stops when CI is green or hands the
@@ -68,7 +68,7 @@ func (s *Service) Failed(ctx context.Context, f githubapp.CIFailure) {
 	s.background(ctx, f.Task.ID, func(ctx context.Context) error { return s.Evaluate(ctx, f.Task.ID, f.HeadSHA, true) })
 }
 
-// Changed is the webhook's OnCI hook: new checks on a commit Jungle Monkey
+// Changed is the webhook's OnCI hook: new checks on a commit Fleetpocket
 // did not push cancel the loop (a human push); a passing suite may be the
 // last one the loop waited for.
 func (s *Service) Changed(ctx context.Context, u githubapp.CIUpdate) {
@@ -120,7 +120,7 @@ func (s *Service) taskLock(taskID int64) *sync.Mutex {
 	return m
 }
 
-// over are loop states that end it until Jungle Monkey pushes again.
+// over are loop states that end it until Fleetpocket pushes again.
 func over(state string) bool {
 	switch state {
 	case store.AutoFixHeld, store.AutoFixNeedsYou, store.AutoFixCancelled, store.AutoFixGreen:
@@ -140,7 +140,7 @@ func (s *Service) Evaluate(ctx context.Context, taskID int64, sha string, failur
 	}
 	state := deref(t.AutoFixState)
 	if t.PRNumber == nil || t.LastPushedSHA == nil {
-		return nil // not a PR Jungle Monkey opened
+		return nil // not a PR Fleetpocket opened
 	}
 	if sha == "" || sha != *t.LastPushedSHA {
 		if failure {

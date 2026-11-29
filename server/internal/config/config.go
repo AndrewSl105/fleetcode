@@ -16,7 +16,7 @@ import (
 )
 
 type Config struct {
-	// Mode is ModeServer (default) or ModeLocal (set by the jungle-monkey CLI).
+	// Mode is ModeServer (default) or ModeLocal (set by the fleetpocket CLI).
 	Mode string
 	// DataDir holds everything of local mode (db, workspaces, config.json).
 	DataDir string
@@ -114,7 +114,7 @@ func Load() (*Config, error) {
 	e := envReader{errs: &errs}
 	c := &Config{
 		Mode:           strings.ToLower(e.str("MODE", ModeServer)),
-		GitHubClientID: e.str("JM_GITHUB_CLIENT_ID", DefaultGitHubClientID),
+		GitHubClientID: e.str("FP_GITHUB_CLIENT_ID", e.str("JM_GITHUB_CLIENT_ID", DefaultGitHubClientID)),
 
 		HTTPAddr:        e.str("HTTP_ADDR", ":8080"),
 		PublicBaseURL:   strings.TrimRight(e.str("PUBLIC_BASE_URL", ""), "/"),

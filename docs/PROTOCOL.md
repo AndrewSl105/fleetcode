@@ -41,7 +41,7 @@ Source of truth: `agent/src/protocol.ts`. Go mirror: `server/internal/runnermgr/
 - after every step (`tool_result`) and every `usage` when the working tree differs from the previous checkpoint of the run (or from `HEAD` for the first one), reason `turn`;
 - right before every `question` (so also before a pause), even when nothing changed, reason `question`.
 
-A checkpoint is a commit of the whole working tree (`.gitignore` and `.git/info/exclude` apply, so `.fleetpocket/` and skill folders stay out) whose parent is `HEAD`, at the hidden ref `refs/jm/checkpoints/<run_id>/<n>`. The runner builds it with plumbing only (a temporary `GIT_INDEX_FILE`, `write-tree`, `commit-tree`, `update-ref`): `HEAD`, the branch and the real index never move, so checkpoint commits are never part of the task branch's history. The runner never pushes; the server pushes only `HEAD:refs/heads/<branch>`, so the refs never leave the workspace and disappear with it (`WORKSPACE_RETENTION`). A failure to take a checkpoint is logged on stderr and the run goes on.
+A checkpoint is a commit of the whole working tree (`.gitignore` and `.git/info/exclude` apply, so `.fleetpocket/` and skill folders stay out) whose parent is `HEAD`, at the hidden ref `refs/fp/checkpoints/<run_id>/<n>`. The runner builds it with plumbing only (a temporary `GIT_INDEX_FILE`, `write-tree`, `commit-tree`, `update-ref`): `HEAD`, the branch and the real index never move, so checkpoint commits are never part of the task branch's history. The runner never pushes; the server pushes only `HEAD:refs/heads/<branch>`, so the refs never leave the workspace and disappear with it (`WORKSPACE_RETENTION`). A failure to take a checkpoint is logged on stderr and the run goes on.
 
 `resume_session_ref` (restore): a checkpoint's `session_ref`. The server sends it instead of `resume_session_id`; the agent resumes that conversation at that point as a new fork. Claude: `session_ref` is `<session id>/<message uuid>` (the last transcript entry that leaves no tool call open at the checkpoint), and the runner passes `resume`, `resumeSessionAt` and `forkSession: true` (installed `@anthropic-ai/claude-agent-sdk`). Codex and Cursor cannot resume at a point (`resumeThread(id)` / `Agent.resume(id)` only), so their `session_ref` is `""` and the server starts a new session whose prompt carries a summary of the timeline up to the checkpoint. The server resets the workspace to the checkpoint before it starts the run (SPEC-server, "Checkpoints").
 
@@ -99,7 +99,7 @@ Error codes: `no_auth`, `bad_command`, `commit_failed`, `limit_exceeded`, `sdk_e
 
 ## MCP servers
 
-`mcp` is present only when the project has MCP servers (absent: the agent gets none, exactly as before). Every `url` is an endpoint of Jungle Monkey's MCP gateway (`<base>/api/mcp-gateway/mcp/<name>`, Streamable HTTP); `token` is the run's gateway token, sent as `Authorization: Bearer <token>`. It is not a third-party credential: it reaches only these servers and stops working when the run ends. The real servers' credentials never reach the runner.
+`mcp` is present only when the project has MCP servers (absent: the agent gets none, exactly as before). Every `url` is an endpoint of Fleetpocket's MCP gateway (`<base>/api/mcp-gateway/mcp/<name>`, Streamable HTTP); `token` is the run's gateway token, sent as `Authorization: Bearer <token>`. It is not a third-party credential: it reaches only these servers and stops working when the run ends. The real servers' credentials never reach the runner.
 
 | agent | mechanism (installed SDK) |
 |---|---|

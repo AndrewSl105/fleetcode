@@ -1,6 +1,6 @@
 // All UI strings. Add a uk.ts with the same shape to translate.
 export const en = {
-  app: { name: 'Jungle Monkey', tagline: 'Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor' },
+  app: { name: 'Fleetpocket', tagline: 'Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor' },
   nav: { tasks: 'Tasks', new: 'New', canvas: 'Canvas', projects: 'Projects', skills: 'Skills', schedules: 'Schedules', ideas: 'Ideas', record: 'Record an idea', costs: 'Costs', settings: 'Settings' },
   common: {
     cancel: 'Cancel',
@@ -63,7 +63,7 @@ export const en = {
     saved: 'Saved',
     wizard: {
       title: 'Add a computer',
-      intro: 'Run this in Terminal on the computer you want to add. It installs the Jungle Monkey node for that computer, starts Docker (or installs OrbStack), connects Claude and pairs it with your account.',
+      intro: 'Run this in Terminal on the computer you want to add. It installs the Fleetpocket node for that computer, starts Docker (or installs OrbStack), connects Claude and pairs it with your account.',
       copied: 'Command copied',
       waiting: 'Waiting for the computer…',
       waitingHint: 'This window connects it as soon as setup shows a code. On another device? Enter the code instead.',
@@ -167,11 +167,11 @@ export const en = {
   },
   // The wizard's strings live in src/i18n/setup.ts (lazy screen only).
   setup: {
-    required: 'Jungle Monkey is not set up yet. Open the setup link printed in the server log.',
+    required: 'Fleetpocket is not set up yet. Open the setup link printed in the server log.',
   },
   auth: {
     signingIn: 'Signing in…',
-    title: 'Sign in to Jungle Monkey',
+    title: 'Sign in to Fleetpocket',
     password: 'Password',
     email: 'Email',
     emailHint: 'Team members: your email. The owner can leave it empty.',
@@ -180,7 +180,7 @@ export const en = {
     badCredentials: 'Wrong password or code.',
     tooMany: (minutes: number) => `Too many attempts, try again in ${minutes} min.`,
     deniedTitle: 'Access denied',
-    deniedBody: 'This Telegram account is not allowed to use Jungle Monkey.',
+    deniedBody: 'This Telegram account is not allowed to use Fleetpocket.',
     deniedUser: (name: string, id: number | string) => `${name} · id ${id}`,
     expiredTitle: 'Session expired',
     expiredBody: 'Close and reopen the Mini App to sign in again.',
@@ -330,7 +330,7 @@ export const en = {
   },
   autofix: {
     title: 'CI auto-fix',
-    hint: 'When CI fails on a PR Jungle Monkey opened, it reads the failing logs on the server and pushes a minimal fix. It never skips or deletes tests without asking.',
+    hint: 'When CI fails on a PR Fleetpocket opened, it reads the failing logs on the server and pushes a minimal fix. It never skips or deletes tests without asking.',
     enabled: 'Fix failing CI',
     inherit: (on: boolean) => `Default (${on ? 'on' : 'off'})`,
     inheritValue: (v: string) => `Default (${v})`,

@@ -134,7 +134,7 @@ func liveLock(dataPath string) error {
 	_ = f.Close()
 	pid, err := strconv.Atoi(strings.TrimSpace(line))
 	if err == nil && pid > 0 && processAlive(pid) {
-		return fmt.Errorf("postgres (pid %d) still runs on %s: is another jungle-monkey running?", pid, dataPath)
+		return fmt.Errorf("postgres (pid %d) still runs on %s: is another fleetpocket running?", pid, dataPath)
 	}
 	return nil
 }

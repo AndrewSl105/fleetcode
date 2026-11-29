@@ -36,7 +36,7 @@ function checkpointOf(task: Task, e: ApiEvent): Checkpoint {
     files_changed: p.files_changed,
     reason: p.reason ?? 'turn',
     created_at: e.created_at,
-    ref: `refs/jm/checkpoints/${e.run_id}/${p.n}`,
+    ref: `refs/fp/checkpoints/${e.run_id}/${p.n}`,
     mode: task.agent === 'claude' ? 'fork' : 'summary',
     available: !reason,
     ...(reason ? { unavailable_reason: reason } : {}),

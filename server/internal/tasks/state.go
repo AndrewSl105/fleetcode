@@ -11,7 +11,7 @@ const (
 	Pushing      = "pushing"
 	PROpen       = "pr_open"
 	// BranchReady: a local repository received the task branch
-	// (jm/<id>-<slug>); it mirrors pr_open.
+	// (fp/<id>-<slug>); it mirrors pr_open.
 	BranchReady = "branch_ready"
 	Completed   = "completed"
 	Failed      = "failed"

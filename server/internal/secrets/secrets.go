@@ -17,11 +17,15 @@ import (
 )
 
 // Service is the keychain service name of local mode.
-const Service = "jungle-monkey"
+const Service = "fleetpocket"
 
 // NodeService is where fleetpocket-node keeps the same keys on a Mac; local
 // mode reads it too so a node's logins are reused.
 const NodeService = "fleetpocket-node"
+
+// LegacyService is the keychain service of installs from before the rename to
+// Fleetpocket; Get still reads it so saved keys survive the update.
+const LegacyService = "jungle-monkey"
 
 // Keyring is the subset of go-keyring the store uses (tests swap it).
 type Keyring interface {
@@ -54,13 +58,13 @@ func (s *Store) KeychainAvailable() bool {
 	return err == nil || errors.Is(err, keyring.ErrNotFound)
 }
 
-// Get returns a secret: environment first, then the keychain (ours, then the
-// node's), then the fallback file. "" when not set.
+// Get returns a secret: environment first, then the keychain (ours, the
+// pre-rename one, then the node's), then the fallback file. "" when not set.
 func (s *Store) Get(name string) string {
 	if v := strings.TrimSpace(os.Getenv(name)); v != "" {
 		return v
 	}
-	for _, svc := range []string{Service, NodeService} {
+	for _, svc := range []string{Service, LegacyService, NodeService} {
 		if v, err := s.Keyring.Get(svc, name); err == nil && v != "" {
 			return v
 		}
@@ -88,6 +92,7 @@ func (s *Store) Set(name, value string) (fallback bool, err error) {
 // Delete removes a secret from the keychain and the fallback file.
 func (s *Store) Delete(name string) error {
 	_ = s.Keyring.Delete(Service, name)
+	_ = s.Keyring.Delete(LegacyService, name)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	m, err := s.readFile()

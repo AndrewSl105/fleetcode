@@ -1,5 +1,5 @@
 // Builds the npm packages into npm/dist: one platform package per target with
-// the binary from <bins>/jungle-monkey-<key>[.exe], and the main package with
+// the binary from <bins>/fleetpocket-<key>[.exe], and the main package with
 // checksums.txt, all at the same version.
 //
 //   node npm/build.mjs <version> <bins dir>
@@ -21,28 +21,28 @@ const platforms = JSON.parse(readFileSync(join(here, 'platforms.json'), 'utf8'))
 const sums = [];
 for (const p of platforms) {
   const exe = p.os === 'win32' ? '.exe' : '';
-  const asset = `jungle-monkey-${p.key}${exe}`;
+  const asset = `fleetpocket-${p.key}${exe}`;
   const body = readFileSync(join(bins, asset));
   sums.push(`${createHash('sha256').update(body).digest('hex')}  ${asset}`);
   const dir = join(out, p.key);
   mkdirSync(join(dir, 'bin'), { recursive: true });
-  const bin = join(dir, 'bin', `jungle-monkey${exe}`);
+  const bin = join(dir, 'bin', `fleetpocket${exe}`);
   writeFileSync(bin, body);
   chmodSync(bin, 0o755);
   writeFileSync(join(dir, 'package.json'), JSON.stringify({
-    name: `@jungle-monkey/${p.key}`,
+    name: `@fleetpocket/${p.key}`,
     version: v,
-    description: `Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor (jungle-monkey binary for ${p.key})`,
+    description: `Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor (fleetpocket binary for ${p.key})`,
     license: 'MIT',
-    repository: { type: 'git', url: 'git+https://github.com/AndrewSl105/jungle_monkey.git', directory: 'npm' },
+    repository: { type: 'git', url: 'git+https://github.com/AndrewSl105/fleetpocket.git', directory: 'npm' },
     os: [p.os],
     cpu: [p.cpu],
     files: ['bin/'],
     preferUnplugged: true,
   }, null, 2) + '\n');
 }
-const main = join(out, 'jungle-monkey');
-cpSync(join(here, 'jungle-monkey'), main, { recursive: true, filter: (s) => !s.includes(`${'/'}test`) });
+const main = join(out, 'fleetpocket');
+cpSync(join(here, 'fleetpocket'), main, { recursive: true, filter: (s) => !s.includes(`${'/'}test`) });
 const pj = JSON.parse(readFileSync(join(main, 'package.json'), 'utf8'));
 pj.version = v;
 for (const k of Object.keys(pj.optionalDependencies)) pj.optionalDependencies[k] = v;

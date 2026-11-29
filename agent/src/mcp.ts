@@ -1,5 +1,5 @@
 // MCP servers for each agent, from the run command's `mcp` block. Every
-// server is an HTTP (Streamable HTTP) endpoint of Jungle Monkey's gateway,
+// server is an HTTP (Streamable HTTP) endpoint of Fleetpocket's gateway,
 // authenticated with the run's gateway token; credentials for the real
 // servers stay on the server. Option names verified against the installed
 // SDKs (docs/DECISIONS.md, Agent).

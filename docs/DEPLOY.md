@@ -1,12 +1,12 @@
 # Deployment
 
-How to run Jungle Monkey on one server, and how CI/CD builds and deploys it. Back to the [README](../README.md); day-to-day operations are in [OPERATIONS.md](OPERATIONS.md).
+How to run Fleetpocket on one server, and how CI/CD builds and deploys it. Back to the [README](../README.md); day-to-day operations are in [OPERATIONS.md](OPERATIONS.md).
 
 One server, one domain. `/srv/fleetpocket/docker-compose.deploy.yml` runs `caddy` (TLS, the only service with ports), `web` (nginx with the client), `server`, `postgres` and `docker-proxy`. Caddy serves `https://<domain>`: `/api/*` (including the WebSocket `/api/v1/ws`), `/webhooks/*` and `/healthz` go to `server:8080`, everything else to `web:80`; `/metrics` answers 404 from outside. Agent containers are started by the server, each in its own task network.
 
-There are three ways to install Jungle Monkey:
+There are three ways to install Fleetpocket:
 
-1. **On your computer: `npx jungle-monkey`.** No server, no domain, no `.env`; needs Docker and an agent login, stops when the computer sleeps. See [LOCAL.md](LOCAL.md).
+1. **On your computer: `npx fleetpocket`.** No server, no domain, no `.env`; needs Docker and an agent login, stops when the computer sleeps. See [LOCAL.md](LOCAL.md).
 2. **On a server in one command**: the installer below ([Quick setup](#quick-setup)). A 24/7 server with phone/PWA/Telegram access, your own GitHub App, pull requests and CI.
 3. **Self-hosted, your way**: `deploy/docker-compose.deploy.yml`, `deploy/cloud-init.yaml` (Hetzner/DigitalOcean) or the fully [manual setup](#manual-setup), for controlling every piece.
 
@@ -17,7 +17,7 @@ Target: a fresh Ubuntu 24.04 VPS with Docker Engine and the Compose plugin, noth
 ## Quick setup
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/AndrewSl105/jungle_monkey/main/deploy/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleetpocket/main/deploy/install.sh | sh
 ```
 
 `deploy/install.sh` (POSIX sh, needs root; it re-runs itself with `sudo`) checks for Ubuntu/Debian and Docker (offering Docker's official `get.docker.com` script), creates the directories of step 1 with their owners, downloads the compose file, Caddyfile and `.env.example`, and writes `.env` (mode 600) with your domain, generated `PG_PASSWORD`, `SESSION_SECRET` and `SECRETS_KEY`, and the agent keys you enter (read without echo). It checks that the domain resolves to the server's public IP (via api.ipify.org) and offers `<ip-with-dashes>.sslip.io` if you have none (shared name: Let's Encrypt rate limits can delay the certificate). Then it pulls the images, starts the stack, waits for `/healthz` and prints the setup link from the server log.
@@ -112,7 +112,7 @@ On GitHub: **Settings → Developer settings → GitHub Apps → New GitHub App*
 - **Subscribe to events**: Pull request, Check suite, Workflow run.
 - **Where can this App be installed**: Only on this account.
 
-After creating it, note the **App ID** (`GITHUB_APP_ID`), generate a **private key**, and save it as `/srv/fleetpocket/secrets/github-app.pem` (`sudo chown 1000:1000` and `chmod 600`). Then **Install App** on the repositories Jungle Monkey may work on; the web app's "add repository" picker lists them.
+After creating it, note the **App ID** (`GITHUB_APP_ID`), generate a **private key**, and save it as `/srv/fleetpocket/secrets/github-app.pem` (`sudo chown 1000:1000` and `chmod 600`). Then **Install App** on the repositories Fleetpocket may work on; the web app's "add repository" picker lists them.
 
 ## 6. Telegram bot and Mini App
 
@@ -124,11 +124,11 @@ The bot uses long polling; no Telegram webhook or domain setting is needed. For 
 
 Voice messages are disabled by default. Set `STT_PROVIDER=openai` and `OPENAI_API_KEY` to use the file transcription API. The transcript is shown before task creation and echoed when voice is sent as a task reply. The OpenAI adapter uses `gpt-transcribe` and accepts Ukrainian and English without forcing a language.
 
-For a local sidecar, run the `whisper-server` binary from whisper.cpp with `--host 0.0.0.0 --convert --language auto`, keep it on a Docker network reachable only by the server, then set `STT_PROVIDER=whispercpp` and `WHISPERCPP_URL=http://whispercpp:8080`. Jungle Monkey posts multipart audio to its `/inference` endpoint; `--convert` is required for Telegram's OGG and other non-WAV audio.
+For a local sidecar, run the `whisper-server` binary from whisper.cpp with `--host 0.0.0.0 --convert --language auto`, keep it on a Docker network reachable only by the server, then set `STT_PROVIDER=whispercpp` and `WHISPERCPP_URL=http://whispercpp:8080`. Fleetpocket posts multipart audio to its `/inference` endpoint; `--convert` is required for Telegram's OGG and other non-WAV audio.
 
 ## 7. GitHub secrets
 
-In **AndrewSl105/jungle_monkey**: *Settings → Environments → New environment* `production`, with three secrets:
+In **AndrewSl105/fleetpocket**: *Settings → Environments → New environment* `production`, with three secrets:
 
 | Secret | Value |
 |---|---|
@@ -193,6 +193,6 @@ While a task runs, the node keeps the Mac awake (`caffeinate -i`); if the Mac sl
 
 ## CI/CD
 
-- **`ci.yml`** (every pull request and manual runs; a manual run starts every job; it stays on pull requests because Jungle Monkey's CI status and CI auto-fix read the PR's check results): path-filtered jobs. `server/**`, `agent/**` or `docs/openapi.yaml` → `go vet`, `go test -p 1` against Postgres with the fake agent image, golangci-lint. `agent/**` → typecheck and tests. `web/**` or `docs/openapi.yaml` → schema check (fails if `schema.ts` is stale), typecheck, lint, unit tests, build, bundle budgets, Playwright (mock mode). `deploy/**` → compose files and Caddyfile validate.
+- **`ci.yml`** (every pull request and manual runs; a manual run starts every job; it stays on pull requests because Fleetpocket's CI status and CI auto-fix read the PR's check results): path-filtered jobs. `server/**`, `agent/**` or `docs/openapi.yaml` → `go vet`, `go test -p 1` against Postgres with the fake agent image, golangci-lint. `agent/**` → typecheck and tests. `web/**` or `docs/openapi.yaml` → schema check (fails if `schema.ts` is stale), typecheck, lint, unit tests, build, bundle budgets, Playwright (mock mode). `deploy/**` → compose files and Caddyfile validate.
 - **`release.yml`** (manual only: *Actions → release → Run workflow*): from `main` it builds and pushes every image (`<sha>` and `latest`, linux/amd64), copies the deploy files to `/srv/fleetpocket`, pulls the images, `docker compose up -d`, reloads Caddy; from a `vX.Y.Z` tag it runs only the npm release (see [LOCAL.md](LOCAL.md#owner-checklist)).
 - **`pages.yml`** (manual only: *Actions → pages → Run workflow*): publishes the landing page (`index.html`, `docs/brand/`).

@@ -94,7 +94,7 @@ func localRepoSetup(t *testing.T) *localEnv {
 	cfg := &config.Config{Mode: config.ModeLocal, DefaultAgent: "claude", RunnerFake: true}
 	hub := events.NewHub()
 	home, _ := filepath.EvalSymlinks(t.TempDir())
-	dataDir := filepath.Join(home, "Library", "JungleMonkey")
+	dataDir := filepath.Join(home, "Library", "Fleetpocket")
 	ts := httptest.NewUnstartedServer(nil)
 	port, _ := strconv.Atoi(strings.Split(ts.Listener.Addr().String(), ":")[1])
 	local := &api.Local{Port: port, ControlToken: "ctl"}

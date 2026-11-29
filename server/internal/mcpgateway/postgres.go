@@ -39,7 +39,7 @@ type pgOut struct {
 }
 
 func newPostgresServer(dbURL string, readOnly bool) *mcp.Server {
-	s := mcp.NewServer(&mcp.Implementation{Name: "jungle-monkey-postgres", Version: "1"}, nil)
+	s := mcp.NewServer(&mcp.Implementation{Name: "fleetpocket-postgres", Version: "1"}, nil)
 	desc := "Run one SQL statement and return up to 200 rows."
 	if readOnly {
 		desc = "Run one read-only SQL statement (SELECT, EXPLAIN, SHOW) and return up to 200 rows. Writes are refused."

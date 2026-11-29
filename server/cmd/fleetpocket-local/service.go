@@ -9,14 +9,23 @@ import (
 	"strings"
 )
 
-const serviceLabel = "dev.junglemonkey.server"
+const serviceLabel = "dev.fleetpocket.server"
 
-// runService starts jungle-monkey at login: a launchd user agent on macOS, a
+// legacyLabel, legacyTask and legacyUnit are the names Jungle Monkey used
+// before the rename; install and uninstall remove them so a login item does
+// not start the old binary next to the new one.
+const (
+	legacyLabel = "dev.junglemonkey.server"
+	legacyTask  = "JungleMonkey"
+	legacyUnit  = "jungle-monkey.service"
+)
+
+// runService starts fleetpocket at login: a launchd user agent on macOS, a
 // systemd --user unit on Linux, a Task Scheduler logon task on Windows. The
-// service runs `start --no-open`; `jungle-monkey open` opens the UI.
+// service runs `start --no-open`; `fleetpocket open` opens the UI.
 func runService(args []string) error {
 	if len(args) == 0 || (args[0] != "install" && args[0] != "uninstall") {
-		return fmt.Errorf("usage: jungle-monkey service install|uninstall")
+		return fmt.Errorf("usage: fleetpocket service install|uninstall")
 	}
 	f, _, err := parseFlags("service", args[1:])
 	if err != nil {
@@ -30,7 +39,7 @@ func runService(args []string) error {
 		return err
 	}
 	if strings.Contains(exe, string(filepath.Separator)+"_npx"+string(filepath.Separator)) {
-		fmt.Fprintln(os.Stderr, "note: this binary lives in the npx cache, which npm may clean. For a stable service, run `npm i -g jungle-monkey` first.")
+		fmt.Fprintln(os.Stderr, "note: this binary lives in the npx cache, which npm may clean. For a stable service, run `npm i -g fleetpocket` first.")
 	}
 	startArgs := []string{exe, "start", "--no-open"}
 	if f.dataDir != "" {
@@ -41,6 +50,10 @@ func runService(args []string) error {
 	switch runtime.GOOS {
 	case "darwin":
 		plist := filepath.Join(home, "Library", "LaunchAgents", serviceLabel+".plist")
+		if old := filepath.Join(home, "Library", "LaunchAgents", legacyLabel+".plist"); fileExists(old) {
+			_ = exec.Command("launchctl", "unload", old).Run()
+			_ = removeIfExists(old)
+		}
 		if !install {
 			_ = exec.Command("launchctl", "unload", plist).Run()
 			return removeIfExists(plist)
@@ -68,15 +81,20 @@ func runService(args []string) error {
 		_ = exec.Command("launchctl", "unload", plist).Run()
 		return report(exec.Command("launchctl", "load", "-w", plist).Run(), plist)
 	case "windows":
+		_ = exec.Command("schtasks", "/Delete", "/F", "/TN", legacyTask).Run()
 		if !install {
-			return exec.Command("schtasks", "/Delete", "/F", "/TN", "JungleMonkey").Run()
+			return exec.Command("schtasks", "/Delete", "/F", "/TN", "Fleetpocket").Run()
 		}
 		tr := `"` + strings.Join(startArgs, `" "`) + `"`
-		return report(exec.Command("schtasks", "/Create", "/F", "/SC", "ONLOGON", "/TN", "JungleMonkey", "/TR", tr).Run(), "Task Scheduler: JungleMonkey")
+		return report(exec.Command("schtasks", "/Create", "/F", "/SC", "ONLOGON", "/TN", "Fleetpocket", "/TR", tr).Run(), "Task Scheduler: Fleetpocket")
 	default:
-		unit := filepath.Join(home, ".config", "systemd", "user", "jungle-monkey.service")
+		unit := filepath.Join(home, ".config", "systemd", "user", "fleetpocket.service")
+		if old := filepath.Join(home, ".config", "systemd", "user", legacyUnit); fileExists(old) {
+			_ = exec.Command("systemctl", "--user", "disable", "--now", legacyUnit).Run()
+			_ = removeIfExists(old)
+		}
 		if !install {
-			_ = exec.Command("systemctl", "--user", "disable", "--now", "jungle-monkey.service").Run()
+			_ = exec.Command("systemctl", "--user", "disable", "--now", "fleetpocket.service").Run()
 			return removeIfExists(unit)
 		}
 		quoted := make([]string, len(startArgs))
@@ -84,7 +102,7 @@ func runService(args []string) error {
 			quoted[i] = `"` + strings.ReplaceAll(a, `"`, `\"`) + `"`
 		}
 		body := fmt.Sprintf(`[Unit]
-Description=Jungle Monkey (local mode)
+Description=Fleetpocket (local mode)
 After=network-online.target docker.service
 
 [Service]
@@ -99,7 +117,7 @@ WantedBy=default.target
 			return err
 		}
 		_ = exec.Command("systemctl", "--user", "daemon-reload").Run()
-		return report(exec.Command("systemctl", "--user", "enable", "--now", "jungle-monkey.service").Run(), unit)
+		return report(exec.Command("systemctl", "--user", "enable", "--now", "fleetpocket.service").Run(), unit)
 	}
 }
 
@@ -108,6 +126,11 @@ func writeFile(path, body string) error {
 		return err
 	}
 	return os.WriteFile(path, []byte(body), 0o644)
+}
+
+func fileExists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
 }
 
 func removeIfExists(path string) error {
@@ -122,7 +145,7 @@ func report(err error, where string) error {
 	if err != nil {
 		return fmt.Errorf("installed %s but could not start it: %w", where, err)
 	}
-	fmt.Printf("%s Jungle Monkey now starts at login (%s). Open it with `jungle-monkey open`.\n", green("✓"), where)
+	fmt.Printf("%s Fleetpocket now starts at login (%s). Open it with `fleetpocket open`.\n", green("✓"), where)
 	return nil
 }
 

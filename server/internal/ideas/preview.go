@@ -194,7 +194,7 @@ func fetch(ctx context.Context, c *http.Client, u string, limit int64, want stri
 	if err != nil {
 		return nil, nil, err
 	}
-	req.Header.Set("User-Agent", "JungleMonkey-LinkPreview/1.0")
+	req.Header.Set("User-Agent", "Fleetpocket-LinkPreview/1.0")
 	req.Header.Set("Accept", want+"*;q=1, */*;q=0.1")
 	resp, err := c.Do(req)
 	if err != nil {

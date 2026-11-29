@@ -83,7 +83,7 @@ func (c *control) send(method, path string, body, out any) error {
 
 func (c *control) ping() bool { return c.call(http.MethodGet, "/api/v1/local/status", nil) == nil }
 
-var errNotRunning = &exitError{code: 3, msg: "Jungle Monkey is not running. Start it with `jungle-monkey`."}
+var errNotRunning = &exitError{code: 3, msg: "Fleetpocket is not running. Start it with `fleetpocket`."}
 
 func running() (*control, error) {
 	if _, _, err := parseFlags("", nil); err != nil {
@@ -182,7 +182,7 @@ func runLogs(args []string) error {
 	if err != nil {
 		return err
 	}
-	fh, err := os.Open(filepath.Join(p.Logs(), "jungle-monkey.log"))
+	fh, err := os.Open(filepath.Join(p.Logs(), "fleetpocket.log"))
 	if err != nil {
 		return err
 	}

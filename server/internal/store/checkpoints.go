@@ -44,7 +44,7 @@ func (s *Store) SetCheckpointSettings(ctx context.Context, c CheckpointSettings)
 }
 
 // Checkpoint is one runner checkpoint: the commit RefSHA at
-// refs/jm/checkpoints/<RunID>/<N> in the task workspace.
+// refs/fp/checkpoints/<RunID>/<N> in the task workspace.
 type Checkpoint struct {
 	ID           int64     `json:"id"`
 	TaskID       int64     `json:"task_id"`

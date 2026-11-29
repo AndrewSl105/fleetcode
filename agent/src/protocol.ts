@@ -60,7 +60,7 @@ export const RunCommand = z.object({
     // anyway (a schedule with "open a PR only if there are changes" off).
     allow_empty: z.boolean().optional(),
   }),
-  // The run's MCP servers, all behind Jungle Monkey's gateway. The token is
+  // The run's MCP servers, all behind Fleetpocket's gateway. The token is
   // the run's gateway token (no third-party credential): it expires when the
   // run ends and reaches only these servers.
   mcp: z
@@ -73,7 +73,7 @@ export const RunCommand = z.object({
   output: z.enum(OUTPUTS).default("pr"),
   // Present only when checkpoints are on: after each step that changed files
   // and before each question, the runner commits the working tree to
-  // refs/jm/checkpoints/<run_id>/<n> and emits `checkpoint`.
+  // refs/fp/checkpoints/<run_id>/<n> and emits `checkpoint`.
   checkpoints: z.object({ run_id: z.union([z.string().min(1), z.number()]).transform(String) }).optional(),
   // A checkpoint's session_ref (restore): the agent resumes that
   // conversation at that point as a new fork (Claude only; replaces
@@ -159,7 +159,7 @@ export type EventBody =
       cache_write_tokens?: number;
     }
   | { type: "committed"; sha: string; files_changed: number; insertions: number; deletions: number }
-  // ref_sha is the commit at refs/jm/checkpoints/<run>/<n>; session_ref is
+  // ref_sha is the commit at refs/fp/checkpoints/<run>/<n>; session_ref is
   // "" when the agent cannot resume at that point (Codex, Cursor).
   | {
       type: "checkpoint";

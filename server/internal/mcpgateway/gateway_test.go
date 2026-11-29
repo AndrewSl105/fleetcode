@@ -217,7 +217,7 @@ func TestGatewayTokenScopeAndExpiry(t *testing.T) {
 	if code := post("", "linear"); code != http.StatusUnauthorized {
 		t.Fatalf("no token: %d", code)
 	}
-	if code := post("jmg_forged", "linear"); code != http.StatusUnauthorized {
+	if code := post("fpg_forged", "linear"); code != http.StatusUnauthorized {
 		t.Fatalf("forged token: %d", code)
 	}
 	// A token scoped to no servers cannot reach linear.

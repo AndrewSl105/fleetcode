@@ -28,7 +28,7 @@ import (
 )
 
 var (
-	// ErrLocalMode: team endpoints in local mode (npx jungle-monkey).
+	// ErrLocalMode: team endpoints in local mode (npx fleetpocket).
 	ErrLocalMode = errors.New("teams are not available in local mode")
 	// ErrOff: a team endpoint while team mode is off.
 	ErrOff     = errors.New("team mode is off")

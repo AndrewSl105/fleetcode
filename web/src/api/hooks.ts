@@ -491,12 +491,12 @@ export function useAgents() {
   return useQuery({ ...meQuery, select: (s) => ({ agents: s.agents, defaultAgent: s.default_agent }) })
 }
 
-/** The session, the agents and the mode (`server`, or `local` for `npx jungle-monkey`). */
+/** The session, the agents and the mode (`server`, or `local` for `npx fleetpocket`). */
 export function useMe() {
   return useQuery(meQuery)
 }
 
-/** `local` on `npx jungle-monkey`; undefined while /me loads. */
+/** `local` on `npx fleetpocket`; undefined while /me loads. */
 export function useMode(): 'server' | 'local' | undefined {
   return useQuery({ ...meQuery, select: (s) => s.mode }).data
 }

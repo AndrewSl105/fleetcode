@@ -45,7 +45,7 @@ func TestCheckpointsAPI(t *testing.T) {
 		t.Fatalf("list: %d %v", code, body)
 	}
 	item := items[0].(map[string]any)
-	if item["available"] != false || item["reason"] != "turn" || !strings.Contains(item["unavailable_reason"].(string), "busy") || item["mode"] != "fork" || item["ref"] != fmt.Sprintf("refs/jm/checkpoints/%d/1", run.ID) {
+	if item["available"] != false || item["reason"] != "turn" || !strings.Contains(item["unavailable_reason"].(string), "busy") || item["mode"] != "fork" || item["ref"] != fmt.Sprintf("refs/fp/checkpoints/%d/1", run.ID) {
 		t.Fatalf("running task: %v", item)
 	}
 	if _, ok := item["session_ref"]; ok {

@@ -334,7 +334,7 @@ export const teamHandlers = [
     const secret = 'JBSWY3DPEHPK3PXP'
     return HttpResponse.json({
       enrollment_id: `enr-${inv.id}`, role: inv.role, email: inv.email, totp_secret: secret,
-      otpauth_uri: `otpauth://totp/Jungle%20Monkey:${encodeURIComponent(inv.email ?? 'team')}?secret=${secret}&issuer=Jungle%20Monkey`,
+      otpauth_uri: `otpauth://totp/Fleetpocket:${encodeURIComponent(inv.email ?? 'team')}?secret=${secret}&issuer=Fleetpocket`,
     })
   }),
   http.post(`${API}/signup`, async ({ request }) => {
@@ -378,7 +378,7 @@ export const teamHandlers = [
   http.post(`${API}/me/totp`, () => {
     const u = currentUser()
     if (!u) return err(409, 'team_off', 'team mode only')
-    return HttpResponse.json({ enrollment_id: 'reset', role: u.role, email: u.email, totp_secret: 'KRSXG5CTMVRXEZLU', otpauth_uri: 'otpauth://totp/Jungle%20Monkey:reset?secret=KRSXG5CTMVRXEZLU' })
+    return HttpResponse.json({ enrollment_id: 'reset', role: u.role, email: u.email, totp_secret: 'KRSXG5CTMVRXEZLU', otpauth_uri: 'otpauth://totp/Fleetpocket:reset?secret=KRSXG5CTMVRXEZLU' })
   }),
   http.post(`${API}/me/totp/confirm`, async ({ request }) => {
     const b = (await request.json()) as { totp: string }

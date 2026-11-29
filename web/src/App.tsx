@@ -34,7 +34,7 @@ const IdeasPage = lazy(() => import('@/routes/ideas/screens').then((m) => ({ def
 const IdeaDetailPage = lazy(() => import('@/routes/ideas/screens').then((m) => ({ default: m.IdeaDetailPage })))
 const IdeasArchivePage = lazy(() => import('@/routes/ideas/screens').then((m) => ({ default: m.IdeasArchivePage })))
 // Only the first-run wizard needs it (and its QR code library); keep it out of the initial bundle.
-// Local mode only (npx jungle-monkey): Docker, agent, a folder, GitHub, the first task.
+// Local mode only (npx fleetpocket): Docker, agent, a folder, GitHub, the first task.
 const OnboardingPage = lazy(() => import('@/local/OnboardingPage'))
 const SetupPage = lazy(() => import('@/setup/SetupPage').then((m) => ({ default: m.SetupPage })))
 // Team mode: an invite link opens the signup page before any session exists.

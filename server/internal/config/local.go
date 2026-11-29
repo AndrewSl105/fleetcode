@@ -14,7 +14,7 @@ import (
 )
 
 // Modes: "server" is the self-hosted deployment (env vars, GitHub App,
-// webhooks); "local" is one user's laptop (`jungle-monkey`), where every
+// webhooks); "local" is one user's laptop (`fleetpocket`), where every
 // setting has a computed default and lives in the data directory.
 const (
 	ModeServer = "server"
@@ -24,9 +24,9 @@ const (
 // DefaultLocalPort is tried first on the first local run.
 const DefaultLocalPort = 4815
 
-// DefaultGitHubClientID is the Jungle Monkey OAuth App used for the device
+// DefaultGitHubClientID is the Fleetpocket OAuth App used for the device
 // flow in local mode (no client secret is needed). Empty until the owner
-// creates the App (docs/LOCAL.md); JM_GITHUB_CLIENT_ID overrides it.
+// creates the App (docs/LOCAL.md); FP_GITHUB_CLIENT_ID overrides it.
 var DefaultGitHubClientID = ""
 
 // LocalState is config.json in the data directory: what the first local run
@@ -45,34 +45,59 @@ type LocalState struct {
 
 // DefaultDataDir is the per-OS data directory of local mode.
 func DefaultDataDir() (string, error) {
-	return dataDir(runtime.GOOS, os.Getenv, os.UserHomeDir)
+	return dataDir(runtime.GOOS, os.Getenv, os.UserHomeDir, dirExists)
 }
 
-func dataDir(goos string, getenv func(string) string, home func() (string, error)) (string, error) {
-	if d := getenv("JM_DATA_DIR"); d != "" {
-		return d, nil
+func dirExists(p string) bool {
+	fi, err := os.Stat(p)
+	return err == nil && fi.IsDir()
+}
+
+// dataDir is FP_DATA_DIR (or the legacy JM_DATA_DIR), else the per-OS folder.
+// Installs from before the rename keep their legacy Jungle Monkey folder while
+// the Fleetpocket one does not exist yet (docs/DECISIONS.md, Server).
+func dataDir(goos string, getenv func(string) string, home func() (string, error), exists func(string) bool) (string, error) {
+	for _, k := range []string{"FP_DATA_DIR", "JM_DATA_DIR"} {
+		if d := getenv(k); d != "" {
+			return d, nil
+		}
 	}
+	dir, legacy, err := dataDirs(goos, getenv, home)
+	if err != nil {
+		return "", err
+	}
+	if !exists(dir) && exists(legacy) {
+		return legacy, nil
+	}
+	return dir, nil
+}
+
+// dataDirs returns the Fleetpocket folder and the pre-rename one.
+func dataDirs(goos string, getenv func(string) string, home func() (string, error)) (string, string, error) {
 	switch goos {
 	case "windows":
 		if d := getenv("LOCALAPPDATA"); d != "" {
-			return filepath.Join(d, "JungleMonkey"), nil
+			return filepath.Join(d, "Fleetpocket"), filepath.Join(d, "JungleMonkey"), nil
 		}
 	case "linux", "freebsd", "openbsd", "netbsd":
 		if d := getenv("XDG_DATA_HOME"); d != "" {
-			return filepath.Join(d, "jungle-monkey"), nil
+			return filepath.Join(d, "fleetpocket"), filepath.Join(d, "jungle-monkey"), nil
 		}
 	}
 	h, err := home()
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	switch goos {
 	case "darwin":
-		return filepath.Join(h, "Library", "Application Support", "JungleMonkey"), nil
+		d := filepath.Join(h, "Library", "Application Support")
+		return filepath.Join(d, "Fleetpocket"), filepath.Join(d, "JungleMonkey"), nil
 	case "windows":
-		return filepath.Join(h, "AppData", "Local", "JungleMonkey"), nil
+		d := filepath.Join(h, "AppData", "Local")
+		return filepath.Join(d, "Fleetpocket"), filepath.Join(d, "JungleMonkey"), nil
 	}
-	return filepath.Join(h, ".local", "share", "jungle-monkey"), nil
+	d := filepath.Join(h, ".local", "share")
+	return filepath.Join(d, "fleetpocket"), filepath.Join(d, "jungle-monkey"), nil
 }
 
 // LocalPaths are the folders inside the data directory.
@@ -83,7 +108,7 @@ func (p LocalPaths) Workspaces() string  { return filepath.Join(p.Root, "workspa
 func (p LocalPaths) Attachments() string { return filepath.Join(p.Root, "attachments") }
 func (p LocalPaths) Logs() string        { return filepath.Join(p.Root, "logs") }
 func (p LocalPaths) StateFile() string   { return filepath.Join(p.Root, "config.json") }
-func (p LocalPaths) PIDFile() string     { return filepath.Join(p.Root, "jungle-monkey.pid") }
+func (p LocalPaths) PIDFile() string     { return filepath.Join(p.Root, "fleetpocket.pid") }
 
 // Ensure creates the data directory and its folders (owner-only).
 func (p LocalPaths) Ensure() error {
@@ -176,7 +201,7 @@ func (c *Config) applyLocal(dataDir string, st *LocalState) {
 
 // LocalRunnerUser is the uid:gid runner containers run as in local mode. On
 // Linux a bind-mounted workspace keeps its owner, so the runner runs as the
-// user who owns it (the one running jungle-monkey); Docker Desktop (macOS,
+// user who owns it (the one running fleetpocket); Docker Desktop (macOS,
 // Windows) ignores ownership on bind mounts and keeps the image's runner
 // user. The agent image's HOME is writable by any uid.
 func LocalRunnerUser(goos string, uid, gid int) string {

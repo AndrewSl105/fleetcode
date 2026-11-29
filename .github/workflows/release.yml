@@ -5,11 +5,11 @@ name: release
 # From main: build and push every image (the `changes` outputs are true for
 # workflow_dispatch), copy the deploy files to the server, pull the images and
 # `docker compose up -d`.
-# From a version tag (vX.Y.Z): only the npm release of `npx jungle-monkey`
-# (jobs jm-*): binaries for every target in npm/platforms.json with the web app
+# From a version tag (vX.Y.Z): only the npm release of `npx fleetpocket`
+# (jobs fp-*): binaries for every target in npm/platforms.json with the web app
 # embedded, the agent image tagged with the same version, a GitHub Release
 # with the binaries and checksums.txt, then npm publish (platform packages
-# first, jungle-monkey last). The deploy jobs do not run for tags.
+# first, fleetpocket last). The deploy jobs do not run for tags.
 # Nothing runs on push or on tag push.
 
 on:
@@ -186,7 +186,7 @@ jobs:
 
   # ---- npm release (version tags) ----
 
-  jm-binaries:
+  fp-binaries:
     if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     steps:
@@ -205,25 +205,25 @@ jobs:
       # Every target in npm/platforms.json, CGO off, the web app embedded,
       # config.Version = the tag (it picks the agent image tag).
       - name: Binaries
-        run: make jungle-monkey-all JM_VERSION="$GITHUB_REF_NAME"
+        run: make fleetpocket-all FP_VERSION="$GITHUB_REF_NAME"
       - name: Every platform in npm/platforms.json was built
         run: |
           for key in $(jq -r '.[].key' npm/platforms.json); do
             ext=; [ "${key%%-*}" = win32 ] && ext=.exe
-            test -s "bin/jungle-monkey-$key$ext"
+            test -s "bin/fleetpocket-$key$ext"
           done
       - name: npm packages
         run: node npm/build.mjs "$GITHUB_REF_NAME" bin
       - uses: actions/upload-artifact@v7
         with:
-          name: jm-release
+          name: fp-release
           path: |
-            bin/jungle-monkey-*
+            bin/fleetpocket-*
             bin/checksums.txt
             npm/dist/
           if-no-files-found: error
 
-  jm-agent-image:
+  fp-agent-image:
     # The binary pulls fleetpocket-agent:<tag> (config.RunnerImageFor).
     if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
@@ -244,24 +244,24 @@ jobs:
           tags: ${{ env.AGENT_IMAGE }}:${{ github.ref_name }}
           cache-from: type=gha,scope=agent
 
-  jm-github-release:
-    needs: [jm-binaries, jm-agent-image]
+  fp-github-release:
+    needs: [fp-binaries, fp-agent-image]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: jm-release
+          name: fp-release
       - uses: softprops/action-gh-release@v3
         with:
           files: |
-            bin/jungle-monkey-*
+            bin/fleetpocket-*
             bin/checksums.txt
 
-  jm-npm-publish:
+  fp-npm-publish:
     # Trusted publishing (OIDC) when the repository variable
     # NPM_TRUSTED_PUBLISHING is "true", else the NPM_TOKEN secret; without
     # either the job says so and succeeds (docs/LOCAL.md, owner checklist).
-    needs: jm-github-release
+    needs: fp-github-release
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -272,7 +272,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: jm-release
+          name: fp-release
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -296,6 +296,6 @@ jobs:
             (cd "$1" && npm publish --access public --provenance)
           }
           for dir in npm/dist/*/; do
-            [ "$(basename "$dir")" = jungle-monkey ] || publish "$dir"
+            [ "$(basename "$dir")" = fleetpocket ] || publish "$dir"
           done
-          publish npm/dist/jungle-monkey
+          publish npm/dist/fleetpocket

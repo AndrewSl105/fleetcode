@@ -17,20 +17,45 @@ func TestDataDirPerOS(t *testing.T) {
 		env  map[string]string
 		want string
 	}{
-		{"darwin", nil, "/home/u/Library/Application Support/JungleMonkey"},
-		{"linux", nil, "/home/u/.local/share/jungle-monkey"},
-		{"linux", map[string]string{"XDG_DATA_HOME": "/xdg"}, "/xdg/jungle-monkey"},
-		{"windows", map[string]string{"LOCALAPPDATA": "/lad"}, filepath.Join("/lad", "JungleMonkey")},
-		{"darwin", map[string]string{"JM_DATA_DIR": "/custom"}, "/custom"},
+		{"darwin", nil, "/home/u/Library/Application Support/Fleetpocket"},
+		{"linux", nil, "/home/u/.local/share/fleetpocket"},
+		{"linux", map[string]string{"XDG_DATA_HOME": "/xdg"}, "/xdg/fleetpocket"},
+		{"windows", map[string]string{"LOCALAPPDATA": "/lad"}, filepath.Join("/lad", "Fleetpocket")},
+		{"darwin", map[string]string{"FP_DATA_DIR": "/custom"}, "/custom"},
+		{"darwin", map[string]string{"JM_DATA_DIR": "/legacy"}, "/legacy"},
 	}
+	none := func(string) bool { return false }
 	for _, tt := range tests {
-		got, err := dataDir(tt.goos, env(tt.env), home)
+		got, err := dataDir(tt.goos, env(tt.env), home, none)
 		if err != nil || got != tt.want {
 			t.Errorf("%s %v: got %q, %v; want %q", tt.goos, tt.env, got, err, tt.want)
 		}
 	}
-	if _, err := dataDir("linux", env(nil), func() (string, error) { return "", errors.New("no home") }); err == nil {
+	if _, err := dataDir("linux", env(nil), func() (string, error) { return "", errors.New("no home") }, none); err == nil {
 		t.Error("want error without a home directory")
+	}
+}
+
+func TestDataDirKeepsPreRenameFolder(t *testing.T) {
+	home := func() (string, error) { return "/home/u", nil }
+	noEnv := func(string) string { return "" }
+	legacy := "/home/u/Library/Application Support/JungleMonkey"
+	only := func(dirs ...string) func(string) bool {
+		return func(p string) bool {
+			for _, d := range dirs {
+				if p == d {
+					return true
+				}
+			}
+			return false
+		}
+	}
+	if got, _ := dataDir("darwin", noEnv, home, only(legacy)); got != legacy {
+		t.Errorf("legacy only: got %q", got)
+	}
+	cur := "/home/u/Library/Application Support/Fleetpocket"
+	if got, _ := dataDir("darwin", noEnv, home, only(legacy, cur)); got != cur {
+		t.Errorf("both: got %q", got)
 	}
 }
 
@@ -52,7 +77,7 @@ func TestServerModeDefaultsUnchanged(t *testing.T) {
 func TestLocalModeDefaults(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("MODE", "local")
-	t.Setenv("JM_DATA_DIR", dir)
+	t.Setenv("FP_DATA_DIR", dir)
 	t.Setenv("DOCKER_HOST", "")
 	t.Setenv("GITHUB_APP_ID", "42")
 	c, err := Load()
@@ -119,7 +144,7 @@ func TestGitHubDefaultsPerMode(t *testing.T) {
 	t.Cleanup(func() { DefaultGitHubClientID = old })
 
 	t.Setenv("MODE", "")
-	t.Setenv("JM_GITHUB_CLIENT_ID", "")
+	t.Setenv("FP_GITHUB_CLIENT_ID", "")
 	t.Setenv("SECRETS_SCAN", "")
 	t.Setenv("GITHUB_APP_ID", "7")
 	t.Setenv("GITHUB_APP_PRIVATE_KEY_PATH", "/k.pem")
@@ -132,7 +157,7 @@ func TestGitHubDefaultsPerMode(t *testing.T) {
 	}
 
 	t.Setenv("MODE", "local")
-	t.Setenv("JM_DATA_DIR", t.TempDir())
+	t.Setenv("FP_DATA_DIR", t.TempDir())
 	l, err := Load()
 	if err != nil {
 		t.Fatal(err)
@@ -140,7 +165,7 @@ func TestGitHubDefaultsPerMode(t *testing.T) {
 	if l.GitHubClientID != "Iv1.built-in" || l.GitHubEnabled() || l.SecretsScan != "off" {
 		t.Fatalf("local: client %q app %v scan %q", l.GitHubClientID, l.GitHubEnabled(), l.SecretsScan)
 	}
-	t.Setenv("JM_GITHUB_CLIENT_ID", "Iv1.override")
+	t.Setenv("FP_GITHUB_CLIENT_ID", "Iv1.override")
 	t.Setenv("SECRETS_SCAN", "gitleaks")
 	l, _ = Load()
 	if l.GitHubClientID != "Iv1.override" || l.SecretsScan != "gitleaks" {
@@ -172,7 +197,7 @@ func TestLocalRunnerUser(t *testing.T) {
 		t.Fatalf("server mode runner user %q", s.RunnerUser)
 	}
 	t.Setenv("MODE", "local")
-	t.Setenv("JM_DATA_DIR", t.TempDir())
+	t.Setenv("FP_DATA_DIR", t.TempDir())
 	if l, _ := Load(); l.RunnerUser != LocalRunnerUser(runtime.GOOS, os.Getuid(), os.Getgid()) {
 		t.Fatalf("local mode runner user %q", l.RunnerUser)
 	}
