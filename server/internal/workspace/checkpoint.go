@@ -22,8 +22,9 @@ func IsAgentBranch(taskID int64, branch string) bool {
 	return branch == p || strings.HasPrefix(branch, p+"-")
 }
 
-// checkpointCommit resolves ref (refs/fp/checkpoints/<run>/<n>, or
-// refs/jm/... recorded before the rename) and checks it still points at sha.
+// checkpointCommit resolves ref (refs/fp/checkpoints/<run>/<n>) and checks
+// it still points at sha. Checkpoints taken before the rename live under
+// refs/jm/checkpoints/, so that name is tried when the new one is missing.
 func (m *Manager) checkpointCommit(ctx context.Context, taskID int64, ref, sha string) error {
 	if !m.Exists(taskID) {
 		return ErrCheckpointGone
@@ -31,11 +32,13 @@ func (m *Manager) checkpointCommit(ctx context.Context, taskID int64, ref, sha s
 	if !strings.HasPrefix(ref, "refs/fp/checkpoints/") && !strings.HasPrefix(ref, "refs/jm/checkpoints/") {
 		return fmt.Errorf("not a checkpoint ref: %s", ref)
 	}
-	out, err := git(ctx, m.Path(taskID), nil, "rev-parse", "--verify", "--quiet", ref+"^{commit}")
-	if err != nil || strings.TrimSpace(out) != sha {
-		return ErrCheckpointGone
+	for _, r := range []string{ref, strings.Replace(ref, "refs/fp/", "refs/jm/", 1)} {
+		out, err := git(ctx, m.Path(taskID), nil, "rev-parse", "--verify", "--quiet", r+"^{commit}")
+		if err == nil && strings.TrimSpace(out) == sha {
+			return nil
+		}
 	}
-	return nil
+	return ErrCheckpointGone
 }
 
 // CheckpointDiff is what restoring the checkpoint discards: `git diff

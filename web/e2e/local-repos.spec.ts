@@ -48,13 +48,13 @@ test('local onboarding → pick a folder → first task → answer → branch re
   // Delivered into the repository as fp/<id>-<slug>.
   const merge = page.getByRole('button', { name: 'Merge into current branch' })
   await expect(merge).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByText(/Branch jm\/\d+-rate-limit-failed-logins is in your repository\./)).toBeVisible()
-  await expect(page.getByText(/Branch jm\/\d+-rate-limit-failed-logins ready · 1 commit/)).toBeVisible()
+  await expect(page.getByText(/Branch fp\/\d+-rate-limit-failed-logins is in your repository\./)).toBeVisible()
+  await expect(page.getByText(/Branch fp\/\d+-rate-limit-failed-logins ready · 1 commit/)).toBeVisible()
   // No GitHub connected: no Push & open PR.
   await expect(page.getByRole('button', { name: 'Push & open PR' })).toHaveCount(0)
 
   await merge.click()
-  await expect(page.getByText(/Merged jm\/\d+-rate-limit-failed-logins into main \(fast-forward\)/)).toBeVisible()
+  await expect(page.getByText(/Merged fp\/\d+-rate-limit-failed-logins into main \(fast-forward\)/)).toBeVisible()
   await expect(page.locator('header').getByText('Completed')).toBeVisible()
   await expect(merge).toHaveCount(0)
 })
@@ -77,7 +77,7 @@ test('check out a delivered branch; Merge then explains the 409; Push & open PR 
   await page.getByText('Add rate limiting to the login endpoint').click()
   await expect(page.getByRole('button', { name: 'Push & open PR' })).toBeVisible()
   await page.getByRole('button', { name: 'Check out' }).click()
-  await expect(page.getByText(/Checked out jm\/1-/)).toBeVisible()
+  await expect(page.getByText(/Checked out fp\/1-/)).toBeVisible()
   // The task branch is now checked out: Merge says so.
   await page.getByRole('button', { name: 'Merge into current branch' }).click()
   await expect(page.getByRole('alert')).toContainText('The task branch is checked out')

@@ -155,7 +155,7 @@ func TestForcePushAfterRestoreOnlyOnAgentBranches(t *testing.T) {
 	// The remote never receives checkpoint refs, and the branch history
 	// does not contain the checkpoint commit.
 	bare := m.RemoteURL("")
-	if refs := gitT(t, bare, nil, "for-each-ref", "--format=%(refname)"); strings.Contains(refs, "refs/jm") {
+	if refs := gitT(t, bare, nil, "for-each-ref", "--format=%(refname)"); strings.Contains(refs, "refs/fp") {
 		t.Fatalf("remote has checkpoint refs: %s", refs)
 	}
 	cmd := exec.Command("git", "merge-base", "--is-ancestor", sha, "refs/heads/"+branch)
@@ -190,5 +190,22 @@ func TestIsAgentBranch(t *testing.T) {
 		if IsAgentBranch(7, b) != want {
 			t.Errorf("%s: want %v", b, want)
 		}
+	}
+}
+
+// A checkpoint taken before the rename lives under refs/jm/checkpoints/ while
+// the server now asks for refs/fp/checkpoints/; it is still found.
+func TestCheckpointFromBeforeTheRename(t *testing.T) {
+	ctx := context.Background()
+	m, _, _, ref, sha, _ := setupRestore(t)
+	ws := m.Path(1)
+	legacy := strings.Replace(ref, "refs/fp/", "refs/jm/", 1)
+	gitT(t, ws, nil, "update-ref", legacy, sha)
+	gitT(t, ws, nil, "update-ref", "-d", ref)
+	if _, _, err := m.CheckpointDiff(ctx, 1, ref, sha, 1<<20); err != nil {
+		t.Fatalf("legacy checkpoint not found: %v", err)
+	}
+	if err := m.RestoreCheckpoint(ctx, 1, ref, sha); err != nil {
+		t.Fatalf("restore from legacy ref: %v", err)
 	}
 }
