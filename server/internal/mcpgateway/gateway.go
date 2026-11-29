@@ -168,7 +168,7 @@ func (g *Gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func (g *Gateway) authenticate(r *http.Request) (*store.RunGateway, error) {
 	h := r.Header.Get("Authorization")
 	token, ok := strings.CutPrefix(h, "Bearer ")
-	if !ok || !(strings.HasPrefix(token, "fpg_") || strings.HasPrefix(token, "jmg_")) || len(token) > 200 {
+	if !ok || (!strings.HasPrefix(token, "fpg_") && !strings.HasPrefix(token, "jmg_")) || len(token) > 200 {
 		return nil, errors.New("no token")
 	}
 	// Looked up by its SHA-256, so the comparison never touches the token.
