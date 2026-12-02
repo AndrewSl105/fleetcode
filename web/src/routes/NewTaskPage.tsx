@@ -34,9 +34,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { IdeaPrefill } from '@/routes/ideas/IdeaDetailPage'
 import { id as ideaText } from '@/i18n/ideas'
 
-const LAST_PROJECT = 'fleetpocket.lastProject'
+const LAST_PROJECT = 'fleet-code.lastProject'
 const PROJECT_AGENT = 'project' // Radix Select items cannot have an empty value
-const draftKey = (project: string) => `fleetpocket.draft.${project}`
+const draftKey = (project: string) => `fleet-code.draft.${project}`
 
 const schema = z.object({
   project_id: z.string().min(1, t.newTask.projectRequired),

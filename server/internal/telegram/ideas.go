@@ -9,8 +9,8 @@ import (
 	"github.com/mymmrac/telego"
 	tu "github.com/mymmrac/telego/telegoutil"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/ideas"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/ideas"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 const ideasOff = "The Ideas board is off. Turn it on in the app under Settings → Ideas board."

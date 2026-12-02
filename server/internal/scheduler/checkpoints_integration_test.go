@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/scheduler"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
-	"github.com/andrewsl105/fleetpocket/server/internal/workspace"
+	"github.com/andrewsl105/fleet-code/server/internal/scheduler"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/workspace"
 )
 
 // pushPublisher pushes to the test remote like githubapp.Publisher (plain
@@ -89,7 +89,7 @@ func runToPR(t *testing.T, agent string) (*env, *pushPublisher, int64, []*store.
 		t.Fatalf("checkpoints: %+v", cps)
 	}
 	ws := e.ws.Path(v.ID)
-	if refs := git(t, ws, "for-each-ref", "--format=%(refname)", "refs/fp/"); strings.Count(refs, "refs/fp/checkpoints/") != 2 {
+	if refs := git(t, ws, "for-each-ref", "--format=%(refname)", "refs/fc/"); strings.Count(refs, "refs/fc/checkpoints/") != 2 {
 		t.Fatalf("refs: %s", refs)
 	}
 	if refs := git(t, e.bare, "for-each-ref", "--format=%(refname)"); strings.Contains(refs, "refs/jm") {
@@ -144,7 +144,7 @@ func TestRestoreClaudeForksAndForcePushes(t *testing.T) {
 	}
 	pub.mu.Unlock()
 	after := git(t, e.bare, "rev-parse", "refs/heads/"+branch)
-	if out := git(t, e.bare, "show", after+":FLEETPOCKET_FAKE.md"); !strings.HasPrefix(out, "# bonjour") {
+	if out := git(t, e.bare, "show", after+":FLEET_CODE_FAKE.md"); !strings.HasPrefix(out, "# bonjour") {
 		t.Fatalf("remote file: %q", out)
 	}
 	// The old commit is gone from the branch, and no checkpoint commit is in it.

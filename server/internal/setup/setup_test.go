@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 func TestCode(t *testing.T) {

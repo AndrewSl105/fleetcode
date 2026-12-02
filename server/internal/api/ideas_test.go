@@ -17,16 +17,16 @@ import (
 
 	"github.com/pquerna/otp/totp"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/api"
-	"github.com/andrewsl105/fleetpocket/server/internal/attachments"
-	"github.com/andrewsl105/fleetpocket/server/internal/auth"
-	"github.com/andrewsl105/fleetpocket/server/internal/config"
-	"github.com/andrewsl105/fleetpocket/server/internal/events"
-	"github.com/andrewsl105/fleetpocket/server/internal/ideas"
-	"github.com/andrewsl105/fleetpocket/server/internal/projects"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
-	"github.com/andrewsl105/fleetpocket/server/internal/testutil"
+	"github.com/andrewsl105/fleet-code/server/internal/api"
+	"github.com/andrewsl105/fleet-code/server/internal/attachments"
+	"github.com/andrewsl105/fleet-code/server/internal/auth"
+	"github.com/andrewsl105/fleet-code/server/internal/config"
+	"github.com/andrewsl105/fleet-code/server/internal/events"
+	"github.com/andrewsl105/fleet-code/server/internal/ideas"
+	"github.com/andrewsl105/fleet-code/server/internal/projects"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/testutil"
 )
 
 // fakeSTT answers every recording with text, or fails with err.
@@ -87,7 +87,7 @@ func (c *client) voice(path, mime string, data []byte, fields map[string]string)
 	_ = mw.Close()
 	req, _ := http.NewRequest("POST", c.base+path, &b)
 	req.Header.Set("Content-Type", mw.FormDataContentType())
-	req.Header.Set("X-Requested-With", "fleetpocket")
+	req.Header.Set("X-Requested-With", "fleet-code")
 	resp, err := c.http.Do(req)
 	if err != nil {
 		c.t.Fatal(err)

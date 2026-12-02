@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/loops"
-	"github.com/andrewsl105/fleetpocket/server/internal/runnermgr"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/loops"
+	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
 )
 
 // EventLoop is the backend event of a loop: phase "iteration" when an

@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/nodes"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/nodes"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 // ---- nodes (computers that run tasks next to the server) ----
@@ -75,7 +75,7 @@ func (s *Server) deleteNode(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
-// ---- pairing (fleetpocket-node setup) ----
+// ---- pairing (fleet-code-node setup) ----
 
 // startPairing is POST /node/pair: a computer asks for a pairing code. No
 // session: the code is worthless until the owner approves it.

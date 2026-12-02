@@ -99,7 +99,7 @@ describe('classify', () => {
 })
 
 describe('currentActivity', () => {
-  const base = { title: 'T', status_reason: null, pr_number: null, branch: 'fp/1' }
+  const base = { title: 'T', status_reason: null, pr_number: null, branch: 'fc/1' }
   it('uses the latest item while running', () => {
     const items = [tool('Read', 'Read a.ts'), { kind: 'claude', key: 'x', text: 'hmm', at: '' } as TimelineItem]
     expect(currentActivity(items, { ...base, status: 'running' }).kind).toBe('think')

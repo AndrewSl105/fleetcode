@@ -10,18 +10,18 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 func TestManifestSnapshot(t *testing.T) {
 	m := NewManifest("https://fp.example.com/")
-	if !regexp.MustCompile(`^fleetpocket-[a-z2-9]{6}$`).MatchString(m.Name) {
+	if !regexp.MustCompile(`^fleet-code-[a-z2-9]{6}$`).MatchString(m.Name) {
 		t.Fatalf("name %q", m.Name)
 	}
-	m.Name = "fleetpocket-xxxxxx"
+	m.Name = "fleet-code-xxxxxx"
 	got, _ := json.MarshalIndent(m, "", "  ")
 	want := `{
-  "name": "fleetpocket-xxxxxx",
+  "name": "fleet-code-xxxxxx",
   "url": "https://fp.example.com",
   "hook_attributes": {
     "url": "https://fp.example.com/webhooks/github",
@@ -29,7 +29,7 @@ func TestManifestSnapshot(t *testing.T) {
   },
   "redirect_url": "https://fp.example.com/api/v1/setup/github/callback",
   "setup_url": "https://fp.example.com/setup?step=repo",
-  "description": "Fleetpocket: coding agents that open pull requests.",
+  "description": "Fleet Code: coding agents that open pull requests.",
   "public": false,
   "default_events": [
     "pull_request",
@@ -68,7 +68,7 @@ func TestConvertManifest(t *testing.T) {
 		switch {
 		case r.Method == "POST" && r.URL.Path == "/app-manifests/good/conversions":
 			w.WriteHeader(http.StatusCreated)
-			_, _ = w.Write([]byte(`{"id": 42, "slug": "fleetpocket-abc", "html_url": "https://github.com/apps/fleetpocket-abc",
+			_, _ = w.Write([]byte(`{"id": 42, "slug": "fleet-code-abc", "html_url": "https://github.com/apps/fleet-code-abc",
 				"webhook_secret": "whsec", "pem": "-----BEGIN RSA PRIVATE KEY-----\nx\n-----END RSA PRIVATE KEY-----\n",
 				"client_id": "Iv1.x", "client_secret": "cs"}`))
 		case r.URL.Path == "/app-manifests/partial/conversions":
@@ -85,7 +85,7 @@ func TestConvertManifest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if app.ID != 42 || app.WebhookSecret != "whsec" || app.InstallURL() != "https://github.com/apps/fleetpocket-abc/installations/new" {
+	if app.ID != 42 || app.WebhookSecret != "whsec" || app.InstallURL() != "https://github.com/apps/fleet-code-abc/installations/new" {
 		t.Fatalf("%+v", app)
 	}
 	if s := app.Settings(); s[store.SettingGitHubAppID] != "42" || s[store.SettingGitHubWebhookSecret] != "whsec" {

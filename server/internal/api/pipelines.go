@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/pipelines"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/pipelines"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
 )
 
 var errPipelinesOff = errors.New("pipelines are not available")

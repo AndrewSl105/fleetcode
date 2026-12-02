@@ -3,7 +3,7 @@ package workspace
 // Local repositories (MODE=local, docs/SPEC-server.md "Repository sources"):
 // the task workspace is a copy of a folder on the owner's disk, and the
 // result goes back into that folder as a branch. The original repository is
-// only read, except for the delivered fp/... branch and the owner's explicit
+// only read, except for the delivered fc/... branch and the owner's explicit
 // Merge / Check out / Discard actions; it is never mounted into a runner.
 
 import (
@@ -29,11 +29,11 @@ const (
 // WIPMessage is the commit that carries the owner's uncommitted changes.
 const WIPMessage = "WIP: working tree at start"
 
-// The identity of the commits Fleetpocket itself makes in a workspace (the
+// The identity of the commits Fleet Code itself makes in a workspace (the
 // WIP commit) and, when the owner has no git identity, of a merge commit.
 const (
-	localAuthorName  = "Fleetpocket"
-	localAuthorEmail = "fleetpocket@localhost"
+	localAuthorName  = "Fleet Code"
+	localAuthorEmail = "fleet-code@localhost"
 )
 
 var (
@@ -117,7 +117,7 @@ func InspectLocal(ctx context.Context, dir, forbidden string) (*LocalRepoInfo, e
 	}
 	if forbidden != "" {
 		if f, err := filepath.EvalSymlinks(forbidden); err == nil && within(real, f) {
-			return nil, fmt.Errorf("%w: %s is inside the Fleetpocket data directory", ErrNotRepo, abs)
+			return nil, fmt.Errorf("%w: %s is inside the Fleet Code data directory", ErrNotRepo, abs)
 		}
 	}
 	out, err := localGit(ctx, real, nil, "rev-parse", "--is-bare-repository", "--is-inside-work-tree", "--show-toplevel")
@@ -328,19 +328,19 @@ func copyEntry(from, to string) error {
 
 // Delivery is what Deliver put into the owner's repository.
 type Delivery struct {
-	Branch   string // fp/<id>-<slug>[-n]
+	Branch   string // fc/<id>-<slug>[-n]
 	Commits  int    // commits not on the base branch
 	DiffStat string // last line of `git diff --stat`
 	Updated  bool   // an earlier delivery was fast-forwarded
 	Previous string // the earlier branch, when the update went to a new name
 }
 
-// LocalBranch is "fp/<id>-<slug>".
+// LocalBranch is "fc/<id>-<slug>".
 func LocalBranch(taskID int64, title string) string {
 	if slug := Slug(title); slug != "" {
-		return fmt.Sprintf("fp/%d-%s", taskID, slug)
+		return fmt.Sprintf("fc/%d-%s", taskID, slug)
 	}
-	return fmt.Sprintf("fp/%d", taskID)
+	return fmt.Sprintf("fc/%d", taskID)
 }
 
 // Deliver fetches the workspace's task branch into the owner's repository as

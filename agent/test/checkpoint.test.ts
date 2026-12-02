@@ -14,7 +14,7 @@ import { parseCommand, type EventBody } from "../src/protocol.ts";
 const MAIN = fileURLToPath(new URL("../src/main.ts", import.meta.url));
 
 function repo(): { dir: string; git: (...a: string[]) => string } {
-  const dir = mkdtempSync(join(tmpdir(), "fp-checkpoint-"));
+  const dir = mkdtempSync(join(tmpdir(), "fc-checkpoint-"));
   const git = (...a: string[]) => execFileSync("git", a, { cwd: dir, encoding: "utf8" }).trim();
   git("init", "-q", "-b", "agent/1-x");
   writeFileSync(join(dir, "README.md"), "# test\n");
@@ -81,11 +81,11 @@ test("Codex and Cursor file changes reach the checkpointer (tool_result), and us
   assert.equal(events.length, 1, "unchanged tree: no second checkpoint");
 });
 
-test("excluded paths (.fleetpocket/) never enter a checkpoint", () => {
+test("excluded paths (.fleet-code/) never enter a checkpoint", () => {
   const { dir, git } = repo();
-  execFileSync("mkdir", ["-p", join(dir, ".fleetpocket")]);
-  writeFileSync(join(dir, ".git/info/exclude"), ".fleetpocket/\n");
-  writeFileSync(join(dir, ".fleetpocket/events.jsonl"), "{}\n");
+  execFileSync("mkdir", ["-p", join(dir, ".fleet-code")]);
+  writeFileSync(join(dir, ".git/info/exclude"), ".fleet-code/\n");
+  writeFileSync(join(dir, ".fleet-code/events.jsonl"), "{}\n");
   writeFileSync(join(dir, "b.txt"), "b\n");
   const { cp, events } = checkpointer(dir);
   cp.observe({ type: "tool_result", tool: "Write", ok: true });
@@ -132,7 +132,7 @@ test("run command: checkpoints and resume_session_ref are optional", () => {
 
 function start(workspace: string) {
   const child = spawn(process.execPath, ["--experimental-strip-types", "--no-warnings", MAIN], {
-    env: { ...process.env, FLEETPOCKET_RUNNER_FAKE: "1", FLEETPOCKET_WORKSPACE: workspace },
+    env: { ...process.env, FLEET_CODE_RUNNER_FAKE: "1", FLEET_CODE_WORKSPACE: workspace },
     stdio: ["pipe", "pipe", "inherit"],
   });
   const events: any[] = [];
@@ -151,7 +151,7 @@ const runCmd = {
   task_id: 7,
   prompt: "Say hello",
   limits: { max_turns: 10, max_budget_usd: 1, max_duration_sec: 60, question_timeout_sec: 30 },
-  commit: { message: "agent: say hello", author_name: "fleetpocket[bot]", author_email: "fleetpocket@example.com" },
+  commit: { message: "agent: say hello", author_name: "fleet-code[bot]", author_email: "fleet-code@example.com" },
 };
 
 test("fake run with checkpoints: one at the question, one after the write; none without the setting", async () => {
@@ -165,7 +165,7 @@ test("fake run with checkpoints: one at the question, one after the write; none 
   // The checkpoint comes right before its question.
   const qi = r.events.findIndex((e) => e.type === "question");
   assert.equal(r.events[qi - 1].type, "checkpoint");
-  assert.equal(git("for-each-ref", "--format=%(refname)", "refs/fp/"), "refs/fp/checkpoints/5/1\nrefs/fp/checkpoints/5/2");
+  assert.equal(git("for-each-ref", "--format=%(refname)", "refs/fc/"), "refs/fc/checkpoints/5/1\nrefs/fc/checkpoints/5/2");
   for (const c of cps) assert.throws(() => git("merge-base", "--is-ancestor", c.ref_sha, "HEAD"));
 
   const { dir: dir2, git: git2 } = repo();
@@ -173,7 +173,7 @@ test("fake run with checkpoints: one at the question, one after the write; none 
   r2.send(runCmd);
   assert.equal(await r2.exited, 0);
   assert.equal(r2.events.filter((e) => e.type === "checkpoint").length, 0);
-  assert.equal(git2("for-each-ref", "refs/fp/"), "");
+  assert.equal(git2("for-each-ref", "refs/fc/"), "");
 });
 
 test("fake run with resume_session_ref forks and echoes the fork point", async () => {

@@ -15,7 +15,7 @@ const GITHUB_URL = /^(https?:\/\/(www\.)?github\.com\/|ssh:\/\/git@github\.com[:
 
 export function localHandlers(API: string, guard: Guard, err: Err, pushEvent: (taskId: number, e: ApiEvent) => void) {
   /** Auth, CSRF, then local mode only. */
-  const gate = (request: Request) => guard(request) ?? (isLocalMock() ? null : err(400, 'local_mode_only', 'only in local mode (npx fleetpocket)'))
+  const gate = (request: Request) => guard(request) ?? (isLocalMock() ? null : err(400, 'local_mode_only', 'only in local mode (npx fleet-code)'))
   const errFiles = (files: string[]) =>
     HttpResponse.json({ error: { code: 'merge_conflict', message: 'the merge has conflicts; it was aborted', files } }, { status: 409 })
   const findTask = (id: unknown) => db.tasks.find((t) => t.id === Number(id))

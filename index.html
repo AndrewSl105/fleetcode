@@ -4,28 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Fleetpocket: run coding agents on your own machines</title>
+<title>Fleet Code: run coding agents on your own machines</title>
 <meta name="description" content="Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor. Run them side by side, sandboxed and on a budget, on your server or your own computer, and get a branch or a pull request back. MIT.">
 <meta name="theme-color" content="#ECEFF4">
-<link rel="canonical" href="https://andrewsl105.github.io/fleetpocket/">
+<link rel="canonical" href="https://andrewsl105.github.io/fleet-code/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Fleetpocket">
-<meta property="og:url" content="https://andrewsl105.github.io/fleetpocket/">
-<meta property="og:title" content="Fleetpocket">
+<meta property="og:site_name" content="Fleet Code">
+<meta property="og:url" content="https://andrewsl105.github.io/fleet-code/">
+<meta property="og:title" content="Fleet Code">
 <meta property="og:description" content="Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor. Parallel runs in sealed containers, on your server or your own computer.">
-<meta property="og:image" content="https://andrewsl105.github.io/fleetpocket/docs/brand/fleetpocket-og.jpg">
+<meta property="og:image" content="https://andrewsl105.github.io/fleet-code/docs/brand/fleet-code-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Fleetpocket: three sails on a wave, and the line: run a fleet of coding agents on your own machines">
+<meta property="og:image:alt" content="Fleet Code: three sails on a wave, and the line: run a fleet of coding agents on your own machines">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Fleetpocket">
+<meta name="twitter:title" content="Fleet Code">
 <meta name="twitter:description" content="Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor. Parallel runs in sealed containers, on your server or your own computer.">
-<meta name="twitter:image" content="https://andrewsl105.github.io/fleetpocket/docs/brand/fleetpocket-og.jpg">
-<meta name="twitter:image:alt" content="Fleetpocket: three sails on a wave, and the line: run a fleet of coding agents on your own machines">
-<link rel="icon" type="image/png" sizes="32x32" href="docs/brand/fleetpocket-icon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="docs/brand/fleetpocket-icon-16.png">
-<link rel="icon" type="image/png" sizes="192x192" href="docs/brand/fleetpocket-icon-192.png">
-<link rel="apple-touch-icon" href="docs/brand/fleetpocket-icon-180.png">
+<meta name="twitter:image" content="https://andrewsl105.github.io/fleet-code/docs/brand/fleet-code-og.jpg">
+<meta name="twitter:image:alt" content="Fleet Code: three sails on a wave, and the line: run a fleet of coding agents on your own machines">
+<link rel="icon" type="image/png" sizes="32x32" href="docs/brand/fleet-code-icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="docs/brand/fleet-code-icon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="docs/brand/fleet-code-icon-192.png">
+<link rel="apple-touch-icon" href="docs/brand/fleet-code-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -92,7 +92,7 @@ footer a:hover{color:var(--navy)}
 <body>
 <main>
   <div class="stage"><svg id="fleet" viewBox="0 0 300 300" role="img" aria-label="Three sailboats riding the waves in a round porthole"></svg></div>
-  <h1>Fleetpocket</h1>
+  <h1>Fleet Code</h1>
   <p class="sub">Runs Claude Code, Codex and Cursor side by side in sealed containers on your own server or computer, and hands their work back as a branch or a pull request.</p>
 
   <section class="install" aria-label="Install">
@@ -103,15 +103,15 @@ footer a:hover{color:var(--navy)}
     </div>
     <div class="pane" role="tabpanel" id="pane-docker" aria-labelledby="tab-docker">
       <div class="cmd"><code>docker compose -f docker-compose.deploy.yml up -d</code><button type="button" class="copy">Copy</button></div>
-      <p class="note">Self-hosted on any box with Docker. <a href="https://github.com/AndrewSl105/fleetpocket/blob/main/deploy/docker-compose.deploy.yml">docker-compose.deploy.yml</a> brings up Caddy, the web app, the server, Postgres and a Docker socket proxy. <a href="https://github.com/AndrewSl105/fleetpocket/blob/main/docs/DEPLOY.md#manual-setup">Setup guide</a></p>
+      <p class="note">Self-hosted on any box with Docker. <a href="https://github.com/AndrewSl105/fleet-code/blob/main/deploy/docker-compose.deploy.yml">docker-compose.deploy.yml</a> brings up Caddy, the web app, the server, Postgres and a Docker socket proxy. <a href="https://github.com/AndrewSl105/fleet-code/blob/main/docs/DEPLOY.md#manual-setup">Setup guide</a></p>
     </div>
     <div class="pane" role="tabpanel" id="pane-npx" aria-labelledby="tab-npx" hidden>
-      <div class="cmd"><code>npx fleetpocket</code><button type="button" class="copy">Copy</button></div>
-      <p class="note">On your laptop in a minute. Needs Docker and an agent login; works with repos on your disk and stops when the computer sleeps. <a href="https://github.com/AndrewSl105/fleetpocket/blob/main/docs/LOCAL.md">Local mode</a></p>
+      <div class="cmd"><code>npx fleet-code</code><button type="button" class="copy">Copy</button></div>
+      <p class="note">On your laptop in a minute. Needs Docker and an agent login; works with repos on your disk and stops when the computer sleeps. <a href="https://github.com/AndrewSl105/fleet-code/blob/main/docs/LOCAL.md">Local mode</a></p>
     </div>
     <div class="pane" role="tabpanel" id="pane-script" aria-labelledby="tab-script" hidden>
-      <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleetpocket/main/deploy/install.sh | sh</code><button type="button" class="copy">Copy</button></div>
-      <p class="note">One install script for a small Linux VPS running 24/7, with your own GitHub App, phone and Telegram access. Run it again to update. <a href="https://github.com/AndrewSl105/fleetpocket/blob/main/docs/DEPLOY.md#quick-setup">Quick setup</a></p>
+      <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleet-code/main/deploy/install.sh | sh</code><button type="button" class="copy">Copy</button></div>
+      <p class="note">One install script for a small Linux VPS running 24/7, with your own GitHub App, phone and Telegram access. Run it again to update. <a href="https://github.com/AndrewSl105/fleet-code/blob/main/docs/DEPLOY.md#quick-setup">Quick setup</a></p>
     </div>
   </section>
 
@@ -123,9 +123,9 @@ footer a:hover{color:var(--navy)}
 </main>
 
 <footer>
-  <a href="https://github.com/AndrewSl105/fleetpocket">GitHub</a>
-  <a href="https://github.com/AndrewSl105/fleetpocket#-docs">Docs</a>
-  <a href="https://github.com/AndrewSl105/fleetpocket/blob/main/LICENSE">MIT licence</a>
+  <a href="https://github.com/AndrewSl105/fleet-code">GitHub</a>
+  <a href="https://github.com/AndrewSl105/fleet-code#-docs">Docs</a>
+  <a href="https://github.com/AndrewSl105/fleet-code/blob/main/LICENSE">MIT licence</a>
 </footer>
 
 <script>
@@ -193,9 +193,9 @@ footer a:hover{color:var(--navy)}
   }
   var body = ''
   for (var i = 0; i < WAVES.length; i++) body += '<g class="boat">' + boat(BOATS[i]) + '</g><path class="wave" fill="' + WAVES[i].fill + '"/>'
-  svg.innerHTML = '<defs><clipPath id="fp-port"><circle cx="150" cy="150" r="146"/></clipPath></defs>' +
+  svg.innerHTML = '<defs><clipPath id="fc-port"><circle cx="150" cy="150" r="146"/></clipPath></defs>' +
     '<circle cx="150" cy="150" r="146" fill="#F7F9FC"/>' +
-    '<g clip-path="url(#fp-port)"><circle cx="212" cy="96" r="24" fill="#E2E9F5"/>' + body + '</g>' +
+    '<g clip-path="url(#fc-port)"><circle cx="212" cy="96" r="24" fill="#E2E9F5"/>' + body + '</g>' +
     '<circle cx="150" cy="150" r="146" fill="none" stroke="#D5DBE5" stroke-width="3"/>'
   var boats = svg.querySelectorAll('.boat'), waves = svg.querySelectorAll('.wave'), flags = svg.querySelectorAll('.flag')
   /* SVG transform attributes, not CSS transform-origin, so the pivots hold in every browser. */

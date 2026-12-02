@@ -1,4 +1,4 @@
-module github.com/andrewsl105/fleetpocket/server
+module github.com/andrewsl105/fleet-code/server
 
 go 1.27.2
 

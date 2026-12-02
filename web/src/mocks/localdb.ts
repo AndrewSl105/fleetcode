@@ -1,7 +1,7 @@
 import type { GitHubConnStatus, Project, Repository, Task } from '@/api/types'
 import { addEvent, db, makeTask, setStatus, startRun } from './db'
 
-// Local mode state for the mock (npx fleetpocket): a fake home directory with
+// Local mode state for the mock (npx fleet-code): a fake home directory with
 // git work trees, the repositories' branch state and the GitHub connection.
 
 export const HOME = '/Users/demo'
@@ -141,9 +141,9 @@ function newProject(id: string, name: string): Project {
   }
 }
 
-/** `fp/<id>-<slug>`, `-2`… when the name is taken. */
+/** `fc/<id>-<slug>`, `-2`… when the name is taken. */
 export function deliveryBranch(task: Task, git: MockRepoState): string {
-  const base = `fp/${task.id}-${slug(task.title)}`
+  const base = `fc/${task.id}-${slug(task.title)}`
   let name = base
   for (let n = 2; git.branches.has(name); n++) name = `${base}-${n}`
   return name

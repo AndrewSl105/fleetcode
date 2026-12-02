@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/scheduler"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/scheduler"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 // Team mode names who asked for the PR; single-owner mode does not.

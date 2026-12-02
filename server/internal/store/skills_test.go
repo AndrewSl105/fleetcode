@@ -3,8 +3,8 @@ package store_test
 import (
 	"testing"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/testutil"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/testutil"
 )
 
 func TestSeedSkillsOnce(t *testing.T) {

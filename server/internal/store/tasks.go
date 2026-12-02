@@ -45,7 +45,7 @@ type Task struct {
 	QueuedMessage *string `json:"queued_message"`
 
 	// CI auto-fix (docs/SPEC-server.md "CI auto-fix"). LastPushedSHA is the
-	// last commit Fleetpocket pushed to the branch.
+	// last commit Fleet Code pushed to the branch.
 	LastPushedSHA      *string `json:"-"`
 	AutoFixState       *string `json:"autofix_state"`
 	AutoFixAttempts    int     `json:"autofix_attempts"`
@@ -87,7 +87,7 @@ type Task struct {
 	LoopIteration int         `json:"loop_iteration"`
 	LoopIdle      int         `json:"-"`
 	// Local repositories: the branch delivered into the owner's repository
-	// (fp/<id>-<slug>[-n]) and where the workspace started ("last_commit"
+	// (fc/<id>-<slug>[-n]) and where the workspace started ("last_commit"
 	// or "working_tree").
 	LocalBranch *string `json:"local_branch"`
 	StartFrom   string  `json:"start_from"`

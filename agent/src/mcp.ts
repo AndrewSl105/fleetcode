@@ -1,5 +1,5 @@
 // MCP servers for each agent, from the run command's `mcp` block. Every
-// server is an HTTP (Streamable HTTP) endpoint of Fleetpocket's gateway,
+// server is an HTTP (Streamable HTTP) endpoint of Fleet Code's gateway,
 // authenticated with the run's gateway token; credentials for the real
 // servers stay on the server. Option names verified against the installed
 // SDKs (docs/DECISIONS.md, Agent).
@@ -8,7 +8,7 @@ import type { McpConfig } from "./protocol.ts";
 // The environment variable Codex reads the token from (bearer_token_env_var).
 // It contains "TOKEN", so Codex's shell_environment_policy keeps it from the
 // commands it runs.
-export const CODEX_MCP_TOKEN_VAR = "FLEETPOCKET_MCP_TOKEN";
+export const CODEX_MCP_TOKEN_VAR = "FLEET_CODE_MCP_TOKEN";
 
 type HttpServer = { type: "http"; url: string; headers: Record<string, string> };
 

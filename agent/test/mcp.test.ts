@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { CODEX_MCP_TOKEN_VAR, claudeMcp, codexMcp, cursorMcp } from "../src/mcp.ts";
 import { parseCommand } from "../src/protocol.ts";
 
-const mcp = { token: "fpg_tok", servers: [{ name: "linear", url: "https://jm.example.com/api/mcp-gateway/mcp/linear" }] };
+const mcp = { token: "fcg_tok", servers: [{ name: "linear", url: "https://jm.example.com/api/mcp-gateway/mcp/linear" }] };
 
 test("no mcp block: nothing changes", () => {
   assert.equal(claudeMcp(undefined), null);
@@ -13,20 +13,20 @@ test("no mcp block: nothing changes", () => {
 
 test("claude gets http servers with the bearer header and auto-allowed tools", () => {
   const c = claudeMcp(mcp)!;
-  assert.deepEqual(c.mcpServers.linear, { type: "http", url: mcp.servers[0].url, headers: { Authorization: "Bearer fpg_tok" } });
+  assert.deepEqual(c.mcpServers.linear, { type: "http", url: mcp.servers[0].url, headers: { Authorization: "Bearer fcg_tok" } });
   assert.deepEqual(c.allowedTools, ["mcp__linear"]);
 });
 
 test("codex reads the token from the environment, not argv", () => {
   const c = codexMcp(mcp)!;
   assert.deepEqual(c.config.linear, { url: mcp.servers[0].url, bearer_token_env_var: CODEX_MCP_TOKEN_VAR });
-  assert.ok(!JSON.stringify(c.config).includes("fpg_tok"));
-  assert.equal(c.env[CODEX_MCP_TOKEN_VAR], "fpg_tok");
+  assert.ok(!JSON.stringify(c.config).includes("fcg_tok"));
+  assert.equal(c.env[CODEX_MCP_TOKEN_VAR], "fcg_tok");
   assert.match(CODEX_MCP_TOKEN_VAR, /TOKEN/); // hidden from commands by shell_environment_policy
 });
 
 test("cursor gets http servers", () => {
-  assert.equal(cursorMcp(mcp)!.linear.headers.Authorization, "Bearer fpg_tok");
+  assert.equal(cursorMcp(mcp)!.linear.headers.Authorization, "Bearer fcg_tok");
 });
 
 test("the run command accepts an optional mcp block and validates names", () => {

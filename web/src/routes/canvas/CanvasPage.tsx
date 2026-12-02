@@ -30,7 +30,7 @@ import {
 import './canvas.css'
 
 const tc = t.canvas
-const STORE = 'fleetpocket.canvas.v1'
+const STORE = 'fleet-code.canvas.v1'
 
 /** Host accents from the palette: the server, then one per computer (cycled). */
 const SERVER_ACCENT = '#1b2f5b'
@@ -205,7 +205,7 @@ function Canvas() {
     <div className="relative h-full overflow-hidden">
       <div
         ref={boardRef}
-        className="fp-board absolute inset-0 cursor-default"
+        className="fc-board absolute inset-0 cursor-default"
         style={{ '--zoom': view.zoom, '--bx': `${view.x}px`, '--by': `${view.y}px` } as React.CSSProperties}
         onPointerDown={onBoardPointerDown}
         onPointerMove={onPointerMove}

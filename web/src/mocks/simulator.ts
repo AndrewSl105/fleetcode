@@ -103,7 +103,7 @@ const asked = new Set<number>()
 
 /**
  * Delivery into the owner's repository (docs/API.md "Local repositories"):
- * fetch as fp/<id>-<slug> and become branch_ready; a follow-up fast-forwards
+ * fetch as fc/<id>-<slug> and become branch_ready; a follow-up fast-forwards
  * the delivered branch. Waits (pushing) while the folder is missing.
  */
 function deliverLocal(task: Task) {

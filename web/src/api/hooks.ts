@@ -430,7 +430,7 @@ export function useCreateNode() {
   })
 }
 
-/** The computer waiting with a pairing code (fleetpocket-node setup). */
+/** The computer waiting with a pairing code (fleet-code-node setup). */
 export function usePendingPairing(code: string) {
   return useQuery({
     queryKey: ['pairing', code],
@@ -491,12 +491,12 @@ export function useAgents() {
   return useQuery({ ...meQuery, select: (s) => ({ agents: s.agents, defaultAgent: s.default_agent }) })
 }
 
-/** The session, the agents and the mode (`server`, or `local` for `npx fleetpocket`). */
+/** The session, the agents and the mode (`server`, or `local` for `npx fleet-code`). */
 export function useMe() {
   return useQuery(meQuery)
 }
 
-/** `local` on `npx fleetpocket`; undefined while /me loads. */
+/** `local` on `npx fleet-code`; undefined while /me loads. */
 export function useMode(): 'server' | 'local' | undefined {
   return useQuery({ ...meQuery, select: (s) => s.mode }).data
 }

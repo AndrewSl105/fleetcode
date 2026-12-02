@@ -21,7 +21,7 @@ export function usePeopleScope() {
   const save = useMutation({ mutationFn: (task_scope: Scope) => call(api.PATCH('/api/v1/me', { params: { header: CSRF }, body: { task_scope } })) })
   const user = me?.team_enabled ? me.user : undefined
   const scope: Scope = user ? (user.task_scope ?? (user.role === 'admin' ? 'everyone' : 'mine')) : 'everyone'
-  const personKey = user ? `fleetpocket.person.${user.id}` : ''
+  const personKey = user ? `fleet-code.person.${user.id}` : ''
   const [person, setPersonState] = useState<number | undefined>(() => {
     const v = personKey ? Number(storage.get(personKey)) : NaN
     return Number.isFinite(v) && v > 0 ? v : undefined

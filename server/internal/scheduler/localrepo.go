@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/hosts"
-	"github.com/andrewsl105/fleetpocket/server/internal/runnermgr"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
-	"github.com/andrewsl105/fleetpocket/server/internal/workspace"
+	"github.com/andrewsl105/fleet-code/server/internal/hosts"
+	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/workspace"
 )
 
 // WorkspaceRepo is what a task's host checks out and pushes. A local
@@ -41,7 +41,7 @@ func GitHubRepo(r *store.Repository) *store.Repository {
 const FolderMissing = "repository folder not found"
 
 // deliverLocal validates the diff like a push would, then fetches the task
-// branch into the owner's repository (fp/<id>-<slug>) and marks the task
+// branch into the owner's repository (fc/<id>-<slug>) and marks the task
 // branch_ready. A missing folder keeps the task pushing until the owner
 // locates it (ResumeDeliveries).
 func (s *Scheduler) deliverLocal(ctx context.Context, h hosts.Host, t *store.Task, repo *store.Repository, branch string, force bool, limit string) {
@@ -180,7 +180,7 @@ func (s *Scheduler) PushLocal(ctx context.Context, taskID int64) error {
 }
 
 // localWant is the branch a delivery creates: a pipeline stage's push branch
-// (output "branch"), else fp/<id>-<slug>.
+// (output "branch"), else fc/<id>-<slug>.
 func localWant(t *store.Task) string {
 	if t.Output == runnermgr.OutputBranch && t.PushBranch != nil {
 		return *t.PushBranch

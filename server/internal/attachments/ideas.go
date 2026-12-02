@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 // IdeasDir is the folder under Dir that holds idea files:

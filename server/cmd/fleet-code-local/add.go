@@ -58,7 +58,7 @@ func printAdded(a *added) {
 		dim(fmt.Sprintf("(project %s, base branch %s)", a.Project.ID, a.Repository.BaseBranch)))
 }
 
-// runAdd is `fleetpocket add [path]`: add a folder (default: the current
+// runAdd is `fleet-code add [path]`: add a folder (default: the current
 // one) as a local repository.
 func runAdd(args []string) error {
 	_, rest, err := parseFlags("add", args)

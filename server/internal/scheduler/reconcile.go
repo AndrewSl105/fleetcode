@@ -6,10 +6,10 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/hosts"
-	"github.com/andrewsl105/fleetpocket/server/internal/runnermgr"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/hosts"
+	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
 )
 
 // Reconcile brings the database and the server's Docker back in line after
@@ -188,7 +188,7 @@ func placement(t *store.Task) string {
 	return *t.Node
 }
 
-// replayFile persists events from <workspace>/.fleetpocket/events.jsonl that are
+// replayFile persists events from <workspace>/.fleet-code/events.jsonl that are
 // newer than what the database has, and fills out from the run's events.
 func (s *Scheduler) replayFile(ctx context.Context, h hosts.Host, t *store.Task, runID int64, out *runOutcome) {
 	maxSeq, err := s.Store.MaxSeq(ctx, t.ID)

@@ -9,7 +9,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 // RunRestore is a run that starts from a checkpoint (SPEC-server, "Checkpoints").
@@ -62,7 +62,7 @@ type CheckpointPreview struct {
 const maxCheckpointDiff = 512 << 10
 
 func checkpointRef(c *store.Checkpoint) string {
-	return fmt.Sprintf("refs/fp/checkpoints/%d/%d", c.RunID, c.N)
+	return fmt.Sprintf("refs/fc/checkpoints/%d/%d", c.RunID, c.N)
 }
 
 // RestoreMode is how a restore from c continues the conversation.

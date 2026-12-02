@@ -7,8 +7,8 @@ import (
 
 	"github.com/pquerna/otp/totp"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/costs"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/costs"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 func TestCostsAPI(t *testing.T) {

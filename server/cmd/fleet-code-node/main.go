@@ -1,5 +1,5 @@
-// Command fleetpocket-node runs Fleetpocket tasks on this computer for a
-// Fleetpocket server (docs/design/remote-nodes.md). It only makes outbound
+// Command fleet-code-node runs Fleet Code tasks on this computer for a
+// Fleet Code server (docs/design/remote-nodes.md). It only makes outbound
 // connections: a WebSocket to the server and the local Docker socket.
 package main
 
@@ -18,16 +18,16 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/hosts"
-	"github.com/andrewsl105/fleetpocket/server/internal/nodeagent"
-	"github.com/andrewsl105/fleetpocket/server/internal/runnermgr"
-	"github.com/andrewsl105/fleetpocket/server/internal/workspace"
+	"github.com/andrewsl105/fleet-code/server/internal/hosts"
+	"github.com/andrewsl105/fleet-code/server/internal/nodeagent"
+	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
+	"github.com/andrewsl105/fleet-code/server/internal/workspace"
 )
 
 // version is set at build time (-ldflags "-X main.version=…").
 var version = "dev"
 
-const usage = `usage: fleetpocket-node <command> [flags]
+const usage = `usage: fleet-code-node <command> [flags]
 
 commands:
   setup      set this computer up: Docker, agent keys, pairing, start at login
@@ -36,16 +36,16 @@ commands:
   version    print the version
 
 run / doctor flags:
-  --server URL   the Fleetpocket server (FLEETPOCKET_SERVER), e.g. https://fleetpocket.example.com
+  --server URL   the Fleet Code server (FLEET_CODE_SERVER), e.g. https://fleet-code.example.com
 
 Secrets are read from the environment, or on macOS from the Keychain
-(service "fleetpocket-node", account = the variable name):
-  FLEETPOCKET_NODE_TOKEN   the node token from Settings → Computers (required)
+(service "fleet-code-node", account = the variable name):
+  FLEET_CODE_NODE_TOKEN   the node token from Settings → Computers (required)
   CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY, OPENAI_API_KEY, CURSOR_API_KEY
 Store one with:
-  security add-generic-password -U -s fleetpocket-node -a FLEETPOCKET_NODE_TOKEN -w
+  security add-generic-password -U -s fleet-code-node -a FLEET_CODE_NODE_TOKEN -w
 
-Other settings: FLEETPOCKET_NODE_DIR (workspaces), DOCKER_HOST,
+Other settings: FLEET_CODE_NODE_DIR (workspaces), DOCKER_HOST,
 RUNNER_IMAGE_OVERRIDE, SIDECAR_MEMORY, SECRETS_SCAN=off.
 `
 
@@ -80,17 +80,17 @@ func main() {
 
 func run(args []string, doctor bool) error {
 	fs := flag.NewFlagSet("run", flag.ExitOnError)
-	server := fs.String("server", os.Getenv("FLEETPOCKET_SERVER"), "Fleetpocket server URL")
+	server := fs.String("server", os.Getenv("FLEET_CODE_SERVER"), "Fleet Code server URL")
 	_ = fs.Parse(args)
 	if *server == "" {
-		return errors.New("set --server or FLEETPOCKET_SERVER")
+		return errors.New("set --server or FLEET_CODE_SERVER")
 	}
-	token := secret("FLEETPOCKET_NODE_TOKEN")
+	token := secret("FLEET_CODE_NODE_TOKEN")
 	if token == "" {
-		return errors.New("no node token: set FLEETPOCKET_NODE_TOKEN or store it in the Keychain (see fleetpocket-node help)")
+		return errors.New("no node token: set FLEET_CODE_NODE_TOKEN or store it in the Keychain (see fleet-code-node help)")
 	}
 
-	dir := os.Getenv("FLEETPOCKET_NODE_DIR")
+	dir := os.Getenv("FLEET_CODE_NODE_DIR")
 	if dir == "" {
 		dir = defaultDir()
 	}
@@ -149,7 +149,7 @@ func run(args []string, doctor bool) error {
 	if err := local.Ping(ctx); err != nil {
 		return fmt.Errorf("docker is not reachable (start Docker Desktop or OrbStack, or set DOCKER_HOST): %w", err)
 	}
-	slog.Info("fleetpocket-node", "version", version, "server", *server, "dir", dir, "agents", agents, "gitleaks", local.Scanner != nil)
+	slog.Info("fleet-code-node", "version", version, "server", *server, "dir", dir, "agents", agents, "gitleaks", local.Scanner != nil)
 	a := &nodeagent.Agent{
 		Server: *server, Token: token, Version: version, Local: nodeagent.LocalHost{Local: local}, Agents: agents,
 		KeepAwake: keepAwake(),
@@ -168,7 +168,7 @@ func checkup(ctx context.Context, l *hosts.Local, agents []string) error {
 		}
 	}
 	report("docker", l.Ping(ctx), "start Docker Desktop or OrbStack, or set DOCKER_HOST")
-	img := envOr("RUNNER_IMAGE_OVERRIDE", "ghcr.io/andrewsl105/fleetpocket-agent:latest")
+	img := envOr("RUNNER_IMAGE_OVERRIDE", "ghcr.io/andrewsl105/fleet-code-agent:latest")
 	report("runner image "+img, l.HasImage(ctx, img), "docker pull "+img)
 	var credErr error
 	if len(agents) == 0 {
@@ -212,22 +212,38 @@ func secret(name string) string {
 	if runtime.GOOS != "darwin" {
 		return ""
 	}
-	out, err := exec.Command("security", "find-generic-password", "-s", "fleetpocket-node", "-a", name, "-w").Output()
+	out, err := exec.Command("security", "find-generic-password", "-s", "fleet-code-node", "-a", name, "-w").Output()
 	if err != nil {
-		return ""
+		// A node set up before the rename to Fleet Code.
+		legacy := strings.Replace(name, "FLEET_CODE_", "FLEETPOCKET_", 1)
+		if out, err = exec.Command("security", "find-generic-password", "-s", "fleetpocket-node", "-a", legacy, "-w").Output(); err != nil {
+			return ""
+		}
 	}
 	return strings.TrimSpace(string(out))
 }
 
+// defaultDir is the workspace folder; a node set up before the rename to
+// Fleet Code keeps its old folder.
 func defaultDir() string {
 	home, _ := os.UserHomeDir()
-	if runtime.GOOS == "darwin" {
-		return filepath.Join(home, "Library", "Application Support", "Fleetpocket")
+	var cur, legacy string
+	switch x := os.Getenv("XDG_DATA_HOME"); {
+	case runtime.GOOS == "darwin":
+		base := filepath.Join(home, "Library", "Application Support")
+		cur, legacy = filepath.Join(base, "FleetCode"), filepath.Join(base, "Fleetpocket")
+	case x != "":
+		cur, legacy = filepath.Join(x, "fleet-code"), filepath.Join(x, "fleetpocket")
+	default:
+		base := filepath.Join(home, ".local", "share")
+		cur, legacy = filepath.Join(base, "fleet-code"), filepath.Join(base, "fleetpocket")
 	}
-	if x := os.Getenv("XDG_DATA_HOME"); x != "" {
-		return filepath.Join(x, "fleetpocket")
+	if _, err := os.Stat(cur); err != nil {
+		if st, err := os.Stat(legacy); err == nil && st.IsDir() {
+			return legacy
+		}
 	}
-	return filepath.Join(home, ".local", "share", "fleetpocket")
+	return cur
 }
 
 // dockerHost is DOCKER_HOST, else the first socket that exists among Docker's

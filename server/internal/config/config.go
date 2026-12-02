@@ -1,4 +1,4 @@
-// Package config reads Fleetpocket settings from the environment.
+// Package config reads Fleet Code settings from the environment.
 package config
 
 import (
@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/secretbox"
+	"github.com/andrewsl105/fleet-code/server/internal/secretbox"
 )
 
 type Config struct {
-	// Mode is ModeServer (default) or ModeLocal (set by the fleetpocket CLI).
+	// Mode is ModeServer (default) or ModeLocal (set by the fleet-code CLI).
 	Mode string
 	// DataDir holds everything of local mode (db, workspaces, config.json).
 	DataDir string
@@ -34,8 +34,8 @@ type Config struct {
 	// like WorkspacesDir, the same path on the host and in the container.
 	AttachmentsDir string
 	RunnerImage    string
-	// NodeDownloadURL is where the install script downloads fleetpocket-node
-	// binaries (fleetpocket-node-<os>-<arch>).
+	// NodeDownloadURL is where the install script downloads fleet-code-node
+	// binaries (fleet-code-node-<os>-<arch>).
 	NodeDownloadURL string
 
 	ClaudeOAuthToken string
@@ -92,7 +92,7 @@ type Config struct {
 	// SecretsScan is "gitleaks" (default) or "off" (local development only).
 	SecretsScan string
 
-	// RunnerFake starts runners with FLEETPOCKET_RUNNER_FAKE=1 (tests and local dev).
+	// RunnerFake starts runners with FLEET_CODE_RUNNER_FAKE=1 (tests and local dev).
 	RunnerFake bool
 
 	// SecretsKey encrypts owner-entered secrets (MCP credentials) in Postgres
@@ -103,7 +103,7 @@ type Config struct {
 	// Default: PUBLIC_BASE_URL (server mode), host.docker.internal (local mode).
 	MCPGatewayURL string
 	// EgressProxyImage runs the egress proxy sidecar of allowlist projects
-	// (`fleetpocket egress-proxy`); the server image by default.
+	// (`fleet-code egress-proxy`); the server image by default.
 	EgressProxyImage string
 }
 
@@ -114,15 +114,15 @@ func Load() (*Config, error) {
 	e := envReader{errs: &errs}
 	c := &Config{
 		Mode:           strings.ToLower(e.str("MODE", ModeServer)),
-		GitHubClientID: e.str("FP_GITHUB_CLIENT_ID", e.str("JM_GITHUB_CLIENT_ID", DefaultGitHubClientID)),
+		GitHubClientID: e.str("FC_GITHUB_CLIENT_ID", e.str("JM_GITHUB_CLIENT_ID", DefaultGitHubClientID)),
 
 		HTTPAddr:        e.str("HTTP_ADDR", ":8080"),
 		PublicBaseURL:   strings.TrimRight(e.str("PUBLIC_BASE_URL", ""), "/"),
 		DatabaseURL:     e.str("DATABASE_URL", ""),
 		DockerHost:      e.str("DOCKER_HOST", "tcp://docker-proxy:2375"),
-		WorkspacesDir:   e.str("WORKSPACES_DIR", "/srv/fleetpocket/workspaces"),
-		AttachmentsDir:  e.str("ATTACHMENTS_DIR", "/srv/fleetpocket/attachments"),
-		RunnerImage:     e.str("RUNNER_IMAGE", "ghcr.io/andrewsl105/fleetpocket-agent:latest"),
+		WorkspacesDir:   e.str("WORKSPACES_DIR", "/srv/fleet-code/workspaces"),
+		AttachmentsDir:  e.str("ATTACHMENTS_DIR", "/srv/fleet-code/attachments"),
+		RunnerImage:     e.str("RUNNER_IMAGE", "ghcr.io/andrewsl105/fleet-code-agent:latest"),
 		NodeDownloadURL: strings.TrimRight(e.str("NODE_DOWNLOAD_URL", ""), "/"),
 
 		ClaudeOAuthToken: e.str("CLAUDE_CODE_OAUTH_TOKEN", ""),
@@ -166,11 +166,11 @@ func Load() (*Config, error) {
 		WorkspaceRetention:  e.dur("WORKSPACE_RETENTION", 7*24*time.Hour),
 
 		SecretsScan: e.str("SECRETS_SCAN", "gitleaks"),
-		RunnerFake:  e.bool("FLEETPOCKET_RUNNER_FAKE", false),
+		RunnerFake:  e.bool("FLEET_CODE_RUNNER_FAKE", false),
 
 		SecretsKey:       e.str("SECRETS_KEY", ""),
 		MCPGatewayURL:    strings.TrimRight(e.str("MCP_GATEWAY_URL", ""), "/"),
-		EgressProxyImage: e.str("EGRESS_PROXY_IMAGE", "ghcr.io/andrewsl105/fleetpocket-server:latest"),
+		EgressProxyImage: e.str("EGRESS_PROXY_IMAGE", "ghcr.io/andrewsl105/fleet-code-server:latest"),
 	}
 	switch c.Mode {
 	case ModeServer:
@@ -207,7 +207,7 @@ func (c *Config) Validate() error {
 		errs = append(errs, errors.New("set both ADMIN_PASSWORD_HASH and ADMIN_TOTP_SECRET, or neither (setup wizard)"))
 	}
 	if !strings.HasPrefix(c.AdminPasswordHash, "$2") && c.AdminPasswordHash != "" {
-		errs = append(errs, errors.New("ADMIN_PASSWORD_HASH must be a bcrypt hash (use `fleetpocket hash-password`)"))
+		errs = append(errs, errors.New("ADMIN_PASSWORD_HASH must be a bcrypt hash (use `fleet-code hash-password`)"))
 	}
 	if c.GitHubEnabled() && c.GitHubWebhookSecret == "" {
 		errs = append(errs, errors.New("GITHUB_WEBHOOK_SECRET is required with GITHUB_APP_ID"))

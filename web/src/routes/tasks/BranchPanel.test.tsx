@@ -36,7 +36,7 @@ function task(over: Partial<TaskView> = {}): TaskView {
     id: 7,
     status: 'branch_ready',
     status_reason: null,
-    local_branch: 'fp/7-rate-limit',
+    local_branch: 'fc/7-rate-limit',
     branch: 'agent/7-rate-limit',
     repository_id: 11,
     repository: { id: 11, project_id: 'shop', full_name: 'shop-api', base_branch: 'main', installation_id: 0, is_default: true, source: 'local', path: '/Users/demo/code/shop-api', remote_url: 'git@github.com:demo/shop-api.git' },
@@ -54,7 +54,7 @@ beforeEach(() => {
 describe('BranchPanel', () => {
   it('offers the branch actions on a delivered branch', () => {
     render(<BranchPanel task={task()} />)
-    expect(screen.getByText('Branch fp/7-rate-limit is in your repository.')).toBeInTheDocument()
+    expect(screen.getByText('Branch fc/7-rate-limit is in your repository.')).toBeInTheDocument()
     for (const name of ['Merge into current branch', 'Check out', 'Discard', 'Push & open PR']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
     }
@@ -94,7 +94,7 @@ describe('BranchPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Discard' }))
     expect(state.calls).toEqual([])
     await userEvent.click(screen.getByRole('button', { name: 'Discard' }))
-    expect(state.confirm).toHaveBeenCalledWith(expect.stringContaining('fp/7-rate-limit'), 'Discard')
+    expect(state.confirm).toHaveBeenCalledWith(expect.stringContaining('fc/7-rate-limit'), 'Discard')
     expect(state.calls).toEqual(['discard'])
   })
 

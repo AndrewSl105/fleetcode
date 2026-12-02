@@ -5,11 +5,11 @@ name: release
 # From main: build and push every image (the `changes` outputs are true for
 # workflow_dispatch), copy the deploy files to the server, pull the images and
 # `docker compose up -d`.
-# From a version tag (vX.Y.Z): only the npm release of `npx fleetpocket`
-# (jobs fp-*): binaries for every target in npm/platforms.json with the web app
+# From a version tag (vX.Y.Z): only the npm release of `npx fleet-code`
+# (jobs fc-*): binaries for every target in npm/platforms.json with the web app
 # embedded, the agent image tagged with the same version, a GitHub Release
 # with the binaries and checksums.txt, then npm publish (platform packages
-# first, fleetpocket last). The deploy jobs do not run for tags.
+# first, fleet-code last). The deploy jobs do not run for tags.
 # Nothing runs on push or on tag push.
 
 on:
@@ -25,9 +25,9 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  SERVER_IMAGE: ghcr.io/andrewsl105/fleetpocket-server
-  AGENT_IMAGE: ghcr.io/andrewsl105/fleetpocket-agent
-  WEB_IMAGE: ghcr.io/andrewsl105/fleetpocket-web
+  SERVER_IMAGE: ghcr.io/andrewsl105/fleet-code-server
+  AGENT_IMAGE: ghcr.io/andrewsl105/fleet-code-agent
+  WEB_IMAGE: ghcr.io/andrewsl105/fleet-code-web
 
 jobs:
   changes:
@@ -109,7 +109,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=web
 
   node:
-    # fleetpocket-node for the owner's computers, attached to the "node-latest"
+    # fleet-code-node for the owner's computers, attached to the "node-latest"
     # release (nodes are installed by hand, never deployed by this workflow).
     needs: changes
     if: needs.changes.outputs.server == 'true'
@@ -127,15 +127,15 @@ jobs:
             os=${target%/*}; arch=${target#*/}
             CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath \
               -ldflags "-s -w -X main.version=${GITHUB_SHA::7}" \
-              -o "../dist/fleetpocket-node-$os-$arch" ./cmd/fleetpocket-node
+              -o "../dist/fleet-code-node-$os-$arch" ./cmd/fleet-code-node
           done
       - uses: softprops/action-gh-release@v3
         with:
           tag_name: node-latest
-          name: fleetpocket-node (latest)
+          name: fleet-code-node (latest)
           prerelease: true
           make_latest: false
-          files: dist/fleetpocket-node-*
+          files: dist/fleet-code-node-*
 
   deploy:
     needs: [changes, images]
@@ -158,7 +158,7 @@ jobs:
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           source: deploy/docker-compose.deploy.yml,deploy/Caddyfile
-          target: /srv/fleetpocket
+          target: /srv/fleet-code
           strip_components: 1
       - name: Pull and start
         uses: appleboy/ssh-action@v1.2.5
@@ -173,10 +173,10 @@ jobs:
           # ssh-action v1.2.5 removed script_stop; `set -e` stops on the first failure.
           script: |
             set -e
-            cd /srv/fleetpocket
+            cd /srv/fleet-code
             compose="docker compose -f docker-compose.deploy.yml"
             # The server starts agents from the local image and never pulls it.
-            docker pull ghcr.io/andrewsl105/fleetpocket-agent:latest
+            docker pull ghcr.io/andrewsl105/fleet-code-agent:latest
             if [ "$PULL_SERVER" = true ]; then $compose pull server; fi
             if [ "$PULL_WEB" = true ]; then $compose pull web; fi
             $compose up -d
@@ -186,7 +186,7 @@ jobs:
 
   # ---- npm release (version tags) ----
 
-  fp-binaries:
+  fc-binaries:
     if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     steps:
@@ -205,26 +205,26 @@ jobs:
       # Every target in npm/platforms.json, CGO off, the web app embedded,
       # config.Version = the tag (it picks the agent image tag).
       - name: Binaries
-        run: make fleetpocket-all FP_VERSION="$GITHUB_REF_NAME"
+        run: make fleet-code-all FC_VERSION="$GITHUB_REF_NAME"
       - name: Every platform in npm/platforms.json was built
         run: |
           for key in $(jq -r '.[].key' npm/platforms.json); do
             ext=; [ "${key%%-*}" = win32 ] && ext=.exe
-            test -s "bin/fleetpocket-$key$ext"
+            test -s "bin/fleet-code-$key$ext"
           done
       - name: npm packages
         run: node npm/build.mjs "$GITHUB_REF_NAME" bin
       - uses: actions/upload-artifact@v7
         with:
-          name: fp-release
+          name: fc-release
           path: |
-            bin/fleetpocket-*
+            bin/fleet-code-*
             bin/checksums.txt
             npm/dist/
           if-no-files-found: error
 
-  fp-agent-image:
-    # The binary pulls fleetpocket-agent:<tag> (config.RunnerImageFor).
+  fc-agent-image:
+    # The binary pulls fleet-code-agent:<tag> (config.RunnerImageFor).
     if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     steps:
@@ -244,24 +244,24 @@ jobs:
           tags: ${{ env.AGENT_IMAGE }}:${{ github.ref_name }}
           cache-from: type=gha,scope=agent
 
-  fp-github-release:
-    needs: [fp-binaries, fp-agent-image]
+  fc-github-release:
+    needs: [fc-binaries, fc-agent-image]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: fp-release
+          name: fc-release
       - uses: softprops/action-gh-release@v3
         with:
           files: |
-            bin/fleetpocket-*
+            bin/fleet-code-*
             bin/checksums.txt
 
-  fp-npm-publish:
+  fc-npm-publish:
     # Trusted publishing (OIDC) when the repository variable
     # NPM_TRUSTED_PUBLISHING is "true", else the NPM_TOKEN secret; without
     # either the job says so and succeeds (docs/LOCAL.md, owner checklist).
-    needs: fp-github-release
+    needs: fc-github-release
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -272,7 +272,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: fp-release
+          name: fc-release
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -296,6 +296,6 @@ jobs:
             (cd "$1" && npm publish --access public --provenance)
           }
           for dir in npm/dist/*/; do
-            [ "$(basename "$dir")" = fleetpocket ] || publish "$dir"
+            [ "$(basename "$dir")" = fleet-code ] || publish "$dir"
           done
-          publish npm/dist/fleetpocket
+          publish npm/dist/fleet-code

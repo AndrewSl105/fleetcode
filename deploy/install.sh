@@ -1,7 +1,7 @@
 #!/bin/sh
-# Fleetpocket installer: sets up /srv/fleetpocket and starts the stack.
+# Fleet Code installer: sets up /srv/fleet-code and starts the stack.
 #
-#   curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleetpocket/main/deploy/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleet-code/main/deploy/install.sh | sh
 #
 # Safe to re-run for updates: it refreshes the compose file and Caddyfile,
 # adds missing .env keys (never changes existing ones), pulls and restarts.
@@ -16,17 +16,17 @@
 #   --agents LIST      comma-separated: claude,codex,cursor (default: from the keys given)
 #   --yes              no questions; install Docker if it is missing
 #   --skip-dns-check   do not check that the domain points at this server
-#   --dir PATH         install directory (default /srv/fleetpocket; the
+#   --dir PATH         install directory (default /srv/fleet-code; the
 #                      workspaces and attachments bind mounts expect the default)
 #   --ref REF          git ref to download deploy files from (default main)
 set -eu
 
-REPO_RAW="https://raw.githubusercontent.com/AndrewSl105/fleetpocket"
-REF="${FLEETPOCKET_REF:-main}"
-DIR="${FLEETPOCKET_DIR:-/srv/fleetpocket}"
-DOMAIN="${FLEETPOCKET_DOMAIN:-}"
-AGENTS="${FLEETPOCKET_AGENTS:-}"
-YES="${FLEETPOCKET_YES:-}"
+REPO_RAW="https://raw.githubusercontent.com/AndrewSl105/fleet-code"
+REF="${FLEET_CODE_REF:-main}"
+DIR="${FLEET_CODE_DIR:-/srv/fleet-code}"
+DOMAIN="${FLEET_CODE_DOMAIN:-}"
+AGENTS="${FLEET_CODE_AGENTS:-}"
+YES="${FLEET_CODE_YES:-}"
 SSLIP=""
 DNS_CHECK=1
 # Runner and server containers run as this uid (docker-compose.deploy.yml).
@@ -96,11 +96,11 @@ need_root() {
 	# Piped into sh, $0 is not a file: fetch the script again for sudo.
 	tmp=$(mktemp)
 	curl -fsSL "$BASE/install.sh" -o "$tmp" || die "cannot download $BASE/install.sh"
-	say "Fleetpocket needs root for Docker and $DIR; re-running with sudo."
+	say "Fleet Code needs root for Docker and $DIR; re-running with sudo."
 	skip_dns=""
 	[ -n "$DNS_CHECK" ] || skip_dns="--skip-dns-check"
-	exec sudo FLEETPOCKET_REF="$REF" FLEETPOCKET_DIR="$DIR" FLEETPOCKET_DOMAIN="$DOMAIN" \
-		FLEETPOCKET_AGENTS="$AGENTS" FLEETPOCKET_YES="$YES" \
+	exec sudo FLEET_CODE_REF="$REF" FLEET_CODE_DIR="$DIR" FLEET_CODE_DOMAIN="$DOMAIN" \
+		FLEET_CODE_AGENTS="$AGENTS" FLEET_CODE_YES="$YES" \
 		CLAUDE_CODE_OAUTH_TOKEN="${CLAUDE_CODE_OAUTH_TOKEN:-}" ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}" \
 		OPENAI_API_KEY="${OPENAI_API_KEY:-}" CURSOR_API_KEY="${CURSOR_API_KEY:-}" \
 		sh "$tmp" ${SSLIP:+--sslip} $skip_dns
@@ -112,7 +112,7 @@ check_os() {
 	. /etc/os-release
 	case "${ID:-}:${ID_LIKE:-}" in
 	ubuntu:* | debian:* | *:*debian* | *:*ubuntu*) ;;
-	*) die "unsupported OS ${PRETTY_NAME:-unknown}: Fleetpocket's installer supports Ubuntu and Debian" ;;
+	*) die "unsupported OS ${PRETTY_NAME:-unknown}: Fleet Code's installer supports Ubuntu and Debian" ;;
 	esac
 }
 
@@ -137,7 +137,7 @@ choose_domain() {
 		DOMAIN="$(printf '%s' "$ip" | tr . -).sslip.io"
 	fi
 	if [ -z "$DOMAIN" ] && interactive; then
-		say "Fleetpocket needs a domain whose DNS A record points at this server (Caddy gets the HTTPS certificate)."
+		say "Fleet Code needs a domain whose DNS A record points at this server (Caddy gets the HTTPS certificate)."
 		[ -n "$ip" ] && say "No domain? Press Enter to use $(printf '%s' "$ip" | tr . -).sslip.io."
 		ask DOMAIN "Domain" ""
 		if [ -z "$DOMAIN" ] && [ -n "$ip" ]; then
@@ -227,7 +227,7 @@ render_env() {
 	while IFS= read -r line; do
 		key=${line%%=*}
 		case "$line" in
-		FLEETPOCKET_DOMAIN=*) env_line "$key" "$DOMAIN" ;;
+		FLEET_CODE_DOMAIN=*) env_line "$key" "$DOMAIN" ;;
 		PUBLIC_BASE_URL=* | WEB_APP_URL=*) env_line "$key" "https://$DOMAIN" ;;
 		PG_PASSWORD=*) env_line "$key" "$gen_pg" ;;
 		SESSION_SECRET=*) env_line "$key" "$gen_session" ;;
@@ -293,13 +293,13 @@ print_next() {
 		sed -n 's/.*"url":"\([^"]*\)".*/\1/p')
 	say ""
 	if [ -n "$url" ]; then
-		say "Fleetpocket is running. Finish the setup in your browser:"
+		say "Fleet Code is running. Finish the setup in your browser:"
 		say ""
 		say "    $url"
 		say ""
 		say "(The first HTTPS request can take a minute while Caddy gets the certificate.)"
 	else
-		say "Fleetpocket is running: https://$(env_value FLEETPOCKET_DOMAIN)"
+		say "Fleet Code is running: https://$(env_value FLEET_CODE_DOMAIN)"
 	fi
 }
 
@@ -319,7 +319,7 @@ main() {
 	download
 	if [ -e "$DIR/.env" ]; then
 		# Values only appended when keys are missing; reuse what is there.
-		DOMAIN=$(env_value FLEETPOCKET_DOMAIN)
+		DOMAIN=$(env_value FLEET_CODE_DOMAIN)
 		DEFAULT_AGENT=$(env_value DEFAULT_AGENT)
 	fi
 	write_env
@@ -327,5 +327,5 @@ main() {
 	print_next
 }
 
-# FLEETPOCKET_INSTALL_LIB=1 sources the functions without running (tests).
-[ -n "${FLEETPOCKET_INSTALL_LIB:-}" ] || main
+# FLEET_CODE_INSTALL_LIB=1 sources the functions without running (tests).
+[ -n "${FLEET_CODE_INSTALL_LIB:-}" ] || main

@@ -12,10 +12,10 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/mcpgateway"
-	"github.com/andrewsl105/fleetpocket/server/internal/secretbox"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/testutil"
+	"github.com/andrewsl105/fleet-code/server/internal/mcpgateway"
+	"github.com/andrewsl105/fleet-code/server/internal/secretbox"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/testutil"
 )
 
 const upstreamSecret = "lin_api_supersecret_value_1234"
@@ -217,7 +217,7 @@ func TestGatewayTokenScopeAndExpiry(t *testing.T) {
 	if code := post("", "linear"); code != http.StatusUnauthorized {
 		t.Fatalf("no token: %d", code)
 	}
-	if code := post("fpg_forged", "linear"); code != http.StatusUnauthorized {
+	if code := post("fcg_forged", "linear"); code != http.StatusUnauthorized {
 		t.Fatalf("forged token: %d", code)
 	}
 	// A token scoped to no servers cannot reach linear.

@@ -21,9 +21,9 @@ import (
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/hosts"
-	"github.com/andrewsl105/fleetpocket/server/internal/runnermgr"
-	"github.com/andrewsl105/fleetpocket/server/internal/workspace"
+	"github.com/andrewsl105/fleet-code/server/internal/hosts"
+	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
+	"github.com/andrewsl105/fleet-code/server/internal/workspace"
 )
 
 // Host is what the node runs calls against: hosts.Local in production.
@@ -41,9 +41,9 @@ type LocalHost struct{ *hosts.Local }
 
 func (l LocalHost) Git(token string) Host { return LocalHost{l.WithGitToken(token)} }
 
-// Agent is one fleetpocket-node process.
+// Agent is one fleet-code-node process.
 type Agent struct {
-	Server  string // https://fleetpocket.example.com
+	Server  string // https://fleet-code.example.com
 	Token   string
 	Version string
 	Local   Host

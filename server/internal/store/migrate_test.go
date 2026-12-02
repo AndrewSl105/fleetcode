@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/testutil"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/testutil"
 )
 
 // Every migration's Down section works: all the way down, then up again.

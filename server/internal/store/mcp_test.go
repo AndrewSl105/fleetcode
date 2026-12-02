@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/testutil"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/testutil"
 )
 
 func TestMCPServersAndGlobals(t *testing.T) {

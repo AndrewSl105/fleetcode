@@ -10,7 +10,7 @@ import (
 
 	"github.com/google/go-github/v92/github"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/autofix"
+	"github.com/andrewsl105/fleet-code/server/internal/autofix"
 )
 
 // maxLogBytes bounds a downloaded job log; only its tail is kept.

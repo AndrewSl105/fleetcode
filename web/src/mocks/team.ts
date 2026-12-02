@@ -8,8 +8,8 @@ import { MOCK_AGENTS } from './db'
 // Mock passwords are kept in clear and any 6-digit code except 000000 is a
 // valid TOTP code, like the mock login.
 
-const KEY = 'fleetpocket.mock.team'
-const OWNER_PASSWORD = 'fleetpocket'
+const KEY = 'fleet-code.mock.team'
+const OWNER_PASSWORD = 'fleet-code'
 
 type MockUser = TeamUser & { password: string }
 type MockInvite = Invite & { token: string }
@@ -70,7 +70,7 @@ function audit(actor: number | null, action: string, target_type = '', target_id
 
 // ---- the session's user ----
 
-const SESSION_KEY = 'fleetpocket.mock.session'
+const SESSION_KEY = 'fleet-code.mock.session'
 
 /** The user of the mock session ("web:<id>"), in team mode. */
 export function currentUser(): MockUser | undefined {
@@ -334,7 +334,7 @@ export const teamHandlers = [
     const secret = 'JBSWY3DPEHPK3PXP'
     return HttpResponse.json({
       enrollment_id: `enr-${inv.id}`, role: inv.role, email: inv.email, totp_secret: secret,
-      otpauth_uri: `otpauth://totp/Fleetpocket:${encodeURIComponent(inv.email ?? 'team')}?secret=${secret}&issuer=Fleetpocket`,
+      otpauth_uri: `otpauth://totp/Fleet Code:${encodeURIComponent(inv.email ?? 'team')}?secret=${secret}&issuer=Fleet Code`,
     })
   }),
   http.post(`${API}/signup`, async ({ request }) => {
@@ -378,7 +378,7 @@ export const teamHandlers = [
   http.post(`${API}/me/totp`, () => {
     const u = currentUser()
     if (!u) return err(409, 'team_off', 'team mode only')
-    return HttpResponse.json({ enrollment_id: 'reset', role: u.role, email: u.email, totp_secret: 'KRSXG5CTMVRXEZLU', otpauth_uri: 'otpauth://totp/Fleetpocket:reset?secret=KRSXG5CTMVRXEZLU' })
+    return HttpResponse.json({ enrollment_id: 'reset', role: u.role, email: u.email, totp_secret: 'KRSXG5CTMVRXEZLU', otpauth_uri: 'otpauth://totp/Fleet Code:reset?secret=KRSXG5CTMVRXEZLU' })
   }),
   http.post(`${API}/me/totp/confirm`, async ({ request }) => {
     const b = (await request.json()) as { totp: string }

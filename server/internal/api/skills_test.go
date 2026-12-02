@@ -11,7 +11,7 @@ import (
 
 	"github.com/pquerna/otp/totp"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
 )
 
 const skillBody = "---\nname: Demo\ndescription: Does demo things\n---\nBody.\n"
@@ -58,7 +58,7 @@ func TestSkillsAPI(t *testing.T) {
 	}
 	req, _ := http.NewRequest("POST", c.base+"/api/v1/skills/import", &buf)
 	req.Header.Set("Content-Type", mw.FormDataContentType())
-	req.Header.Set("X-Requested-With", "fleetpocket")
+	req.Header.Set("X-Requested-With", "fleet-code")
 	resp, err = c.http.Do(req)
 	if err != nil || resp.StatusCode != 201 {
 		b, _ := io.ReadAll(resp.Body)

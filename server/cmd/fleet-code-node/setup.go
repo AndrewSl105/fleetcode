@@ -26,7 +26,7 @@ import (
 	"github.com/moby/moby/client"
 	"golang.org/x/term"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/runnermgr"
+	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
 )
 
 // LocalPairPort is where `setup` tells a browser on this computer which code
@@ -34,24 +34,24 @@ import (
 // server's own origin may read it (CORS).
 const LocalPairPort = 47641
 
-const keychainService = "fleetpocket-node"
+const keychainService = "fleet-code-node"
 
 // setup walks through everything a computer needs and ends with the node
 // running at login: Docker, agent keys (Keychain), pairing, the agent image.
 func setup(args []string) error {
 	fs := flag.NewFlagSet("setup", flag.ExitOnError)
-	server := fs.String("server", os.Getenv("FLEETPOCKET_SERVER"), "Fleetpocket server URL")
+	server := fs.String("server", os.Getenv("FLEET_CODE_SERVER"), "Fleet Code server URL")
 	_ = fs.Parse(args)
 	srv := strings.TrimRight(*server, "/")
 	if srv == "" {
-		return errors.New("set --server (the address of your Fleetpocket)")
+		return errors.New("set --server (the address of your Fleet Code)")
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	in := bufio.NewReader(os.Stdin)
 	ui := &ui{in: in}
 
-	ui.title("Fleetpocket: add this computer to " + srv)
+	ui.title("Fleet Code: add this computer to " + srv)
 	if runtime.GOOS != "darwin" {
 		ui.note("This setup is made for macOS; on Linux it pairs the computer and prints how to run the node.")
 	}
@@ -78,12 +78,12 @@ func setup(args []string) error {
 	}
 
 	// 3. Pairing
-	ui.step("Connect to your Fleetpocket")
+	ui.step("Connect to your Fleet Code")
 	res, err := pair(ctx, ui, srv, agents)
 	if err != nil {
 		return err
 	}
-	secrets["FLEETPOCKET_NODE_TOKEN"] = res.Token
+	secrets["FLEET_CODE_NODE_TOKEN"] = res.Token
 	if err := saveSecrets(secrets); err != nil {
 		return err
 	}
@@ -118,10 +118,10 @@ func setup(args []string) error {
 		}
 		ui.ok("Running now and at every login")
 		home, _ := os.UserHomeDir()
-		ui.note("Logs: " + filepath.Join(home, "Library", "Logs", "fleetpocket-node.log"))
+		ui.note("Logs: " + filepath.Join(home, "Library", "Logs", "fleet-code-node.log"))
 	} else {
 		ui.note("Run the node with these variables set (keep them out of files others can read):")
-		fmt.Printf("\n  FLEETPOCKET_NODE_TOKEN=%s %s run --server %s\n\n", res.Token, exe(), srv)
+		fmt.Printf("\n  FLEET_CODE_NODE_TOKEN=%s %s run --server %s\n\n", res.Token, exe(), srv)
 	}
 	ui.title("Done. " + res.Name + " shows as online in Settings → Computers.")
 	return nil
@@ -360,7 +360,7 @@ func pair(ctx context.Context, u *ui, srv string, agents []string) (*pairResult,
 	defer stopLocal()
 
 	fmt.Printf("\n    Pairing code:  \033[1m%s\033[0m\n\n", start.Code)
-	u.note("In Fleetpocket open Settings → Computers: on this computer it offers \"Connect " + host + "\" (one click);")
+	u.note("In Fleet Code open Settings → Computers: on this computer it offers \"Connect " + host + "\" (one click);")
 	u.note("on another device, enter the code there. Opening it in your browser…")
 	if runtime.GOOS == "darwin" && start.ApproveURL != "" {
 		_ = exec.Command("open", start.ApproveURL).Start()
@@ -409,7 +409,7 @@ func apiCall(ctx context.Context, method, u string, body []byte, out any) error 
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("X-Requested-With", "fleetpocket")
+	req.Header.Set("X-Requested-With", "fleet-code")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return err
@@ -423,7 +423,7 @@ func apiCall(ctx context.Context, method, u string, body []byte, out any) error 
 }
 
 // serveLocalPairing answers GET http://127.0.0.1:47641/pairing with the code,
-// readable only by pages of the Fleetpocket origin, so the app open on this
+// readable only by pages of the Fleet Code origin, so the app open on this
 // computer can connect it with one click. Returns a stop function.
 func serveLocalPairing(srv, code, host string) func() {
 	origin := srv
@@ -483,10 +483,10 @@ func nonNilStrings(s []string) []string {
 
 var plistTmpl = template.Must(template.New("plist").Parse(`<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Written by fleetpocket-node setup. Secrets are in the Keychain, not here. -->
+<!-- Written by fleet-code-node setup. Secrets are in the Keychain, not here. -->
 <plist version="1.0">
 <dict>
-  <key>Label</key><string>com.fleetpocket.node</string>
+  <key>Label</key><string>com.fleet-code.node</string>
   <key>ProgramArguments</key>
   <array><string>{{.Exe}}</string><string>run</string><string>--server</string><string>{{.Server}}</string></array>
   <key>EnvironmentVariables</key>
@@ -500,6 +500,9 @@ var plistTmpl = template.Must(template.New("plist").Parse(`<?xml version="1.0" e
 </plist>
 `))
 
+// legacyLabel is the launchd agent of nodes set up before the rename.
+const legacyLabel = "com.fleetpocket.node"
+
 func installLaunchAgent(srv string) error {
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -512,7 +515,7 @@ func installLaunchAgent(srv string) error {
 	if err := os.MkdirAll(filepath.Join(home, "Library", "Logs"), 0o755); err != nil {
 		return err
 	}
-	path := filepath.Join(dir, "com.fleetpocket.node.plist")
+	path := filepath.Join(dir, "com.fleet-code.node.plist")
 	var b bytes.Buffer
 	esc := func(s string) string {
 		var x bytes.Buffer
@@ -520,7 +523,7 @@ func installLaunchAgent(srv string) error {
 		return x.String()
 	}
 	if err := plistTmpl.Execute(&b, map[string]string{
-		"Exe": esc(exe()), "Server": esc(srv), "Log": esc(filepath.Join(home, "Library", "Logs", "fleetpocket-node.log")),
+		"Exe": esc(exe()), "Server": esc(srv), "Log": esc(filepath.Join(home, "Library", "Logs", "fleet-code-node.log")),
 	}); err != nil {
 		return err
 	}
@@ -528,8 +531,11 @@ func installLaunchAgent(srv string) error {
 		return err
 	}
 	domain := fmt.Sprintf("gui/%d", os.Getuid())
-	// Replace a running copy (setup run again, or a new version).
-	_ = exec.Command("launchctl", "bootout", domain+"/com.fleetpocket.node").Run()
+	// Replace a running copy (setup run again, or a new version), and the
+	// agent from before the rename to Fleet Code, so one node runs, not two.
+	_ = exec.Command("launchctl", "bootout", domain+"/com.fleet-code.node").Run()
+	_ = exec.Command("launchctl", "bootout", domain+"/"+legacyLabel).Run()
+	_ = os.Remove(filepath.Join(dir, legacyLabel+".plist"))
 	if out, err := exec.Command("launchctl", "bootstrap", domain, path).CombinedOutput(); err != nil {
 		return fmt.Errorf("starting the node with launchd: %v: %s", err, bytes.TrimSpace(out))
 	}
@@ -539,7 +545,7 @@ func installLaunchAgent(srv string) error {
 func exe() string {
 	p, err := os.Executable()
 	if err != nil {
-		return "fleetpocket-node"
+		return "fleet-code-node"
 	}
 	if r, err := filepath.EvalSymlinks(p); err == nil {
 		return r

@@ -32,8 +32,8 @@ describe('branch_ready status', () => {
   })
 
   it('maps to a finished activity naming the branch', () => {
-    const a = currentActivity([], { status: 'branch_ready', local_branch: 'fp/4-fix-login', title: 'Fix login' })
-    expect(a).toMatchObject({ kind: 'done', verb: 'BRANCH READY', target: 'fp/4-fix-login' })
+    const a = currentActivity([], { status: 'branch_ready', local_branch: 'fc/4-fix-login', title: 'Fix login' })
+    expect(a).toMatchObject({ kind: 'done', verb: 'BRANCH READY', target: 'fc/4-fix-login' })
     expect(currentActivity([], { status: 'branch_ready', local_branch: null, title: 'Fix login' }).target).toBe('Fix login')
   })
 })
@@ -41,26 +41,26 @@ describe('branch_ready status', () => {
 describe('branch timeline rows', () => {
   it('maps branch_ready and branch_action events', () => {
     const items = buildTimeline([
-      ev('branch_ready', { branch: 'fp/4-fix', commits: 2, diffstat: '3 files changed', updated: false }),
-      ev('branch_ready', { branch: 'fp/4-fix-2', commits: 3, diffstat: '', updated: false, previous: 'fp/4-fix' }),
-      ev('branch_action', { action: 'merged', branch: 'fp/4-fix-2', into: 'main', fast_forward: true }),
-      ev('branch_action', { action: 'discarded', branch: 'fp/4-fix' }),
+      ev('branch_ready', { branch: 'fc/4-fix', commits: 2, diffstat: '3 files changed', updated: false }),
+      ev('branch_ready', { branch: 'fc/4-fix-2', commits: 3, diffstat: '', updated: false, previous: 'fc/4-fix' }),
+      ev('branch_action', { action: 'merged', branch: 'fc/4-fix-2', into: 'main', fast_forward: true }),
+      ev('branch_action', { action: 'discarded', branch: 'fc/4-fix' }),
     ])
     expect(items.map((i) => i.kind)).toEqual(['branch_ready', 'branch_ready', 'branch_action', 'branch_action'])
     const [ready, moved, merged, discarded] = items
     if (ready.kind !== 'branch_ready' || moved.kind !== 'branch_ready') throw new Error('kind')
     if (merged.kind !== 'branch_action' || discarded.kind !== 'branch_action') throw new Error('kind')
-    expect(branchReadyText(ready)).toBe('Branch fp/4-fix ready · 2 commits · 3 files changed')
-    expect(moved.previous).toBe('fp/4-fix')
-    expect(branchActionText(merged)).toBe('Merged fp/4-fix-2 into main (fast-forward)')
-    expect(branchActionText(discarded)).toBe('Discarded fp/4-fix')
-    expect(classify(ready)).toMatchObject({ kind: 'git', target: 'fp/4-fix' })
+    expect(branchReadyText(ready)).toBe('Branch fc/4-fix ready · 2 commits · 3 files changed')
+    expect(moved.previous).toBe('fc/4-fix')
+    expect(branchActionText(merged)).toBe('Merged fc/4-fix-2 into main (fast-forward)')
+    expect(branchActionText(discarded)).toBe('Discarded fc/4-fix')
+    expect(classify(ready)).toMatchObject({ kind: 'git', target: 'fc/4-fix' })
   })
 
   it('says when a follow-up updated the branch', () => {
-    const [item] = buildTimeline([ev('branch_ready', { branch: 'fp/4-fix', commits: 1, diffstat: '', updated: true })])
+    const [item] = buildTimeline([ev('branch_ready', { branch: 'fc/4-fix', commits: 1, diffstat: '', updated: true })])
     if (item.kind !== 'branch_ready') throw new Error('kind')
-    expect(branchReadyText(item)).toBe('Branch fp/4-fix updated · 1 commit')
+    expect(branchReadyText(item)).toBe('Branch fc/4-fix updated · 1 commit')
   })
 })
 
@@ -97,7 +97,7 @@ describe('local helpers', () => {
   })
 
   it('shows the delivered branch when there is one', () => {
-    expect(shownBranch({ local_branch: 'fp/1-a', branch: 'agent/1-a' })).toBe('fp/1-a')
+    expect(shownBranch({ local_branch: 'fc/1-a', branch: 'agent/1-a' })).toBe('fc/1-a')
     expect(shownBranch({ local_branch: null, branch: 'agent/1-a' })).toBe('agent/1-a')
   })
 

@@ -3,18 +3,18 @@ package api
 import (
 	"encoding/json"
 	"errors"
-	"github.com/andrewsl105/fleetpocket/server/internal/hosts"
-	"github.com/andrewsl105/fleetpocket/server/internal/nodes"
+	"github.com/andrewsl105/fleet-code/server/internal/hosts"
+	"github.com/andrewsl105/fleet-code/server/internal/nodes"
 	"log/slog"
 	"net/http"
 	"strconv"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/localrepos"
-	"github.com/andrewsl105/fleetpocket/server/internal/pipelinerun"
-	"github.com/andrewsl105/fleetpocket/server/internal/projects"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
-	"github.com/andrewsl105/fleetpocket/server/internal/workspace"
+	"github.com/andrewsl105/fleet-code/server/internal/localrepos"
+	"github.com/andrewsl105/fleet-code/server/internal/pipelinerun"
+	"github.com/andrewsl105/fleet-code/server/internal/projects"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/workspace"
 )
 
 type errorBody struct {

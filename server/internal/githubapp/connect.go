@@ -1,7 +1,7 @@
 package githubapp
 
 // Connecting GitHub in local mode (docs/SPEC-server.md "GitHub in local
-// mode"): the OAuth device flow of the Fleetpocket OAuth App, the token of
+// mode"): the OAuth device flow of the Fleet Code OAuth App, the token of
 // the GitHub CLI (`gh auth token`, only when the owner asks for it) or a
 // pasted fine-grained personal access token. The token is stored in the OS
 // keychain (0600 file fallback), read by this process only, never sent to a
@@ -12,7 +12,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/andrewsl105/fleetpocket/server/internal/api"
+	"github.com/andrewsl105/fleet-code/server/internal/api"
 	"io"
 	"net/http"
 	"net/url"
@@ -159,7 +159,7 @@ func (c *Connector) post(ctx context.Context, path string, form url.Values, out 
 // enters UserCode.
 func (c *Connector) StartDevice(ctx context.Context) (*DeviceCode, error) {
 	if c.ClientID == "" {
-		return nil, errors.New("this build has no GitHub OAuth App client id (set FP_GITHUB_CLIENT_ID); use the GitHub CLI or a token instead")
+		return nil, errors.New("this build has no GitHub OAuth App client id (set FC_GITHUB_CLIENT_ID); use the GitHub CLI or a token instead")
 	}
 	var out struct {
 		DeviceCode       string `json:"device_code"`

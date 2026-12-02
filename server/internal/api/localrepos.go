@@ -6,13 +6,13 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/localrepos"
-	"github.com/andrewsl105/fleetpocket/server/internal/projects"
+	"github.com/andrewsl105/fleet-code/server/internal/localrepos"
+	"github.com/andrewsl105/fleet-code/server/internal/projects"
 )
 
 // errLocalModeOnly: local repositories exist only in local mode
-// (`npx fleetpocket`); the self-hosted server refuses them.
-var errLocalModeOnly = errors.New("local repositories are only available in local mode (npx fleetpocket)")
+// (`npx fleet-code`); the self-hosted server refuses them.
+var errLocalModeOnly = errors.New("local repositories are only available in local mode (npx fleet-code)")
 
 // localRepos guards the /local endpoints: 400 local_mode_only in server mode.
 func (s *Server) localRepos(next http.HandlerFunc) http.HandlerFunc {
@@ -26,7 +26,7 @@ func (s *Server) localRepos(next http.HandlerFunc) http.HandlerFunc {
 }
 
 // sessionOrControl accepts the browser session, or the CLI's control token
-// (`fleetpocket add`, and the repository the CLI was started in).
+// (`fleet-code add`, and the repository the CLI was started in).
 func (s *Server) sessionOrControl(next http.HandlerFunc) http.HandlerFunc {
 	withSession := s.requireSession(next)
 	return func(w http.ResponseWriter, r *http.Request) {

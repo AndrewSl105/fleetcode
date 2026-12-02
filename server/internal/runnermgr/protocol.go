@@ -102,14 +102,14 @@ type CheckConfig struct {
 }
 
 // CheckpointsConfig names the run in the checkpoint refs
-// (refs/fp/checkpoints/<run_id>/<n>).
+// (refs/fc/checkpoints/<run_id>/<n>).
 type CheckpointsConfig struct {
 	RunID string `json:"run_id"`
 }
 
 // CheckpointRefPrefix is where the runner keeps checkpoint commits. They are
 // never pushed: the server pushes only HEAD:refs/heads/<branch>.
-const CheckpointRefPrefix = "refs/fp/checkpoints/"
+const CheckpointRefPrefix = "refs/fc/checkpoints/"
 
 // CheckpointRef is the ref of checkpoint n of a run.
 func CheckpointRef(runID int64, n int) string {

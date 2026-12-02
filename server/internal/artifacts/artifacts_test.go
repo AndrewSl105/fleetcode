@@ -34,12 +34,12 @@ func TestCollect(t *testing.T) {
 	if _, warn := Collect([]File{{Path: "manifest.json", Content: "{"}}); len(warn) != 1 {
 		t.Errorf("bad manifest: %v", warn)
 	}
-	for _, p := range []string{"../x", "/etc/x", ".fleetpocket/out/../../x"} {
+	for _, p := range []string{"../x", "/etc/x", ".fleet-code/out/../../x"} {
 		if Clean(p) != "" {
 			t.Errorf("Clean(%q) = %q", p, Clean(p))
 		}
 	}
-	if Clean(".fleetpocket/out/a/b.md") != "a/b.md" {
+	if Clean(".fleet-code/out/a/b.md") != "a/b.md" {
 		t.Error("prefix not stripped")
 	}
 }

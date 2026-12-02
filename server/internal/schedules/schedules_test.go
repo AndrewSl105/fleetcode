@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/schedules"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
-	"github.com/andrewsl105/fleetpocket/server/internal/testutil"
+	"github.com/andrewsl105/fleet-code/server/internal/schedules"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/testutil"
 )
 
 type fixture struct {

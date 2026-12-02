@@ -1,6 +1,6 @@
 {
-  "name": "Fleetpocket",
-  "short_name": "Fleetpocket",
+  "name": "Fleet Code",
+  "short_name": "Fleet Code",
   "description": "Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor.",
   "id": "/",
   "start_url": "/",

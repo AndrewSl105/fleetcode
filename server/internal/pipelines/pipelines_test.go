@@ -260,13 +260,13 @@ func TestFanOutAndBranches(t *testing.T) {
 	if !slices.Equal(st[3].DependsOn, []string{"contracts", "api", "web"}) || st[4].Output != OutputPR || st[4].Model != "haiku" {
 		t.Errorf("integrate/review %+v %+v", st[3], st[4])
 	}
-	if st[1].Output != OutputBranch || PushBranch(st[1], 7) != "fp/pipe-7/api" || PushBranch(st[3], 7) != "fp/pipe-7" || PushBranch(st[4], 7) != "" {
+	if st[1].Output != OutputBranch || PushBranch(st[1], 7) != "fc/pipe-7/api" || PushBranch(st[3], 7) != "fc/pipe-7" || PushBranch(st[4], 7) != "" {
 		t.Error("branches")
 	}
-	if BaseRef(KindReview, 7, "main", true) != "fp/pipe-7" || BaseRef(KindBuild, 7, "main", true) != "main" || BaseRef(KindReview, 7, "main", false) != "main" {
+	if BaseRef(KindReview, 7, "main", true) != "fc/pipe-7" || BaseRef(KindBuild, 7, "main", true) != "main" || BaseRef(KindReview, 7, "main", false) != "main" {
 		t.Error("base refs")
 	}
-	if p := IntegrateInstructions(7, TopoOrder(valid()), "make test"); !strings.Contains(p, "fp/pipe-7/contracts\n- fp/pipe-7/api") || !strings.Contains(p, "make test") {
+	if p := IntegrateInstructions(7, TopoOrder(valid()), "make test"); !strings.Contains(p, "fc/pipe-7/contracts\n- fc/pipe-7/api") || !strings.Contains(p, "make test") {
 		t.Errorf("integrate prompt %s", p)
 	}
 	body := PRBody(valid(), "LGTM", []string{"graph TD; a-->b"})

@@ -1,4 +1,4 @@
-// Command fleetpocket is the Fleetpocket service and its CLI helpers.
+// Command fleet-code is the Fleet Code service and its CLI helpers.
 package main
 
 import (
@@ -13,13 +13,13 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/auth"
-	"github.com/andrewsl105/fleetpocket/server/internal/config"
-	"github.com/andrewsl105/fleetpocket/server/internal/egress"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/auth"
+	"github.com/andrewsl105/fleet-code/server/internal/config"
+	"github.com/andrewsl105/fleet-code/server/internal/egress"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
-const usage = `usage: fleetpocket <command>
+const usage = `usage: fleet-code <command>
 
 commands:
   serve           run the service (default)

@@ -62,25 +62,25 @@ type Template struct {
 }
 
 const scoutInstructions = `You are the scout stage of a pipeline. Do not change the repository.
-Explore it and write .fleetpocket/out/report.md with these sections: Structure, Entry points, Relevant files (for the request below), Risks, How to test.
-Also write .fleetpocket/out/manifest.json listing the files you produced, per the artifact contract.`
+Explore it and write .fleet-code/out/report.md with these sections: Structure, Entry points, Relevant files (for the request below), Risks, How to test.
+Also write .fleet-code/out/manifest.json listing the files you produced, per the artifact contract.`
 
 const designInstructions = `You are the design stage of a pipeline. Do not change the repository.
-Read the scout report in the attachments, then write .fleetpocket/out/plan.json following this contract exactly:
+Read the scout report in the attachments, then write .fleet-code/out/plan.json following this contract exactly:
 {"summary": "...", "contracts": [{"path": "...", "description": "..."}],
  "subtasks": [{"key": "api", "title": "...", "prompt": "...", "provider": "claude|codex|cursor",
    "files": ["server/internal/foo/**"], "depends_on": [], "done_when": "..."}],
  "risks": ["..."]}
 Rules: 1-6 subtasks; unique keys (lowercase, digits, dashes); no dependency cycles; subtasks that can run at the same time must not own overlapping files;
 if contracts is non-empty, the first subtask has key "contracts", owns those paths, and every other subtask depends on it.
-Add diagrams (Mermaid) where they help and list every file in .fleetpocket/out/manifest.json.`
+Add diagrams (Mermaid) where they help and list every file in .fleet-code/out/manifest.json.`
 
 const auditDesignInstructions = `You are the design stage of an audit pipeline. Do not change the repository.
-Read the scout report in the attachments and document the system: database schema, components (C4) and infrastructure, as Mermaid diagrams under .fleetpocket/out/, listed in .fleetpocket/out/manifest.json.`
+Read the scout report in the attachments and document the system: database schema, components (C4) and infrastructure, as Mermaid diagrams under .fleet-code/out/, listed in .fleet-code/out/manifest.json.`
 
 const reportInstructions = `You are the report stage of an audit pipeline. Do not change the repository.
-From the attachments write .fleetpocket/out/audit.md: findings, risks, and suggested tasks. Write each suggested task as a level-3 heading "### Task: <title>" followed by its prompt.
-List it in .fleetpocket/out/manifest.json.`
+From the attachments write .fleet-code/out/audit.md: findings, risks, and suggested tasks. Write each suggested task as a level-3 heading "### Task: <title>" followed by its prompt.
+List it in .fleet-code/out/manifest.json.`
 
 const implementInstructions = `Implement the request below. The scout's report is attached (scout/report.md): use it to find your way, then verify against the code.`
 

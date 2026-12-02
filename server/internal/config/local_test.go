@@ -17,11 +17,11 @@ func TestDataDirPerOS(t *testing.T) {
 		env  map[string]string
 		want string
 	}{
-		{"darwin", nil, "/home/u/Library/Application Support/Fleetpocket"},
-		{"linux", nil, "/home/u/.local/share/fleetpocket"},
-		{"linux", map[string]string{"XDG_DATA_HOME": "/xdg"}, "/xdg/fleetpocket"},
-		{"windows", map[string]string{"LOCALAPPDATA": "/lad"}, filepath.Join("/lad", "Fleetpocket")},
-		{"darwin", map[string]string{"FP_DATA_DIR": "/custom"}, "/custom"},
+		{"darwin", nil, "/home/u/Library/Application Support/FleetCode"},
+		{"linux", nil, "/home/u/.local/share/fleet-code"},
+		{"linux", map[string]string{"XDG_DATA_HOME": "/xdg"}, "/xdg/fleet-code"},
+		{"windows", map[string]string{"LOCALAPPDATA": "/lad"}, filepath.Join("/lad", "FleetCode")},
+		{"darwin", map[string]string{"FC_DATA_DIR": "/custom"}, "/custom"},
 		{"darwin", map[string]string{"JM_DATA_DIR": "/legacy"}, "/legacy"},
 	}
 	none := func(string) bool { return false }
@@ -53,7 +53,7 @@ func TestDataDirKeepsPreRenameFolder(t *testing.T) {
 	if got, _ := dataDir("darwin", noEnv, home, only(legacy)); got != legacy {
 		t.Errorf("legacy only: got %q", got)
 	}
-	cur := "/home/u/Library/Application Support/Fleetpocket"
+	cur := "/home/u/Library/Application Support/FleetCode"
 	if got, _ := dataDir("darwin", noEnv, home, only(legacy, cur)); got != cur {
 		t.Errorf("both: got %q", got)
 	}
@@ -66,7 +66,7 @@ func TestServerModeDefaultsUnchanged(t *testing.T) {
 		t.Fatal(err)
 	}
 	if c.Mode != ModeServer || c.HTTPAddr != ":8080" || c.DockerHost != "tcp://docker-proxy:2375" ||
-		c.WorkspacesDir != "/srv/fleetpocket/workspaces" || c.DataDir != "" {
+		c.WorkspacesDir != "/srv/fleet-code/workspaces" || c.DataDir != "" {
 		t.Fatalf("server defaults changed: %+v", c)
 	}
 	if err := c.Validate(); err == nil || !strings.Contains(err.Error(), "DATABASE_URL is required") {
@@ -77,7 +77,7 @@ func TestServerModeDefaultsUnchanged(t *testing.T) {
 func TestLocalModeDefaults(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("MODE", "local")
-	t.Setenv("FP_DATA_DIR", dir)
+	t.Setenv("FC_DATA_DIR", dir)
 	t.Setenv("DOCKER_HOST", "")
 	t.Setenv("GITHUB_APP_ID", "42")
 	c, err := Load()
@@ -128,7 +128,7 @@ func TestUnknownMode(t *testing.T) {
 }
 
 func TestRunnerImageFor(t *testing.T) {
-	if got := RunnerImageFor("v1.2.3"); got != "ghcr.io/andrewsl105/fleetpocket-agent:v1.2.3" {
+	if got := RunnerImageFor("v1.2.3"); got != "ghcr.io/andrewsl105/fleet-code-agent:v1.2.3" {
 		t.Error(got)
 	}
 	if got := RunnerImageFor("dev"); !strings.HasSuffix(got, ":latest") {
@@ -144,7 +144,7 @@ func TestGitHubDefaultsPerMode(t *testing.T) {
 	t.Cleanup(func() { DefaultGitHubClientID = old })
 
 	t.Setenv("MODE", "")
-	t.Setenv("FP_GITHUB_CLIENT_ID", "")
+	t.Setenv("FC_GITHUB_CLIENT_ID", "")
 	t.Setenv("SECRETS_SCAN", "")
 	t.Setenv("GITHUB_APP_ID", "7")
 	t.Setenv("GITHUB_APP_PRIVATE_KEY_PATH", "/k.pem")
@@ -157,7 +157,7 @@ func TestGitHubDefaultsPerMode(t *testing.T) {
 	}
 
 	t.Setenv("MODE", "local")
-	t.Setenv("FP_DATA_DIR", t.TempDir())
+	t.Setenv("FC_DATA_DIR", t.TempDir())
 	l, err := Load()
 	if err != nil {
 		t.Fatal(err)
@@ -165,7 +165,7 @@ func TestGitHubDefaultsPerMode(t *testing.T) {
 	if l.GitHubClientID != "Iv1.built-in" || l.GitHubEnabled() || l.SecretsScan != "off" {
 		t.Fatalf("local: client %q app %v scan %q", l.GitHubClientID, l.GitHubEnabled(), l.SecretsScan)
 	}
-	t.Setenv("FP_GITHUB_CLIENT_ID", "Iv1.override")
+	t.Setenv("FC_GITHUB_CLIENT_ID", "Iv1.override")
 	t.Setenv("SECRETS_SCAN", "gitleaks")
 	l, _ = Load()
 	if l.GitHubClientID != "Iv1.override" || l.SecretsScan != "gitleaks" {
@@ -197,7 +197,7 @@ func TestLocalRunnerUser(t *testing.T) {
 		t.Fatalf("server mode runner user %q", s.RunnerUser)
 	}
 	t.Setenv("MODE", "local")
-	t.Setenv("FP_DATA_DIR", t.TempDir())
+	t.Setenv("FC_DATA_DIR", t.TempDir())
 	if l, _ := Load(); l.RunnerUser != LocalRunnerUser(runtime.GOOS, os.Getuid(), os.Getgid()) {
 		t.Fatalf("local mode runner user %q", l.RunnerUser)
 	}

@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/brand/fleetpocket-mark.svg" alt="Fleetpocket mark: three white sails on a wave in a navy tile" width="96"></p>
+<p align="center"><img src="docs/brand/fleet-code-mark.svg" alt="Fleet Code mark: three white sails on a wave in a navy tile" width="96"></p>
 
-<h1 align="center">⛵ Fleetpocket</h1>
+<h1 align="center">⛵ Fleet Code</h1>
 
 <p align="center"><strong>A fleet of coding agents on your own machines. You read the pull request.</strong></p>
 
@@ -31,28 +31,28 @@
 ---
 
 <p align="center">
-  <a href="https://andrewsl105.github.io/fleetpocket/"><img src="https://img.shields.io/badge/WEBSITE-andrewsl105.github.io%2Ffleetpocket-2F5A9E?style=for-the-badge&labelColor=1B2F5B" alt="Website"></a>
-  <a href="docs/LOCAL.md"><img src="https://img.shields.io/badge/TRY%20IT-npx%20fleetpocket-2F5A9E?style=for-the-badge&labelColor=1B2F5B" alt="Try it: npx fleetpocket"></a>
+  <a href="https://andrewsl105.github.io/fleet-code/"><img src="https://img.shields.io/badge/WEBSITE-andrewsl105.github.io%2Ffleet--code-2F5A9E?style=for-the-badge&labelColor=1B2F5B" alt="Website"></a>
+  <a href="docs/LOCAL.md"><img src="https://img.shields.io/badge/TRY%20IT-npx%20fleet--code-2F5A9E?style=for-the-badge&labelColor=1B2F5B" alt="Try it: npx fleet-code"></a>
   <a href="docs/brand/STYLE.md"><img src="https://img.shields.io/badge/STYLE%20GUIDE-Harbor-364057?style=for-the-badge&labelColor=1B2F5B" alt="Style guide: Harbor"></a>
 </p>
 
 > [!IMPORTANT]
-> ❗ **Try it now, no server:** `npx fleetpocket`. It starts on your computer in about a minute and opens the browser, already logged in. You need Docker and one agent login or key.
+> ❗ **Try it now, no server:** `npx fleet-code`. It starts on your computer in about a minute and opens the browser, already logged in. You need Docker and one agent login or key.
 >
-> ❗ **Website:** [andrewsl105.github.io/fleetpocket](https://andrewsl105.github.io/fleetpocket/) has the three install commands, each with a copy button.
+> ❗ **Website:** [andrewsl105.github.io/fleet-code](https://andrewsl105.github.io/fleet-code/) has the three install commands, each with a copy button.
 >
 > ❗ **Best experience:** put it on a small server so it runs 24/7 and you can answer agents from your phone and Telegram. See [Install](#-install-three-paths).
 
 ## 📋 The brief
 
-Fleetpocket runs coding agents like Claude Code, Codex and Cursor in sealed containers on your own server or computer. It hands their work back to you as branches or pull requests.
+Fleet Code runs coding agents like Claude Code, Codex and Cursor in sealed containers on your own server or computer. It hands their work back to you as branches or pull requests.
 
-| | Before | With Fleetpocket |
+| | Before | With Fleet Code |
 |---|---|---|
 | **Running agents** | One agent in your terminal, and the laptop stays open | Queued tasks run side by side in sealed containers, on your server or your computer |
 | **What the agent can reach** | Your shell, your git credentials, your Docker | Only the code it was asked to change and its own provider key. No GitHub token, no Docker, no host network |
 | **When it has a question** | You find out when you come back | The question appears with answer buttons in the app, on your phone or in Telegram |
-| **Getting the result** | You copy the diff and push it yourself | A pull request with its CI result, or an `fp/<id>-<slug>` branch in your local repo |
+| **Getting the result** | You copy the diff and push it yourself | A pull request with its CI result, or an `fc/<id>-<slug>` branch in your local repo |
 | **A failing check** | You fix it | CI auto-fix (opt-in) makes a minimal fix from the trimmed logs, within a budget |
 | **Spend** | You see it on the invoice | Every run records its tokens and cost. Monthly caps warn at 80% and hold new runs at 100% |
 
@@ -66,8 +66,8 @@ Built from a Go server, a TypeScript agent runner and a React web app that doubl
 You need **Docker** running and one agent login or key (Claude, Codex or Cursor). One command starts the server, its database and the web app on your machine.
 
 ```sh
-npx fleetpocket              # start and open the browser; inside a git repo it adds that repo
-npx fleetpocket add ../api   # add another local repository
+npx fleet-code              # start and open the browser; inside a git repo it adds that repo
+npx fleet-code add ../api   # add another local repository
 ```
 
 > [!IMPORTANT]
@@ -77,31 +77,31 @@ npx fleetpocket add ../api   # add another local repository
 
 | To run it | Command |
 |---|---|
-| On your computer (**fastest way to try it**) | `npx fleetpocket` |
-| On a Linux server, 24/7, with phone and Telegram | `curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleetpocket/main/deploy/install.sh \| sh` |
+| On your computer (**fastest way to try it**) | `npx fleet-code` |
+| On a Linux server, 24/7, with phone and Telegram | `curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleet-code/main/deploy/install.sh \| sh` |
 | Self-hosted with Docker Compose | `docker compose -f deploy/docker-compose.deploy.yml up -d` |
 | From source: the dev stack plus Vite | `make dev` (stop with `make dev-down`) |
 | Only the web app, on a mock API | `cd web && npm run dev:mock` |
 
-The local CLI has its own commands: `fleetpocket start | add [path] | open | status | stop | doctor | service install | logs -f | version`. `doctor` checks Docker, disk, image, database, credentials, keychain and port. Data locations and how to uninstall are in [docs/LOCAL.md](docs/LOCAL.md).
+The local CLI has its own commands: `fleet-code start | add [path] | open | status | stop | doctor | service install | logs -f | version`. `doctor` checks Docker, disk, image, database, credentials, keychain and port. Data locations and how to uninstall are in [docs/LOCAL.md](docs/LOCAL.md).
 
 ## ✨ Highlights
 
 - **Any agent, one workflow.** Claude Code (Claude Agent SDK), OpenAI Codex (Codex SDK) and Cursor (Cursor SDK) run in the same sealed container, report into the same timeline and deliver the same way. Each project has a default agent, and any task or schedule can choose another.
 - **Watch the fleet.** Every task streams its steps into a timeline. On the desktop canvas each running task is a live node. A node shows what the agent is doing now, its activity lanes (read, web, edit, shell, git), the files it touched, and its time and cost. Switch any node to a plain terminal.
 - **Answer, steer, restore.** Answer Claude's questions with one tap, send a follow-up, or restore a checkpoint and continue from there. Codex and Cursor make their own choices and list open questions in the summary.
-- **Keys stay yours.** Provider keys stay on your own hosts. On a server they are in `.env`. With `npx fleetpocket` they are in the OS keychain. On a computer you add, they are in the macOS Keychain. Each run gets only its own agent's key, and no third-party service sits in between.
+- **Keys stay yours.** Provider keys stay on your own hosts. On a server they are in `.env`. With `npx fleet-code` they are in the OS keychain. On a computer you add, they are in the macOS Keychain. Each run gets only its own agent's key, and no third-party service sits in between.
 
 ## 🧩 Features
 
 ### Orchestration
 
 - **Queue and concurrency limits.** Tasks wait in a queue and start when their host has a free slot. The server runs up to `MAX_CONCURRENT_TASKS` at once (default 2), and each computer you add has its own limit (1–32). If a schedule's last task is still running, the next firing is either skipped or queued.
-- **Where each task runs.** A task runs on the server or on a computer you add in Settings → Computers. That computer runs `fleetpocket-node`, uses its own Docker and agent keys, and only makes outbound connections. Choose per project or per task. ([details](docs/DEPLOY.md#11-run-tasks-on-your-own-computer-optional))
+- **Where each task runs.** A task runs on the server or on a computer you add in Settings → Computers. That computer runs `fleet-code-node`, uses its own Docker and agent keys, and only makes outbound connections. Choose per project or per task. ([details](docs/DEPLOY.md#11-run-tasks-on-your-own-computer-optional))
 - **Budgets and costs.** Every run records its tokens and cost. Claude reports its own cost (marked API-equivalent on a subscription). Codex and Cursor costs are estimated from an editable price table (`≈$0.84`). The Costs screen totals them by project, agent, person and day, with a CSV export. You can set monthly caps per project, per schedule, per person or overall. A notice appears at 80%. At 100%, new runs are held and running ones finish, with a one-tap "Start anyway".
-- **CI auto-fix.** Off until you turn it on, globally or per project. Then a failing check on a Fleetpocket PR starts a minimal fix from the trimmed CI logs, up to a few attempts and within a budget. A fix that touches CI config or tests waits for your OK. The loop either ends as "✓ CI green" or hands the task back to you with the reason.
-- **MCP integrations through the gateway.** Add MCP servers per project or globally: Linear, Sentry, a database, or any npm/pip package or Docker image. The agent reaches them through Fleetpocket's gateway. The gateway holds the credentials (encrypted at rest), enforces tool lists and call limits, and logs every call.
-- **Schedules and loops.** A schedule starts a task on a timetable (daily, weekdays, weekly or any cron, in your time zone) with its own per-run and monthly budget. Typical uses are nightly dependency updates and weekday lint fixes. Run, pause or duplicate a schedule from the Schedules screen or Telegram's `/schedules`. Any task can also loop until a check passes. After each run, Fleetpocket runs your check (`npm test`, `go test ./...`) in the same container and gives the agent the failing output. This repeats for a few iterations within a budget, and the PR or local branch arrives once, at the end.
+- **CI auto-fix.** Off until you turn it on, globally or per project. Then a failing check on a Fleet Code PR starts a minimal fix from the trimmed CI logs, up to a few attempts and within a budget. A fix that touches CI config or tests waits for your OK. The loop either ends as "✓ CI green" or hands the task back to you with the reason.
+- **MCP integrations through the gateway.** Add MCP servers per project or globally: Linear, Sentry, a database, or any npm/pip package or Docker image. The agent reaches them through Fleet Code's gateway. The gateway holds the credentials (encrypted at rest), enforces tool lists and call limits, and logs every call.
+- **Schedules and loops.** A schedule starts a task on a timetable (daily, weekdays, weekly or any cron, in your time zone) with its own per-run and monthly budget. Typical uses are nightly dependency updates and weekday lint fixes. Run, pause or duplicate a schedule from the Schedules screen or Telegram's `/schedules`. Any task can also loop until a check passes. After each run, Fleet Code runs your check (`npm test`, `go test ./...`) in the same container and gives the agent the failing output. This repeats for a few iterations within a budget, and the PR or local branch arrives once, at the end.
 - **Checkpoints.** When they are on, every agent step that changes files is saved. Tap "Restore here" on any step to see what it discards. Add "…then do it with a migration instead", and the agent continues from there. Discarded steps stay in the timeline as an abandoned branch.
 - **Subagents.** Claude tasks can hand work to three subagents. `explorer` finds code and `test-runner` runs your tests, both on a cheap model (Haiku by default) so they don't spend tokens on the expensive one. `reviewer` checks the diff against the task. Their steps show in the timeline as "via explorer", their cost counts toward the run, and the same sandbox policy applies to them. A per-project switch turns them off. Codex and Cursor tasks run without them.
 - **Skill library.** Keep your playbooks as skills (`SKILL.md` folders: instructions plus templates) and tick which ones each project's tasks get. A task can add or drop one in the composer. Four diagram skills are included, off until you enable them: database schema, C4, sequence flow and infrastructure map. Import a `SKILL.md` or `.zip`, and edit, duplicate or export any skill.
@@ -136,23 +136,23 @@ Off by default, so a single owner sees nothing new. In Settings → Team, the ow
   - Costs by person, and optional monthly budgets per person.
   - Questions go to the task's creator in Telegram and, if unanswered, to the admins. Each person links their own Telegram account with `/link`.
   - An audit log of every admin change.
-- The owner's original login stays as a break-glass admin login ([operations](docs/OPERATIONS.md)). Local mode (`npx fleetpocket`) stays single-user.
+- The owner's original login stays as a break-glass admin login ([operations](docs/OPERATIONS.md)). Local mode (`npx fleet-code`) stays single-user.
 
 ### 🔒 Sealed by design
 
-Fleetpocket runs for one owner: you.
+Fleet Code runs for one owner: you.
 
 - **The agent's container.** The agent works in a sealed container with only the code it was asked to change and its own provider key. It gets no GitHub token, no Docker access and no host network.
-- **Pushing and pull requests.** Fleetpocket keeps the GitHub and MCP credentials and does the pushing and the pull requests itself. Before it pushes, it checks the diff: no `.github/` changes, size limits and a secrets scan.
+- **Pushing and pull requests.** Fleet Code keeps the GitHub and MCP credentials and does the pushing and the pull requests itself. Before it pushes, it checks the diff: no `.github/` changes, size limits and a secrets scan.
 - **Network allowlist.** Lock a project's network to an allowlist, and the container's only way out is an egress proxy that lets through only the listed hosts. A blocked host shows up with a one-tap "Allow" (server tasks only, not on computers you add).
 - **Signing in.** On a server you sign in with a password and a code from your authenticator app. Locally, the CLI opens a one-time login link on `127.0.0.1`.
 
 ## 📦 Install (three paths)
 
-1. **On your computer: `npx fleetpocket`.** Works with repos on your disk and gives you a branch back. Connect GitHub to push and open PRs. Needs Docker and an agent login. Stops when the computer sleeps. ([docs/LOCAL.md](docs/LOCAL.md))
+1. **On your computer: `npx fleet-code`.** Works with repos on your disk and gives you a branch back. Connect GitHub to push and open PRs. Needs Docker and an agent login. Stops when the computer sleeps. ([docs/LOCAL.md](docs/LOCAL.md))
 2. **On a server in one command.** A 24/7 server, phone (PWA) and Telegram access, your own GitHub App, pull requests and CI. Run the installer again to update: it keeps your `.env`, adds new settings, pulls the new images and restarts. ([docs/DEPLOY.md](docs/DEPLOY.md#quick-setup))
    ```sh
-   curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleetpocket/main/deploy/install.sh | sh
+   curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleet-code/main/deploy/install.sh | sh
    ```
 3. **Self-hosted, your way.** Use [`deploy/docker-compose.deploy.yml`](deploy/docker-compose.deploy.yml), [`deploy/cloud-init.yaml`](deploy/cloud-init.yaml) for Hetzner or DigitalOcean, or the fully [manual setup](docs/DEPLOY.md#manual-setup) if you want to control every piece.
 
@@ -168,15 +168,17 @@ Fleetpocket runs for one owner: you.
 
 | | Local repo | GitHub repo |
 |---|---|---|
-| Where | a folder on your disk (`npx fleetpocket`) | a repository your GitHub App can reach (server), or your GitHub login can reach (local) |
-| You get back | the branch `fp/<task id>-<slug>` in that repo: `⎇ BRANCH READY` | a pull request: `✓ PR OPEN` |
+| Where | a folder on your disk (`npx fleet-code`) | a repository your GitHub App can reach (server), or your GitHub login can reach (local) |
+| You get back | the branch `fc/<task id>-<slug>` in that repo: `⎇ BRANCH READY` | a pull request: `✓ PR OPEN` |
 | Then | Merge into current branch · Check out the branch · Discard · Push & open PR | Merge, follow-ups, CI auto-fix |
 | GitHub | optional; "Push & open PR" shows when the repo has a GitHub remote and GitHub is connected | required |
 | Connecting GitHub | locally: device flow, `gh auth token` or a fine-grained PAT | server: your own GitHub App |
 | CI status | polled | server: GitHub webhooks; local: polled |
 
 > [!NOTE]
-> **Coming from Jungle Monkey?** `npx fleetpocket` keeps using your existing data folder, `JM_DATA_DIR` and the keys in your keychain, and older checkpoints still restore. Run `fleetpocket service install` once to replace the old login item, update `fleetpocket-node` on computers you added, and let running pipelines finish before you update. Older task branches keep their `jm/` names.
+> **Coming from Jungle Monkey?** `npx fleet-code` keeps using your existing data folder, database, `JM_DATA_DIR` and the keys in your keychain, and older checkpoints still restore. Let running tasks and pipelines finish before you update, then run `fleet-code service install` once to replace the old login item. On computers you added, run `fleet-code-node setup` again: it keeps the node's folder and replaces its old login item, and you can remove the old, offline entry in Settings → Computers. Older task branches keep their `jm/` names.
+>
+> **Running a server installed under the old `fleetpocket` names?** The install folder, `.env` variables, Postgres role, volumes and images are renamed. Move it over once by hand: [DEPLOY.md, "Moving a server to the Fleet Code names"](docs/DEPLOY.md#moving-a-server-to-the-fleet-code-names).
 
 ## 🖼 Screenshots
 
@@ -210,7 +212,7 @@ A monorepo with three parts that change together, plus one contract:
 
 | Part | What it is | Spec |
 |---|---|---|
-| [`server/`](server) | Go service: REST + WebSocket API, Telegram bot, scheduler, Docker through a docker-socket-proxy, GitHub App, MCP gateway, egress proxy. Also builds the local CLI (`cmd/fleetpocket-local`) and `fleetpocket-node` | [SPEC-server](docs/SPEC-server.md) |
+| [`server/`](server) | Go service: REST + WebSocket API, Telegram bot, scheduler, Docker through a docker-socket-proxy, GitHub App, MCP gateway, egress proxy. Also builds the local CLI (`cmd/fleet-code-local`) and `fleet-code-node` | [SPEC-server](docs/SPEC-server.md) |
 | [`agent/`](agent) | TypeScript runner inside each task container (Claude Agent SDK, Codex SDK, Cursor SDK). It talks to the server over stdin/stdout | [PROTOCOL](docs/PROTOCOL.md) |
 | [`web/`](web) | React + Vite web client, PWA and Telegram Mini App, mobile first at 375 px | [SPEC-web](docs/SPEC-web.md) |
 | [`docs/openapi.yaml`](docs/openapi.yaml) | The API contract; `web/src/api/schema.ts` is generated from it | [API](docs/API.md) |
@@ -218,17 +220,17 @@ A monorepo with three parts that change together, plus one contract:
 | Command | What it does |
 |---|---|
 | `make dev` / `make dev-down` | dev stack (server, Postgres, docker-proxy, fake agent) plus Vite |
-| `make test` | Go tests (needs `FLEETPOCKET_TEST_DATABASE_URL`, e.g. `make test-db`), agent and web tests |
+| `make test` | Go tests (needs `FLEET_CODE_TEST_DATABASE_URL`, e.g. `make test-db`), agent and web tests |
 | `make lint` | `go vet` + `golangci-lint`, agent typecheck, web API check, typecheck and lint |
 | `make gen-api` | regenerate `web/src/api/schema.ts` after changing `docs/openapi.yaml` |
 | `make e2e` / `make e2e-real` | Playwright on the mock API / against the running dev stack |
-| `make build` | `fleetpocket-server`, `fleetpocket-agent`, `fleetpocket-web` images |
+| `make build` | `fleet-code-server`, `fleet-code-agent`, `fleet-code-web` images |
 
 Where the code differs from a spec, [docs/DECISIONS.md](docs/DECISIONS.md) records it with one line of reasoning.
 
 ## 📚 Docs
 
-- [Local mode](docs/LOCAL.md): `npx fleetpocket`, commands, data, uninstall
+- [Local mode](docs/LOCAL.md): `npx fleet-code`, commands, data, uninstall
 - [Setup guide](docs/DEPLOY.md): server, GitHub App, updates and backups. Deploying is manual:
   - the app: Actions → release → Run workflow from `main`
   - the landing page: Actions → pages → Run workflow

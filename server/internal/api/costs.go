@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/costs"
-	"github.com/andrewsl105/fleetpocket/server/internal/projects"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/costs"
+	"github.com/andrewsl105/fleet-code/server/internal/projects"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 // maxCostRangeDays bounds GET /costs (one query of every run in range).

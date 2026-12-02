@@ -9,7 +9,7 @@ import (
 
 	"github.com/pquerna/otp/totp"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 func TestCheckpointsAPI(t *testing.T) {
@@ -45,7 +45,7 @@ func TestCheckpointsAPI(t *testing.T) {
 		t.Fatalf("list: %d %v", code, body)
 	}
 	item := items[0].(map[string]any)
-	if item["available"] != false || item["reason"] != "turn" || !strings.Contains(item["unavailable_reason"].(string), "busy") || item["mode"] != "fork" || item["ref"] != fmt.Sprintf("refs/fp/checkpoints/%d/1", run.ID) {
+	if item["available"] != false || item["reason"] != "turn" || !strings.Contains(item["unavailable_reason"].(string), "busy") || item["mode"] != "fork" || item["ref"] != fmt.Sprintf("refs/fc/checkpoints/%d/1", run.ID) {
 		t.Fatalf("running task: %v", item)
 	}
 	if _, ok := item["session_ref"]; ok {

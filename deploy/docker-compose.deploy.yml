@@ -1,13 +1,13 @@
-# /srv/fleetpocket/docker-compose.deploy.yml — copied to the server by the release
+# /srv/fleet-code/docker-compose.deploy.yml — copied to the server by the release
 # workflow together with the Caddyfile; .env is created by hand (README).
 #
 # caddy is the only service with published ports (80/443). It terminates TLS for
-# FLEETPOCKET_DOMAIN and routes /api, /webhooks and /healthz to server:8080 and
+# FLEET_CODE_DOMAIN and routes /api, /webhooks and /healthz to server:8080 and
 # everything else to web:80 over the `stack` network (see Caddyfile).
 # postgres and docker-proxy sit on `internal`, which has no egress. Agent
 # containers are started by the server through docker-proxy, each in its own
 # task network; they never join `stack` or `internal`.
-name: fleetpocket
+name: fleet-code
 
 services:
   caddy:
@@ -18,7 +18,7 @@ services:
       - "443:443"
       - "443:443/udp"   # HTTP/3
     environment:
-      FLEETPOCKET_DOMAIN: ${FLEETPOCKET_DOMAIN:?set FLEETPOCKET_DOMAIN in .env}
+      FLEET_CODE_DOMAIN: ${FLEET_CODE_DOMAIN:?set FLEET_CODE_DOMAIN in .env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data       # certificates and ACME account: keep it
@@ -26,31 +26,31 @@ services:
     networks: [stack]
 
   web:
-    image: ghcr.io/andrewsl105/fleetpocket-web:${WEB_TAG:-latest}
+    image: ghcr.io/andrewsl105/fleet-code-web:${WEB_TAG:-latest}
     restart: unless-stopped
     networks: [stack]
 
   server:
-    image: ghcr.io/andrewsl105/fleetpocket-server:${SERVER_TAG:-latest}
+    image: ghcr.io/andrewsl105/fleet-code-server:${SERVER_TAG:-latest}
     restart: unless-stopped
     env_file: .env
     environment:
       DOCKER_HOST: tcp://docker-proxy:2375
-      WORKSPACES_DIR: /srv/fleetpocket/workspaces
-      ATTACHMENTS_DIR: /srv/fleetpocket/attachments
+      WORKSPACES_DIR: /srv/fleet-code/workspaces
+      ATTACHMENTS_DIR: /srv/fleet-code/attachments
       GITHUB_APP_PRIVATE_KEY_PATH: /secrets/github-app.pem
       # Egress proxy sidecar of allowlist projects: this same image.
-      EGRESS_PROXY_IMAGE: ghcr.io/andrewsl105/fleetpocket-server:${SERVER_TAG:-latest}
-      DATABASE_URL: postgres://fleetpocket:${PG_PASSWORD}@postgres:5432/fleetpocket?sslmode=disable
+      EGRESS_PROXY_IMAGE: ghcr.io/andrewsl105/fleet-code-server:${SERVER_TAG:-latest}
+      DATABASE_URL: postgres://fleet_code:${PG_PASSWORD}@postgres:5432/fleet_code?sslmode=disable
     volumes:
       # Same path on the host and in the container, so bind mounts of agent
       # workspaces and attachments resolve on the host. Must be owned by uid 1000.
-      - /srv/fleetpocket/workspaces:/srv/fleetpocket/workspaces
-      - /srv/fleetpocket/attachments:/srv/fleetpocket/attachments
+      - /srv/fleet-code/workspaces:/srv/fleet-code/workspaces
+      - /srv/fleet-code/attachments:/srv/fleet-code/attachments
       # Writable so the setup wizard can save the key of the GitHub App it
       # creates; only this one file is mounted. install.sh creates it empty
       # (uid 1000, mode 600) because a missing file would become a directory.
-      - /srv/fleetpocket/secrets/github-app.pem:/secrets/github-app.pem
+      - /srv/fleet-code/secrets/github-app.pem:/secrets/github-app.pem
     # stack: Caddy reaches it, and it reaches GitHub, Telegram and registries.
     networks: [stack, internal]
     depends_on:
@@ -63,14 +63,14 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: fleetpocket
+      POSTGRES_USER: fleet_code
       POSTGRES_PASSWORD: ${PG_PASSWORD}
-      POSTGRES_DB: fleetpocket
+      POSTGRES_DB: fleet_code
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks: [internal]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fleetpocket -d fleetpocket"]
+      test: ["CMD-SHELL", "pg_isready -U fleet_code -d fleet_code"]
       interval: 5s
       retries: 20
 

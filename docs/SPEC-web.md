@@ -1,14 +1,14 @@
-# Fleetpocket web — build prompt for Claude Code
+# Fleet Code web — build prompt for Claude Code
 
 2026-10-14 · Andrii Sllipchenko
 
 ## 1. Context and goal
 
-Build **Fleetpocket web**: the web frontend for Fleetpocket, used both as a **Telegram Mini App** (primary, on a phone) and as a normal website in a desktop browser. It is a single-page app served as static files; all data and actions go through the Fleetpocket REST API and WebSocket.
+Build **Fleet Code web**: the web frontend for Fleet Code, used both as a **Telegram Mini App** (primary, on a phone) and as a normal website in a desktop browser. It is a single-page app served as static files; all data and actions go through the Fleet Code REST API and WebSocket.
 
-**How to use this document.** Put it in the new repo `fleetpocket-web` as `docs/SPEC.md`, copy `docs/API.md` and `docs/openapi.yaml` from the `fleetpocket-server` repo into `docs/backend/`, and tell Claude Code: "Read docs/SPEC.md and implement Fleetpocket web phase by phase as described in section 9. Stop after each phase and report."
+**How to use this document.** Put it in the new repo `fleet-code-web` as `docs/SPEC.md`, copy `docs/API.md` and `docs/openapi.yaml` from the `fleet-code-server` repo into `docs/backend/`, and tell Claude Code: "Read docs/SPEC.md and implement Fleet Code web phase by phase as described in section 9. Stop after each phase and report."
 
-**What Fleetpocket is.** A single-user Go service that runs Claude Code sessions in isolated containers against my GitHub repos and opens PRs. A task moves through `queued → preparing → running ⇄ waiting_input → (paused) → pushing → pr_open → completed`, or ends `failed` / `cancelled`. While it runs, it emits a stream of events (Claude's text, tool use, questions, cost, commits). The backend spec is the source of truth for every endpoint, field and state name; this client must not invent any.
+**What Fleet Code is.** A single-user Go service that runs Claude Code sessions in isolated containers against my GitHub repos and opens PRs. A task moves through `queued → preparing → running ⇄ waiting_input → (paused) → pushing → pr_open → completed`, or ends `failed` / `cancelled`. While it runs, it emits a stream of events (Claude's text, tool use, questions, cost, commits). The backend spec is the source of truth for every endpoint, field and state name; this client must not invent any.
 
 **What I do with the client**
 
@@ -67,7 +67,7 @@ The same build runs in both modes; it detects the mode at startup. Inside Telegr
 
 **Both modes**
 
-- Session is an `HttpOnly` cookie set by the backend; the client never stores tokens in `localStorage`. All requests use `credentials: 'include'` and send `X-Requested-With: fleetpocket` on state-changing calls (the backend requires it).
+- Session is an `HttpOnly` cookie set by the backend; the client never stores tokens in `localStorage`. All requests use `credentials: 'include'` and send `X-Requested-With: fleet-code` on state-changing calls (the backend requires it).
 - One `AuthGate` component wraps the router and renders splash, login, denied, or the app.
 - The client is served on the same domain as the API (`/` → client, `/api` → backend), so no CORS configuration is needed in production. For local development, Vite proxies `/api` and `/api/v1/ws` to a backend URL from `.env.local`.
 
@@ -157,14 +157,14 @@ Six screens cover everything; the task screen is the heart of the app and gets m
 - Activity comes from the timeline items by a pure classifier (`lib/activity.ts`, last 200 items). Semantic zoom (`layout.detailLevel`): below 0.4 a status dot, 0.4–0.7 a chip, 0.7–1.1 a one-line strip, above 1.1 the full node; window rects never change between levels.
 - Motion is CSS only (transform/opacity) and off under `prefers-reduced-motion`; the verb and target are announced politely, at most every 2 s per node.
 
-**8. Local mode (`npx fleetpocket`, `GET /me` → `mode: "local"`)**
+**8. Local mode (`npx fleet-code`, `GET /me` → `mode: "local"`)**
 
 - **Onboarding** (`/welcome`, lazy, outside the shell): five steps in one ruled window: `Docker ✓` (`GET /healthz` `checks.docker`, with "Check again"), `Agent ✓` (the logins in `/me.agents`, or how to add one), **Folder** (`GET /local/repos/suggestions`: name, path, `⎇ branch`, clean / uncommitted changes, last commit, "This folder" first when `start` is set, "added" when already a repository; "Browse folders" opens the folder browser), **GitHub** (optional, Skip), **First task** (prompt plus Start from). Picking a folder calls `POST /local/repos`. Local mode's first screen (`/`) goes there while no project has a `source: "local"` repository; "Skip to the app" or starting the first task ends it for the page load. Projects shows **Add a folder** (`/welcome?step=folder`) instead of New project.
 - **Folder browser** (`GET /local/fs`): up one folder, a breadcrumb from `~`, subfolders with git repositories marked (`GIT` stamp), "Use this folder" only on a repository; `403 outside_home` is explained.
 - **GitHub connect** (onboarding and Settings → GitHub): "Sign in with GitHub" (device flow: the code with Copy, a link to `verification_uri`, polled every `interval` s until `connected`, `expired` or `denied`), "Use GitHub CLI login" (only when `gh_cli`, after a confirm), or a pasted fine-grained token. Connected: the login, the scopes, Disconnect (confirmed).
 - **Project page**: each local repository shows a `LOCAL` stamp, its path, current branch and clean/dirty state (`GET /local/repos/{id}/status`); `missing` shows "Repository folder not found" with **Locate…** (the folder browser in a dialog, `POST …/locate`). "Add a folder" adds another folder to the project.
 - **New task**: for a local repository, **Start from**: Last commit | Include my uncommitted changes (`start_from`), noting when the folder is dirty.
-- **`branch_ready`**: stamp `⎇ BRANCH READY` in an olive outline, with the branch name on the task card; in the task header a panel "Branch fp/… is in your repository." with **Merge into current branch**, **Check out**, **Discard** (confirmed) and **Push & open PR** (only for a GitHub `remote_url` with GitHub connected). 409s (`dirty`, `detached`, `current_branch`, `merge_conflict` with its file list, `git_refused`, `branch_gone`, `repo_missing`) stay in the panel as plain sentences. A `pushing` task whose reason starts with "repository folder not found" shows it with **Locate…**. The timeline shows `branch_ready` ("Branch … ready · n commits · diffstat", and the previous branch when a follow-up went to a new one) and `branch_action` dividers; the canvas node treats `branch_ready` as finished and names the branch.
+- **`branch_ready`**: stamp `⎇ BRANCH READY` in an olive outline, with the branch name on the task card; in the task header a panel "Branch fc/… is in your repository." with **Merge into current branch**, **Check out**, **Discard** (confirmed) and **Push & open PR** (only for a GitHub `remote_url` with GitHub connected). 409s (`dirty`, `detached`, `current_branch`, `merge_conflict` with its file list, `git_refused`, `branch_gone`, `repo_missing`) stay in the panel as plain sentences. A `pushing` task whose reason starts with "repository folder not found" shows it with **Locate…**. The timeline shows `branch_ready` ("Branch … ready · n commits · diffstat", and the previous branch when a follow-up went to a new one) and `branch_action` dividers; the canvas node treats `branch_ready` as finished and names the branch.
 
 **9. Teams (self-hosted, `GET /me` → `team_enabled`)**
 
@@ -193,7 +193,7 @@ REST loads state; one WebSocket keeps it live; TanStack Query is the single cach
 **API client (****`src/api/`****)**
 
 - `npm run gen:api` runs `openapi-typescript` on `docs/backend/openapi.yaml` → `src/api/schema.ts`. Commit the generated file; CI fails if it is stale.
-- One `openapi-fetch` client with `baseUrl: '/'`, `credentials: 'include'`, the `X-Requested-With: fleetpocket` header, and a middleware that turns `{error:{code,message}}` into a typed `ApiError` and triggers re-auth on `401` (section 3).
+- One `openapi-fetch` client with `baseUrl: '/'`, `credentials: 'include'`, the `X-Requested-With: fleet-code` header, and a middleware that turns `{error:{code,message}}` into a typed `ApiError` and triggers re-auth on `401` (section 3).
 - One hook per use case in `src/api/hooks.ts`: `useTasks(filter)`, `useTask(id)`, `useTaskEvents(id)` (infinite, `after_id` cursor), `useCreateTask()`, `useAnswer()`, `useSendMessage()`, `useProjects()`, and so on. Query keys live in one `keys.ts`.
 - Mutations: answer and message are optimistic (show immediately, roll back on error with a toast).
 
@@ -249,7 +249,7 @@ Design mobile-first for a 360–430 px wide phone inside Telegram, then scale up
 
 **Visual design: "Harbor"**
 
-Light, round and quiet: a cool light gray ground, white surfaces and one navy accent. The brand image is the fleet: three sailboats riding layered waves in a round porthole, the navy flagship in front, on the landing page and the login screen. The mark is three sails on a wave in a navy tile (`docs/brand/fleetpocket-mark.svg`). Tokens and `fm-*` utilities live in `src/index.css`; the full guide is `docs/brand/STYLE.md` (landing page and app share it).
+Light, round and quiet: a cool light gray ground, white surfaces and one navy accent. The brand image is the fleet: three sailboats riding layered waves in a round porthole, the navy flagship in front, on the landing page and the login screen. The mark is three sails on a wave in a navy tile (`docs/brand/fleet-code-mark.svg`). Tokens and `fm-*` utilities live in `src/index.css`; the full guide is `docs/brand/STYLE.md` (landing page and app share it).
 
 - Light only, no dark theme and no theme setting; the Mini App ignores Telegram's dark scheme and paints its chrome with the background. Palette: ground `#ECEFF4` (background, theme-color), panel `#FFFFFF` (raised surfaces), panel-2 `#F3F5F9` (hover, wells, terminal bodies), line `#D5DBE5` (hairlines, decorative only), navy `#1B2F5B` (the accent fill, always with white text, 13.1:1), navy-text `#1B2F5B` (accent text and links, 11.4:1), navy-2 `#2F5A9E` (lighter navy: focus rings, the running dot, the asking edge, 5.9:1), bone `#141B2D` (text, 14.9:1), bone-2 `#364057` (secondary body, 9.0:1), muted `#566078` (secondary text, 5.5:1), danger `#A3372A` (failed, destructive, 5.8:1), ask-bg `#E6ECF7` (the surface of whatever waits on the user). One navy focal point per view.
 - Type: Gloock for page titles only (one weight, `text-wrap: balance`); Figtree 400/600 for text, labels, nav and buttons; JetBrains Mono 400/600 only for product data (task numbers, paths, commands, logs, costs, counters, diffs). Sentence case everywhere, no letter-spaced capitals, nothing below 13 px. Self-hosted via `@fontsource/*`, Latin subsets.
@@ -273,12 +273,12 @@ Code-split by route; lazy-load the diff viewer, markdown highlighting and the pr
 
 ## 8. Repo layout, Docker, deployment
 
-The client ships as a small Nginx image with static files, deployed next to Fleetpocket on the same server and domain, the same way as my other projects: GitHub Actions builds the image, pushes it to GHCR, and deploys over SSH.
+The client ships as a small Nginx image with static files, deployed next to Fleet Code on the same server and domain, the same way as my other projects: GitHub Actions builds the image, pushes it to GHCR, and deploys over SSH.
 
 **Repo layout**
 
 ```
-fleetpocket-web/
+fleet-code-web/
 ├── src/
 │   ├── api/            # generated schema, client, hooks, query keys
 │   ├── realtime/       # WebSocket connection and subscriptions
@@ -294,7 +294,7 @@ fleetpocket-web/
 └── .github/workflows/  # ci.yml, release.yml
 ```
 
-**Dockerfile.** Multi-stage: `node` stage runs `npm ci && npm run build`; final stage `nginx:alpine` copies `dist/` and `nginx/default.conf`. Image `ghcr.io/andrewsl105/fleetpocket-web:<sha>` and `:latest`.
+**Dockerfile.** Multi-stage: `node` stage runs `npm ci && npm run build`; final stage `nginx:alpine` copies `dist/` and `nginx/default.conf`. Image `ghcr.io/andrewsl105/fleet-code-web:<sha>` and `:latest`.
 
 **Nginx config**
 
@@ -303,11 +303,11 @@ fleetpocket-web/
 - gzip and brotli (if available) for JS, CSS, SVG.
 - Security headers. Do **not** send `X-Frame-Options: DENY`: Telegram Web and Telegram Desktop load Mini Apps in an iframe. Use `Content-Security-Policy` with `frame-ancestors 'self' https://web.telegram.org https://*.telegram.org` (verify the current Telegram domains), `script-src 'self' https://telegram.org`, `connect-src 'self' wss:`, plus `Referrer-Policy` and `X-Content-Type-Options`.
 
-**Routing on the server.** The reverse proxy on the domain sends `/api/*`, `/webhooks/*` and `/healthz` to the `fleetpocket` container and everything else to `fleetpocket-web`, with WebSocket upgrade enabled for `/api/v1/ws`. Add the client service to the same compose file and `proxy` network as Fleetpocket:
+**Routing on the server.** The reverse proxy on the domain sends `/api/*`, `/webhooks/*` and `/healthz` to the `fleet-code` container and everything else to `fleet-code-web`, with WebSocket upgrade enabled for `/api/v1/ws`. Add the client service to the same compose file and `proxy` network as Fleet Code:
 
 ```yaml
-  fleetpocket-web:
-    image: ghcr.io/andrewsl105/fleetpocket-web:${CLIENT_TAG:-latest}
+  fleet-code-web:
+    image: ghcr.io/andrewsl105/fleet-code-web:${CLIENT_TAG:-latest}
     restart: unless-stopped
     networks: [proxy]
 ```
@@ -315,13 +315,13 @@ fleetpocket-web/
 **Workflows**
 
 - `ci.yml` on pull requests: typecheck, lint, unit tests, check that `src/api/schema.ts` matches the OpenAPI file, build, bundle-size check against section 7.
-- `release.yml`, run by hand from `main` (manual only, see DECISIONS): build and push the image, SSH to the server, `docker compose pull fleetpocket-web && docker compose up -d fleetpocket-web`.
+- `release.yml`, run by hand from `main` (manual only, see DECISIONS): build and push the image, SSH to the server, `docker compose pull fleet-code-web && docker compose up -d fleet-code-web`.
 
 **Config.** Build-time variables only: `VITE_APP_VERSION` (git sha) and `VITE_DEBUG`. No API URL is needed in production because everything is same-origin.
 
 ## 9. Implementation phases and working rules
 
-Build in six phases. Each phase ends with a working build, tests, and a short report; stop and wait for my go-ahead before the next one. Until Fleetpocket is deployed, develop against a mock API (MSW handlers generated from the OpenAPI examples) so no phase is blocked by the backend.
+Build in six phases. Each phase ends with a working build, tests, and a short report; stop and wait for my go-ahead before the next one. Until Fleet Code is deployed, develop against a mock API (MSW handlers generated from the OpenAPI examples) so no phase is blocked by the backend.
 
 1. **Foundation.** Vite + TS + Tailwind + shadcn setup, routing, generated API client, MSW mock mode (`VITE_MOCK=1`), `useRuntime()`, theme system, app shell with bottom tabs and desktop sidebar, error boundary.
 2. **Auth.** AuthGate, Telegram auto-login, browser login with TOTP, denied screen, re-auth on `401`, logout. Test both modes (Telegram mode with a fake WebApp object in tests).

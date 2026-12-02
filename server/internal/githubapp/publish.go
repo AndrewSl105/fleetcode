@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/costs"
-	"github.com/andrewsl105/fleetpocket/server/internal/scheduler"
-	"github.com/andrewsl105/fleetpocket/server/internal/workspace"
+	"github.com/andrewsl105/fleet-code/server/internal/costs"
+	"github.com/andrewsl105/fleet-code/server/internal/scheduler"
+	"github.com/andrewsl105/fleet-code/server/internal/workspace"
 )
 
 // Publisher implements scheduler.Publisher: validate, push, open or update the PR.
@@ -44,7 +44,7 @@ func (p *Publisher) Publish(ctx context.Context, in scheduler.PublishInput) (*sc
 		// A restore discarded commits that were already pushed.
 		old, err := h.ForcePush(ctx, t.ID, wsRepo, in.Branch)
 		if errors.Is(err, workspace.ErrNotAgentBranch) {
-			return nil, fmt.Errorf("%w: a restore rewrote branch %s, which Fleetpocket did not create, so it is not force-pushed", scheduler.ErrRejected, in.Branch)
+			return nil, fmt.Errorf("%w: a restore rewrote branch %s, which Fleet Code did not create, so it is not force-pushed", scheduler.ErrRejected, in.Branch)
 		}
 		if err != nil {
 			return nil, fmt.Errorf("force push (with lease): %w", err)
@@ -106,7 +106,7 @@ func (p *Publisher) body(in scheduler.PublishInput, stat string) string {
 			fmt.Fprintf(&b, " · [Task #%d](%s)", in.Task.ID, u)
 		}
 	}
-	b.WriteString("\n\n<sub>Opened by Fleetpocket.</sub>\n")
+	b.WriteString("\n\n<sub>Opened by Fleet Code.</sub>\n")
 	return b.String()
 }
 
@@ -114,7 +114,7 @@ func (p *Publisher) comment(in scheduler.PublishInput, stat, forcedFrom string) 
 	var b strings.Builder
 	b.WriteString("### New run pushed\n\n")
 	if forcedFrom != "" {
-		fmt.Fprintf(&b, "> [!NOTE]\n> The owner restored this task to an earlier checkpoint, so Fleetpocket rewrote `%s` with `--force-with-lease` (it was at %s). The commits after the checkpoint are no longer on this branch.\n\n", in.Branch, shortSHA(forcedFrom))
+		fmt.Fprintf(&b, "> [!NOTE]\n> The owner restored this task to an earlier checkpoint, so Fleet Code rewrote `%s` with `--force-with-lease` (it was at %s). The commits after the checkpoint are no longer on this branch.\n\n", in.Branch, shortSHA(forcedFrom))
 	}
 	if in.Summary != "" {
 		fmt.Fprintf(&b, "%s\n\n", in.Summary)

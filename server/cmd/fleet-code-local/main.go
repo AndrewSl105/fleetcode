@@ -1,6 +1,6 @@
-// Command fleetpocket runs Fleetpocket on your own computer (local mode):
+// Command fleet-code runs Fleet Code on your own computer (local mode):
 // the server, an embedded Postgres and the web app in one binary, talking to
-// your Docker. `npx fleetpocket` runs it.
+// your Docker. `npx fleet-code` runs it.
 package main
 
 import (
@@ -9,12 +9,12 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/config"
+	"github.com/andrewsl105/fleet-code/server/internal/config"
 )
 
-const usage = `Fleetpocket: AI coding agents on your computer.
+const usage = `Fleet Code: AI coding agents on your computer.
 
-usage: fleetpocket [command] [flags]
+usage: fleet-code [command] [flags]
 
 commands:
   start             start everything and open the browser (default); inside a
@@ -32,7 +32,7 @@ commands:
 flags (start):
   --no-open         do not open the browser
   --port N          listen on 127.0.0.1:N (remembered)
-  --data-dir DIR    data directory (or FP_DATA_DIR)
+  --data-dir DIR    data directory (or FC_DATA_DIR)
   --verbose         print the server log to the terminal
 `
 
@@ -71,7 +71,7 @@ func main() {
 	case "logs":
 		err = runLogs(args)
 	case "version", "--version", "-v":
-		fmt.Println("fleetpocket", config.Version)
+		fmt.Println("fleet-code", config.Version)
 	case "help", "-h", "--help":
 		fmt.Print(usage)
 	default:
@@ -113,7 +113,7 @@ func parseFlags(name string, args []string) (*commonFlags, []string, error) {
 	// Local mode is what this binary is; config.Load reads both.
 	_ = os.Setenv("MODE", config.ModeLocal)
 	if f.dataDir != "" {
-		_ = os.Setenv("FP_DATA_DIR", f.dataDir)
+		_ = os.Setenv("FC_DATA_DIR", f.dataDir)
 	}
 	return f, fs.Args(), nil
 }

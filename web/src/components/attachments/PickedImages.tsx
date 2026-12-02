@@ -101,7 +101,7 @@ export function PickedImages({ picker, progress }: { picker: ImagePicker; progre
       {uploading && (
         <div className="space-y-1" role="status" aria-live="polite">
           <div className="fm-field h-3 overflow-hidden p-[2px]">
-            <div className="fp-chunks h-full transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
+            <div className="fc-chunks h-full transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
           </div>
           <p className="text-xs text-muted-foreground">{t.attachments.uploading(Math.round(progress * 100))}</p>
         </div>

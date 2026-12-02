@@ -69,13 +69,13 @@ export const TaskNode = memo(function TaskNode({ task, win, host, focused, z, le
       data-status={task.status}
       data-level={level}
       onPointerDownCapture={onFocus}
-      className="fp-node absolute"
+      className="fc-node absolute"
       style={{ left: win.x, top: win.y, width: win.w, height: win.min ? TITLE_H : win.h, zIndex: z, '--host': host.accent } as React.CSSProperties}
     >
-      <div className="fp-node-frame flex h-full flex-col overflow-hidden">
+      <div className="fc-node-frame flex h-full flex-col overflow-hidden">
         {full && (
           <header
-            className="fp-node-bar flex shrink-0 cursor-grab items-center gap-2 pr-1 pl-3 select-none active:cursor-grabbing"
+            className="fc-node-bar flex shrink-0 cursor-grab items-center gap-2 pr-1 pl-3 select-none active:cursor-grabbing"
             style={{ height: TITLE_H }}
             onPointerDown={startMove}
             onDoubleClick={onToggleMin}
@@ -117,7 +117,7 @@ function Light({ status }: { status: TaskStatus }) {
   const s = STATUS[status]
   return (
     <span
-      className="fp-node-led size-2.5 shrink-0"
+      className="fc-node-led size-2.5 shrink-0"
       style={{ background: LIGHT[s.tone] }}
       data-live={LIVE.includes(status)}
       role="img"
@@ -184,9 +184,9 @@ function NodeBody({ task: listed, level, host, onPointerDown }: { task: Task; le
 
   if (level !== 'full') {
     return (
-      <div className="fp-node-compact flex min-h-0 flex-1 cursor-grab items-start p-3 active:cursor-grabbing" onPointerDown={onPointerDown} title={task.title}>
+      <div className="fc-node-compact flex min-h-0 flex-1 cursor-grab items-start p-3 active:cursor-grabbing" onPointerDown={onPointerDown} title={task.title}>
         {live}
-        {level === 'dot' && <span className="fp-node-dot" style={{ background: LIGHT[STATUS[task.status].tone] }} role="img" aria-label={`${task.title}: ${STATUS[task.status].label}`} />}
+        {level === 'dot' && <span className="fc-node-dot" style={{ background: LIGHT[STATUS[task.status].tone] }} role="img" aria-label={`${task.title}: ${STATUS[task.status].label}`} />}
         {level === 'chip' && (
           <span className="flex min-w-0 items-center gap-2">
             <Light status={task.status} />
@@ -202,7 +202,7 @@ function NodeBody({ task: listed, level, host, onPointerDown }: { task: Task; le
             <span className="shrink-0">#{task.id}</span>
             <UserBadge user={task.created_by} className="shrink-0" />
             <span className="shrink-0 font-semibold">{derived.now.verb}</span>
-            <span className="min-w-0 flex-1 truncate fp-node-muted">
+            <span className="min-w-0 flex-1 truncate fc-node-muted">
               {derived.now.via ? `${tn.via(derived.now.via)} · ` : ''}
               {derived.now.target}
             </span>
@@ -222,8 +222,8 @@ function NodeBody({ task: listed, level, host, onPointerDown }: { task: Task; le
   return (
     <>
       {live}
-      <div className="fp-node-body flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden px-3 py-2.5" onWheel={(e) => e.stopPropagation()}>
-        {!host.online && <p className="fp-node-muted text-xs">{t.hosts.waitingFor(host.name)}</p>}
+      <div className="fc-node-body flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden px-3 py-2.5" onWheel={(e) => e.stopPropagation()}>
+        {!host.online && <p className="fc-node-muted text-xs">{t.hosts.waitingFor(host.name)}</p>}
         <NowPanel now={derived.now} taskId={task.id} question={task.status === 'waiting_input' ? question : undefined} />
         {finished ? (
           <Finished task={task} files={derived.diff.files || derived.touched.length} diff={derived.diff} cost={cost} />
@@ -231,7 +231,7 @@ function NodeBody({ task: listed, level, host, onPointerDown }: { task: Task; le
           <Lanes lanes={derived.lanes} active={laneOf(derived.now.kind)} />
         )}
         {derived.touched.length > 0 && <TouchedList touched={derived.touched} />}
-        <footer className="fp-node-muted mt-auto flex shrink-0 items-center gap-3 font-mono text-[13px] tabular-nums">
+        <footer className="fc-node-muted mt-auto flex shrink-0 items-center gap-3 font-mono text-[13px] tabular-nums">
           <span>{tn.step(derived.steps)}</span>
           <span aria-label={`${tn.cost}: ${costLabel(cost, task.cost_estimated, task.cost_unknown)}`}>{usd(cost, task.cost_estimated, task.cost_unknown)}</span>
           <span className="ml-auto" aria-label={tn.elapsed}>
@@ -270,14 +270,14 @@ function Ticking({ from }: { from: string }) {
 
 function NowPanel({ now, taskId, question }: { now: Activity; taskId: number; question?: Extract<TimelineItem, { kind: 'question' }> }) {
   return (
-    <div className="fp-node-now flex shrink-0 gap-3" data-kind={now.kind}>
+    <div className="fc-node-now flex shrink-0 gap-3" data-kind={now.kind}>
       <Glyph kind={now.kind} />
       <div className="min-w-0 flex-1">
         <p className="font-mono text-[13px] font-semibold uppercase">
           {now.verb}
-          {now.via && <span className="fp-node-muted ml-2 font-sans normal-case">{tn.via(now.via)}</span>}
+          {now.via && <span className="fc-node-muted ml-2 font-sans normal-case">{tn.via(now.via)}</span>}
         </p>
-        {question ? <InlineQuestion item={question} taskId={taskId} /> : <p className="fp-node-muted truncate font-mono text-[13px]" title={now.target}>{now.target}</p>}
+        {question ? <InlineQuestion item={question} taskId={taskId} /> : <p className="fc-node-muted truncate font-mono text-[13px]" title={now.target}>{now.target}</p>}
       </div>
     </div>
   )
@@ -296,13 +296,13 @@ function InlineQuestion({ item, taskId }: { item: Extract<TimelineItem, { kind: 
     <div className="mt-0.5">
       <p className="text-[13px] leading-snug">{item.text}</p>
       {item.answer ? (
-        <p className="fp-node-muted mt-1 font-mono text-[13px]">❯ {item.answer.text}</p>
+        <p className="fc-node-muted mt-1 font-mono text-[13px]">❯ {item.answer.text}</p>
       ) : (
         <>
           {item.options.length > 0 && (
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {item.options.map((o) => (
-                <button key={o} type="button" disabled={!interactive} onClick={() => send(o)} className="fp-node-option">
+                <button key={o} type="button" disabled={!interactive} onClick={() => send(o)} className="fc-node-option">
                   {o}
                 </button>
               ))}
@@ -315,7 +315,7 @@ function InlineQuestion({ item, taskId }: { item: Extract<TimelineItem, { kind: 
               send(text)
             }}
           >
-            <input value={text} onChange={(e) => setText(e.target.value)} placeholder={tn.reply} aria-label={tn.reply} disabled={!interactive} className="fp-node-input min-w-0 flex-1" />
+            <input value={text} onChange={(e) => setText(e.target.value)} placeholder={tn.reply} aria-label={tn.reply} disabled={!interactive} className="fc-node-input min-w-0 flex-1" />
           </form>
         </>
       )}
@@ -328,7 +328,7 @@ function Lanes({ lanes, active }: { lanes: LaneRow[]; active: string | null }) {
     <ul className="flex min-h-0 flex-col gap-1 overflow-hidden" aria-label={tn.lanesLabel}>
       {lanes.map((l) => (
         <li key={l.lane} className="flex items-center gap-2 font-mono text-[13px]" aria-label={tn.laneCount(tn.lanes[l.lane], l.count)}>
-          <span className="fp-node-muted w-11 shrink-0" aria-hidden="true">
+          <span className="fc-node-muted w-11 shrink-0" aria-hidden="true">
             {tn.lanes[l.lane]}
           </span>
           <span className="w-5 shrink-0 text-right tabular-nums" aria-hidden="true">
@@ -336,7 +336,7 @@ function Lanes({ lanes, active }: { lanes: LaneRow[]; active: string | null }) {
           </span>
           <span className="flex gap-[3px]" aria-hidden="true">
             {l.blocks.map((k, i) => (
-              <span key={k} className="fp-node-block" data-lane={l.lane} data-newest={l.lane === active && i === l.blocks.length - 1} />
+              <span key={k} className="fc-node-block" data-lane={l.lane} data-newest={l.lane === active && i === l.blocks.length - 1} />
             ))}
           </span>
         </li>
@@ -348,11 +348,11 @@ function Lanes({ lanes, active }: { lanes: LaneRow[]; active: string | null }) {
 function TouchedList({ touched }: { touched: Touched[] }) {
   return (
     <div className="shrink-0">
-      <p className="fp-node-muted font-mono text-[13px]">{tn.touched}</p>
+      <p className="fc-node-muted font-mono text-[13px]">{tn.touched}</p>
       <ul className="mt-1 flex flex-col gap-0.5">
         {touched.map((f) => (
-          <li key={f.path} className="fp-node-touched flex min-w-0 items-center gap-2 font-mono text-[13px]">
-            <span className="fp-node-badge" data-mode={f.mode} title={f.mode === 'W' ? tn.modeWrite : tn.modeRead}>
+          <li key={f.path} className="fc-node-touched flex min-w-0 items-center gap-2 font-mono text-[13px]">
+            <span className="fc-node-badge" data-mode={f.mode} title={f.mode === 'W' ? tn.modeWrite : tn.modeRead}>
               {f.mode}
             </span>
             <span className="truncate" title={f.path}>
@@ -390,7 +390,7 @@ function Finished({ task, files, diff, cost }: { task: Task; files: number; diff
           )}
         </div>
       ) : null}
-      <dl className="fp-node-grid grid grid-cols-3">
+      <dl className="fc-node-grid grid grid-cols-3">
         <div>
           <dt>{tn.files}</dt>
           <dd>{files}</dd>
@@ -418,7 +418,7 @@ function Finished({ task, files, diff, cost }: { task: Task; files: number; diff
 /** Small inline SVG per activity; the motion is CSS (canvas.css), off under reduced motion. */
 function Glyph({ kind }: { kind: ActivityKind }) {
   return (
-    <span className="fp-glyph" data-kind={kind} aria-hidden="true">
+    <span className="fc-glyph" data-kind={kind} aria-hidden="true">
       <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
         {GLYPHS[kind]}
       </svg>

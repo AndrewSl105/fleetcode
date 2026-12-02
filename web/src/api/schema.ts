@@ -869,7 +869,7 @@ export interface paths {
         put?: never;
         /**
          * Add a folder as a local repository (local mode)
-         * @description The folder must be the top of a non-bare git work tree with at least one commit, outside the Fleetpocket data directory. Without `project_id` a project named after the folder is created (id: its slug, `-2`… when taken). Idempotent: an added folder returns its repository (`200`, `created: false`). Also accepts the CLI's control token (`Authorization: Bearer`) for `fleetpocket add`
+         * @description The folder must be the top of a non-bare git work tree with at least one commit, outside the Fleet Code data directory. Without `project_id` a project named after the folder is created (id: its slug, `-2`… when taken). Idempotent: an added folder returns its repository (`200`, `created: false`). Also accepts the CLI's control token (`Authorization: Bearer`) for `fleet-code add`
          */
         post: operations["addLocalRepo"];
         delete?: never;
@@ -944,7 +944,7 @@ export interface paths {
         put?: never;
         /**
          * Start the OAuth device flow (scope `repo`)
-         * @description POST https://github.com/login/device/code with the Fleetpocket OAuth App client id. The owner opens `verification_uri` and enters `user_code`, then the client polls `/local/github/device/poll` every `interval` seconds. `502 github` when GitHub refuses or no client id is configured
+         * @description POST https://github.com/login/device/code with the Fleet Code OAuth App client id. The owner opens `verification_uri` and enters `user_code`, then the client polls `/local/github/device/poll` every `interval` seconds. `502 github` when GitHub refuses or no client id is configured
          */
         post: operations["localGitHubDeviceStart"];
         delete?: never;
@@ -1551,7 +1551,7 @@ export interface paths {
         /**
          * MCP gateway (runners only)
          * @description Streamable HTTP MCP endpoint of one server for a running task (docs/PROTOCOL.md, "MCP servers"). Authenticated
-         *     only by the run's gateway token (`Authorization: Bearer fpg_…`); no session or CSRF header. 401 for a missing,
+         *     only by the run's gateway token (`Authorization: Bearer fcg_…`); no session or CSRF header. 401 for a missing,
          *     expired or finished run's token; 404 for a server outside the run's scope; 502 when the upstream cannot be reached.
          */
         post: operations["gatewayMCP"];
@@ -1655,7 +1655,7 @@ export interface paths {
         put?: never;
         /**
          * Connect the computer that shows this pairing code
-         * @description Registers a node for a code from `fleetpocket-node setup` and hands its token to that computer (it collects it with GET /node/pair/{id}).
+         * @description Registers a node for a code from `fleet-code-node setup` and hands its token to that computer (it collects it with GET /node/pair/{id}).
          */
         post: operations["approvePairing"];
         delete?: never;
@@ -1691,7 +1691,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * A computer asks for a pairing code (fleetpocket-node setup)
+         * A computer asks for a pairing code (fleet-code-node setup)
          * @description No session. Limited to 5 waiting codes per IP and 20 in total; a code lives 10 minutes and works once.
          */
         post: operations["startPairing"];
@@ -1745,7 +1745,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The node's WebSocket (fleetpocket-node only; see docs/design/remote-nodes.md) */
+        /** The node's WebSocket (fleet-code-node only; see docs/design/remote-nodes.md) */
         get: operations["connectNode"];
         put?: never;
         post?: never;
@@ -2203,7 +2203,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Latest version of each artifact the task produced (.fleetpocket/out) */
+        /** Latest version of each artifact the task produced (.fleet-code/out) */
         get: {
             parameters: {
                 query?: never;
@@ -2501,7 +2501,7 @@ export interface components {
             task_id: number;
             /** Format: int64 */
             run_id?: number | null;
-            /** @description Relative to .fleetpocket/out */
+            /** @description Relative to .fleet-code/out */
             path: string;
             /** @enum {string} */
             kind: "mermaid" | "dbml" | "d2" | "plantuml" | "svg" | "markdown" | "sql" | "json";
@@ -2613,7 +2613,7 @@ export interface components {
             /** @enum {string} */
             kind: "web" | "telegram";
             /**
-             * @description `local`: `npx fleetpocket` on the owner's computer (local repositories, optional GitHub)
+             * @description `local`: `npx fleet-code` on the owner's computer (local repositories, optional GitHub)
              * @enum {string}
              */
             mode: "server" | "local";
@@ -2790,7 +2790,7 @@ export interface components {
         };
         /** @description CI auto-fix settings (docs/SPEC-server.md "CI auto-fix"). A null field inherits the level below (project → global default → built-in default). */
         CIAutoFixSettings: {
-            /** @description Fix failing CI on PRs Fleetpocket opened; built-in default false */
+            /** @description Fix failing CI on PRs Fleet Code opened; built-in default false */
             enabled?: boolean | null;
             /** @description Fix attempts per loop; built-in default 2 */
             max_attempts?: number | null;
@@ -3194,7 +3194,7 @@ export interface components {
             interval: number;
         };
         /**
-         * @description `local` (a folder on the owner's disk) exists only in local mode (`npx fleetpocket`)
+         * @description `local` (a folder on the owner's disk) exists only in local mode (`npx fleet-code`)
          * @enum {string}
          */
         RepositorySource: "github" | "local";
@@ -3292,7 +3292,7 @@ export interface components {
             skills: string[];
             skills_add: string[];
             skills_remove: string[];
-            /** @description Branch delivered into a local repository (`fp/<id>-<slug>`, `-2`… on a name collision); null before delivery and after Discard */
+            /** @description Branch delivered into a local repository (`fc/<id>-<slug>`, `-2`… on a name collision); null before delivery and after Discard */
             local_branch: string | null;
             start_from: components["schemas"]["StartFrom"];
             /** @description Text sent while a run was active (several messages joined by a blank line); it becomes the input of the next run when the current one ends. `null` when nothing is queued. */
@@ -3668,7 +3668,7 @@ export interface components {
              */
             type: "committed";
         };
-        /** @description The runner committed the working tree to the hidden ref refs/fp/checkpoints/<run_id>/<n> (docs/PROTOCOL.md, "Checkpoints"). Only with checkpoints on (GET /settings/checkpoints). */
+        /** @description The runner committed the working tree to the hidden ref refs/fc/checkpoints/<run_id>/<n> (docs/PROTOCOL.md, "Checkpoints"). Only with checkpoints on (GET /settings/checkpoints). */
         CheckpointEvent: components["schemas"]["EventBase"] & {
             /** @enum {string} */
             type: "checkpoint";
@@ -3991,7 +3991,7 @@ export interface components {
             type: "branch_ready";
         };
         BranchReadyPayload: {
-            /** @description Branch in the owner's repository, e.g. fp/42-fix-login */
+            /** @description Branch in the owner's repository, e.g. fc/42-fix-login */
             branch: string;
             /** @description Commits on the branch that are not on the base branch */
             commits: number;
@@ -4319,7 +4319,7 @@ export interface components {
             reason: "turn" | "question";
             /** Format: date-time */
             created_at: string;
-            /** @description refs/fp/checkpoints/<run_id>/<n> (workspace only, never pushed) */
+            /** @description refs/fc/checkpoints/<run_id>/<n> (workspace only, never pushed) */
             ref: string;
             /** @enum {string} */
             mode: "fork" | "summary";
@@ -4668,7 +4668,7 @@ export interface components {
         };
     };
     parameters: {
-        XRequestedWith: "fleetpocket";
+        XRequestedWith: "fleet-code";
         Limit: number;
         TaskID: number;
         IdeaID: number;
@@ -4764,7 +4764,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Owner saved; logged in (sets the fleetpocket_session cookie) */
+            /** @description Owner saved; logged in (sets the fleet_code_session cookie) */
             200: {
                 headers: {
                     "Set-Cookie"?: string;
@@ -4865,7 +4865,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Logged in; sets the fleetpocket_session cookie */
+            /** @description Logged in; sets the fleet_code_session cookie */
             200: {
                 headers: {
                     "Set-Cookie"?: string;
@@ -4899,7 +4899,7 @@ export interface operations {
         };
         responses: {
             /**
-             * @description Logged in; sets the fleetpocket_session cookie and also returns the session as `token`.
+             * @description Logged in; sets the fleet_code_session cookie and also returns the session as `token`.
              *     Telegram Web embeds the Mini App in a cross-site iframe where the SameSite=Lax cookie
              *     is not sent: keep `token` in memory (never in storage) and send it as
              *     `Authorization: Bearer <token>`; open the WebSocket with a ticket (`POST /api/v1/ws/ticket`).
@@ -7941,7 +7941,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description POSIX shell script that installs fleetpocket-node and runs its setup */
+            /** @description POSIX shell script that installs fleet-code-node and runs its setup */
             200: {
                 headers: {
                     [name: string]: unknown;

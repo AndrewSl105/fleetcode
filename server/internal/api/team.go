@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/team"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/team"
 )
 
 // Actor is who makes a request. In single-owner mode it is the owner with

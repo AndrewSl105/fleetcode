@@ -17,7 +17,7 @@ import (
 
 	"github.com/moby/moby/client"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/config"
+	"github.com/andrewsl105/fleet-code/server/internal/config"
 )
 
 var dockerPingOptions = client.PingOptions{}
@@ -65,7 +65,7 @@ func (c *control) send(method, path string, body, out any) error {
 		req.Header.Set("Content-Type", "application/json")
 	}
 	req.Header.Set("Authorization", "Bearer "+c.token)
-	req.Header.Set("X-Requested-With", "fleetpocket")
+	req.Header.Set("X-Requested-With", "fleet-code")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return err
@@ -83,7 +83,7 @@ func (c *control) send(method, path string, body, out any) error {
 
 func (c *control) ping() bool { return c.call(http.MethodGet, "/api/v1/local/status", nil) == nil }
 
-var errNotRunning = &exitError{code: 3, msg: "Fleetpocket is not running. Start it with `fleetpocket`."}
+var errNotRunning = &exitError{code: 3, msg: "Fleet Code is not running. Start it with `fleet-code`."}
 
 func running() (*control, error) {
 	if _, _, err := parseFlags("", nil); err != nil {
@@ -182,7 +182,7 @@ func runLogs(args []string) error {
 	if err != nil {
 		return err
 	}
-	fh, err := os.Open(filepath.Join(p.Logs(), "fleetpocket.log"))
+	fh, err := os.Open(filepath.Join(p.Logs(), "fleet-code.log"))
 	if err != nil {
 		return err
 	}

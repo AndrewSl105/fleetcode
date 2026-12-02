@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/workspace"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/workspace"
 )
 
 // LocalBranches is what the branch actions need from a task's host

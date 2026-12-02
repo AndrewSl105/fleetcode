@@ -1,14 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Local mode in the mock (src/mocks/localdb.ts): `fleetpocket.mock.mode=local`
-// pretends to be `npx fleetpocket` with no folders added yet, a fake home
+// Local mode in the mock (src/mocks/localdb.ts): `fleet-code.mock.mode=local`
+// pretends to be `npx fleet-code` with no folders added yet, a fake home
 // directory (~/code/shop-api is "this folder") and the CLI's login already done.
 
 async function localMode(page: Page, mode: 'local' | 'local-demo' = 'local', path = '/') {
   await page.goto('/')
   await page.evaluate((m) => {
     localStorage.clear()
-    localStorage.setItem('fleetpocket.mock.mode', m)
+    localStorage.setItem('fleet-code.mock.mode', m)
   }, mode)
   await page.goto(path)
 }
@@ -45,16 +45,16 @@ test('local onboarding → pick a folder → first task → answer → branch re
   await expect(page.getByText('Should failed logins be limited per IP address or per account?')).toBeVisible({ timeout: 20_000 })
   await page.getByRole('button', { name: 'Per IP address' }).click()
 
-  // Delivered into the repository as fp/<id>-<slug>.
+  // Delivered into the repository as fc/<id>-<slug>.
   const merge = page.getByRole('button', { name: 'Merge into current branch' })
   await expect(merge).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByText(/Branch fp\/\d+-rate-limit-failed-logins is in your repository\./)).toBeVisible()
-  await expect(page.getByText(/Branch fp\/\d+-rate-limit-failed-logins ready · 1 commit/)).toBeVisible()
+  await expect(page.getByText(/Branch fc\/\d+-rate-limit-failed-logins is in your repository\./)).toBeVisible()
+  await expect(page.getByText(/Branch fc\/\d+-rate-limit-failed-logins ready · 1 commit/)).toBeVisible()
   // No GitHub connected: no Push & open PR.
   await expect(page.getByRole('button', { name: 'Push & open PR' })).toHaveCount(0)
 
   await merge.click()
-  await expect(page.getByText(/Merged fp\/\d+-rate-limit-failed-logins into main \(fast-forward\)/)).toBeVisible()
+  await expect(page.getByText(/Merged fc\/\d+-rate-limit-failed-logins into main \(fast-forward\)/)).toBeVisible()
   await expect(page.locator('header').getByText('Completed')).toBeVisible()
   await expect(merge).toHaveCount(0)
 })
@@ -77,7 +77,7 @@ test('check out a delivered branch; Merge then explains the 409; Push & open PR 
   await page.getByText('Add rate limiting to the login endpoint').click()
   await expect(page.getByRole('button', { name: 'Push & open PR' })).toBeVisible()
   await page.getByRole('button', { name: 'Check out' }).click()
-  await expect(page.getByText(/Checked out fp\/1-/)).toBeVisible()
+  await expect(page.getByText(/Checked out fc\/1-/)).toBeVisible()
   // The task branch is now checked out: Merge says so.
   await page.getByRole('button', { name: 'Merge into current branch' }).click()
   await expect(page.getByRole('alert')).toContainText('The task branch is checked out')

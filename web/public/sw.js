@@ -1,7 +1,7 @@
-// Fleetpocket service worker: makes the web app installable (PWA) and opens
+// Fleet Code service worker: makes the web app installable (PWA) and opens
 // it offline with the last app shell. It never touches the API: /api, the
 // WebSocket and webhooks always go to the network.
-const CACHE = 'fleetpocket-shell-v1'
+const CACHE = 'fleet-code-shell-v1'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.add('/')).then(() => self.skipWaiting()))

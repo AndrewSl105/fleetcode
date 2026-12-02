@@ -15,26 +15,26 @@ import (
 	"sync"
 	"time"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/artifacts"
-	"github.com/andrewsl105/fleetpocket/server/internal/attachments"
-	"github.com/andrewsl105/fleetpocket/server/internal/config"
-	"github.com/andrewsl105/fleetpocket/server/internal/events"
-	"github.com/andrewsl105/fleetpocket/server/internal/hosts"
-	"github.com/andrewsl105/fleetpocket/server/internal/loops"
-	"github.com/andrewsl105/fleetpocket/server/internal/mcpgateway"
-	"github.com/andrewsl105/fleetpocket/server/internal/runnermgr"
-	"github.com/andrewsl105/fleetpocket/server/internal/skills"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
-	"github.com/andrewsl105/fleetpocket/server/internal/team"
-	"github.com/andrewsl105/fleetpocket/server/internal/workspace"
+	"github.com/andrewsl105/fleet-code/server/internal/artifacts"
+	"github.com/andrewsl105/fleet-code/server/internal/attachments"
+	"github.com/andrewsl105/fleet-code/server/internal/config"
+	"github.com/andrewsl105/fleet-code/server/internal/events"
+	"github.com/andrewsl105/fleet-code/server/internal/hosts"
+	"github.com/andrewsl105/fleet-code/server/internal/loops"
+	"github.com/andrewsl105/fleet-code/server/internal/mcpgateway"
+	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
+	"github.com/andrewsl105/fleet-code/server/internal/skills"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/team"
+	"github.com/andrewsl105/fleet-code/server/internal/workspace"
 )
 
 const (
 	pollInterval = 5 * time.Second
 	cancelGrace  = 15 * time.Second
-	commitAuthor = "fleetpocket[bot]"
-	commitEmail  = "fleetpocket[bot]@users.noreply.github.com"
+	commitAuthor = "fleet-code[bot]"
+	commitEmail  = "fleet-code[bot]@users.noreply.github.com"
 )
 
 // ErrRejected marks a diff validation failure: the task fails and the
@@ -393,7 +393,7 @@ func (s *Scheduler) execute(ctx context.Context, t *store.Task) {
 		env[k] = v
 	}
 	if s.Cfg.RunnerFake {
-		env["FLEETPOCKET_RUNNER_FAKE"] = "1"
+		env["FLEET_CODE_RUNNER_FAKE"] = "1"
 	}
 
 	cmd := s.runCommand(t, run, project, repo, branch)
@@ -560,7 +560,7 @@ func (s *Scheduler) runCommand(t *store.Task, run *store.Run, p *store.Project, 
 			QuestionTimeoutSec: int(s.Cfg.QuestionTimeout.Seconds()),
 		},
 		Commit: runnermgr.CommitInfo{
-			Message:     fmt.Sprintf("%s\n\nFleetpocket task #%d", msg, t.ID),
+			Message:     fmt.Sprintf("%s\n\nFleet Code task #%d", msg, t.ID),
 			AuthorName:  commitAuthor,
 			AuthorEmail: commitEmail,
 			// An empty commit when nothing changed, so a PR opens anyway
@@ -737,9 +737,9 @@ func AttachmentBlock(agent string, cur, earlier []*store.Attachment) string {
 // developer instructions; Cursor: ahead of the first prompt).
 func SystemPrompt(t *store.Task, repo *store.Repository, branch, projectInstructions string) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "You are running unattended inside Fleetpocket on task #%d.\n", t.ID)
+	fmt.Fprintf(&b, "You are running unattended inside Fleet Code on task #%d.\n", t.ID)
 	fmt.Fprintf(&b, "Repository %s is checked out in /workspace on branch %s (base %s).\n", repo.FullName, branch, repo.BaseBranch)
-	b.WriteString("Do not push, change git remotes or touch .github/: Fleetpocket commits your changes and opens the pull request.\n")
+	b.WriteString("Do not push, change git remotes or touch .github/: Fleet Code commits your changes and opens the pull request.\n")
 	if t.Agent == "" || t.Agent == "claude" {
 		b.WriteString("If a decision needs the owner, ask with the AskUserQuestion tool and keep options short.\n")
 	} else {
@@ -765,9 +765,9 @@ func SystemPrompt(t *store.Task, repo *store.Repository, branch, projectInstruct
 func OutputContract(output string) string {
 	var b strings.Builder
 	b.WriteString("\nOutput contract (diagrams):\n")
-	b.WriteString("- Write deliverables only to .fleetpocket/out/ (it is excluded from git).\n")
+	b.WriteString("- Write deliverables only to .fleet-code/out/ (it is excluded from git).\n")
 	b.WriteString("- Every diagram is a Mermaid file <name>.mmd: erDiagram, flowchart, sequenceDiagram, or C4 via C4Context/C4Container/C4Component. Optional extra sources use the same basename (.dbml, .d2, .puml, .sql).\n")
-	b.WriteString(`- Write .fleetpocket/out/manifest.json: {"artifacts":[{"file":"<name>.mmd","title":"…","summary":"…","kind":"mermaid","confidence":"exact|derived","sources":["<files or tables it was built from>"]}]}.` + "\n")
+	b.WriteString(`- Write .fleet-code/out/manifest.json: {"artifacts":[{"file":"<name>.mmd","title":"…","summary":"…","kind":"mermaid","confidence":"exact|derived","sources":["<files or tables it was built from>"]}]}.` + "\n")
 	if output == runnermgr.OutputArtifacts {
 		b.WriteString("- Do not modify repository files: this task produces diagrams only, and any repository change is discarded.\n")
 	}
@@ -1000,7 +1000,7 @@ func (s *Scheduler) finishRun(ctx context.Context, h hosts.Host, taskID int64, r
 	}
 }
 
-// collectArtifacts saves the run's .fleetpocket/out files as artifacts. For
+// collectArtifacts saves the run's .fleet-code/out files as artifacts. For
 // output "artifacts" it also ends the task (never a push, never a PR) and
 // returns true; for "pr_and_artifacts" the usual push follows.
 func (s *Scheduler) collectArtifacts(ctx context.Context, h hosts.Host, t *store.Task, limit string) bool {

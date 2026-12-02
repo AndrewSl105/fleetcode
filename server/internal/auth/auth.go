@@ -18,11 +18,11 @@ import (
 	"github.com/pquerna/otp/totp"
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 const (
-	CookieName = "fleetpocket_session"
+	CookieName = "fleet_code_session"
 	SessionTTL = 30 * 24 * time.Hour
 )
 
@@ -208,7 +208,7 @@ func HashPassword(pw string) (string, error) {
 
 // NewTOTP returns a fresh base32 secret and its otpauth:// URI.
 func NewTOTP(account string) (secret, uri string, err error) {
-	key, err := totp.Generate(totp.GenerateOpts{Issuer: "Fleetpocket", AccountName: account})
+	key, err := totp.Generate(totp.GenerateOpts{Issuer: "Fleet Code", AccountName: account})
 	if err != nil {
 		return "", "", err
 	}

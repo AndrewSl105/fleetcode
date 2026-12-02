@@ -24,9 +24,14 @@ import (
 // Version is the Postgres major the deploy compose files also use.
 const Version = embeddedpostgres.V17
 
+// role names the Postgres role and database of a new cluster; legacyRole is
+// the name clusters created before the rename to Fleet Code keep (Postgres
+// cannot rename the role it connects as). roleFile records which one a
+// cluster uses.
 const (
-	user     = "fleetpocket"
-	database = "fleetpocket"
+	role       = "fleet_code"
+	legacyRole = "fleetpocket"
+	roleFile   = "role"
 )
 
 // Progress reports the first-run download of the Postgres binaries; total is
@@ -43,6 +48,7 @@ type DB struct {
 
 	pg   *embeddedpostgres.EmbeddedPostgres
 	port uint32
+	role string
 }
 
 func (d *DB) dataPath() string    { return filepath.Join(d.Dir, "data") }
@@ -69,6 +75,9 @@ func (d *DB) Start() error {
 		return err
 	}
 	d.port = uint32(port)
+	if d.role, err = d.clusterRole(); err != nil {
+		return err
+	}
 	logw := d.Log
 	if logw == nil {
 		logw = io.Discard
@@ -76,9 +85,9 @@ func (d *DB) Start() error {
 	d.pg = embeddedpostgres.NewDatabase(embeddedpostgres.DefaultConfig().
 		Version(Version).
 		Port(d.port).
-		Username(user).
+		Username(d.role).
 		Password(d.Password).
-		Database(database).
+		Database(d.role).
 		DataPath(d.dataPath()).
 		CachePath(d.cachePath()).
 		RuntimePath(d.runtimePath()).
@@ -94,7 +103,23 @@ func (d *DB) Start() error {
 
 // URL is the connection string for store.Open.
 func (d *DB) URL() string {
-	return fmt.Sprintf("postgres://%s:%s@127.0.0.1:%d/%s?sslmode=disable", user, d.Password, d.port, database)
+	return fmt.Sprintf("postgres://%s:%s@127.0.0.1:%d/%s?sslmode=disable", d.role, d.Password, d.port, d.role)
+}
+
+// clusterRole returns the role (and database) name of the cluster in
+// dataPath: the one roleFile records, legacyRole for a cluster created before
+// the file existed, and role for a new cluster, which it records.
+func (d *DB) clusterRole() (string, error) {
+	path := filepath.Join(d.Dir, roleFile)
+	if b, err := os.ReadFile(path); err == nil {
+		if r := strings.TrimSpace(string(b)); r != "" {
+			return r, nil
+		}
+	}
+	if _, err := os.Stat(filepath.Join(d.dataPath(), "PG_VERSION")); err == nil {
+		return legacyRole, nil
+	}
+	return role, os.WriteFile(path, []byte(role+"\n"), 0o600)
 }
 
 func (d *DB) Port() int { return int(d.port) }
@@ -134,7 +159,7 @@ func liveLock(dataPath string) error {
 	_ = f.Close()
 	pid, err := strconv.Atoi(strings.TrimSpace(line))
 	if err == nil && pid > 0 && processAlive(pid) {
-		return fmt.Errorf("postgres (pid %d) still runs on %s: is another fleetpocket running?", pid, dataPath)
+		return fmt.Errorf("postgres (pid %d) still runs on %s: is another fleet-code running?", pid, dataPath)
 	}
 	return nil
 }

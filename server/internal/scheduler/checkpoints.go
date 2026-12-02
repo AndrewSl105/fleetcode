@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/hosts"
-	"github.com/andrewsl105/fleetpocket/server/internal/runnermgr"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
-	"github.com/andrewsl105/fleetpocket/server/internal/workspace"
+	"github.com/andrewsl105/fleet-code/server/internal/hosts"
+	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/workspace"
 )
 
 // applyCheckpoints turns checkpoints on for the run when the owner enabled
@@ -62,8 +62,8 @@ func (s *Scheduler) recordCheckpoint(ctx context.Context, t *store.Task, runID i
 
 // needsForce: after a restore the branch may have been rewritten; then the
 // push needs --force-with-lease (the publisher refuses branches
-// Fleetpocket did not create). A delivered local branch is rewritten the same way
-// (a forced fetch of fp/...).
+// Fleet Code did not create). A delivered local branch is rewritten the same way
+// (a forced fetch of fc/...).
 func (s *Scheduler) needsForce(ctx context.Context, h hosts.Host, t *store.Task, branch string) (bool, error) {
 	if branch == "" || s.publisher() == nil && t.LocalBranch == nil {
 		return false, nil

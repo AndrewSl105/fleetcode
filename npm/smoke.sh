@@ -3,24 +3,24 @@
 # machine's binary, pack every npm package, install the tarballs into an empty
 # project and run what a user runs:
 #
-#   fleetpocket --version
-#   fleetpocket start --no-open        (FLEETPOCKET_RUNNER_FAKE=true)
-#   fleetpocket add <temp git repo>
+#   fleet-code --version
+#   fleet-code start --no-open        (FLEET_CODE_RUNNER_FAKE=true)
+#   fleet-code add <temp git repo>
 #   POST /api/v1/tasks, answer the question, wait for branch_ready
-#   the fp/... branch exists in the temp repo
-#   fleetpocket stop
+#   the fc/... branch exists in the temp repo
+#   fleet-code stop
 #
 # SMOKE_DOCKER=0 stops after --version and doctor (CI macOS runners have no
-# Docker). RUNNER_IMAGE defaults to fleetpocket-agent:dev (`docker build -t
-# fleetpocket-agent:dev agent`). Needs go, node/npm, git, curl and jq.
+# Docker). RUNNER_IMAGE defaults to fleet-code-agent:dev (`docker build -t
+# fleet-code-agent:dev agent`). Needs go, node/npm, git, curl and jq.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-work=$(mktemp -d "${TMPDIR:-/tmp}/fp-smoke.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/fc-smoke.XXXXXX")
 version=0.0.0-smoke
-export FP_DATA_DIR="$work/data"
-export RUNNER_IMAGE=${RUNNER_IMAGE:-fleetpocket-agent:dev}
-export FLEETPOCKET_RUNNER_FAKE=true
+export FC_DATA_DIR="$work/data"
+export RUNNER_IMAGE=${RUNNER_IMAGE:-fleet-code-agent:dev}
+export FLEET_CODE_RUNNER_FAKE=true
 log() { printf '\n== %s\n' "$*"; }
 
 cleanup() {
@@ -45,11 +45,11 @@ if [ ! -f "$root/server/internal/webui/dist/index.html" ]; then
   (cd "$root" && make embed-web)
 fi
 (cd "$root/server" && CGO_ENABLED=0 GOOS=$goos GOARCH=$goarch go build -tags embedweb -trimpath \
-  -ldflags "-s -w -X github.com/andrewsl105/fleetpocket/server/internal/config.Version=v$version" \
-  -o "$bins/fleetpocket-$key" ./cmd/fleetpocket-local)
+  -ldflags "-s -w -X github.com/andrewsl105/fleet-code/server/internal/config.Version=v$version" \
+  -o "$bins/fleet-code-$key" ./cmd/fleet-code-local)
 for k in darwin-arm64 darwin-x64 linux-x64 linux-arm64 win32-x64; do
   ext=; [ "$k" = win32-x64 ] && ext=.exe
-  [ -f "$bins/fleetpocket-$k$ext" ] || echo "stub" >"$bins/fleetpocket-$k$ext"
+  [ -f "$bins/fleet-code-$k$ext" ] || echo "stub" >"$bins/fleet-code-$k$ext"
 done
 
 # 2. Pack every package.
@@ -68,17 +68,17 @@ log "npm install"
 app="$work/app"
 mkdir -p "$app"
 (cd "$app" && npm init -y >/dev/null && npm install --no-audit --no-fund --loglevel=error \
-  "$tarballs/fleetpocket-$version.tgz" "$tarballs/fleetpocket-$key-$version.tgz")
-jm="$app/node_modules/.bin/fleetpocket"
+  "$tarballs/fleet-code-$version.tgz" "$tarballs/fleet-code-$key-$version.tgz")
+jm="$app/node_modules/.bin/fleet-code"
 
-log "fleetpocket --version"
+log "fleet-code --version"
 out=$("$jm" --version)
 echo "$out"
-[ "$out" = "fleetpocket v$version" ] || { echo "unexpected version: $out" >&2; exit 1; }
+[ "$out" = "fleet-code v$version" ] || { echo "unexpected version: $out" >&2; exit 1; }
 
 if [ "$(uname -s)" = Darwin ]; then
   # npm does not set the quarantine attribute, so Gatekeeper never asks.
-  bin="$app/node_modules/@fleetpocket/$key/bin/fleetpocket"
+  bin="$app/node_modules/@fleet-code/$key/bin/fleet-code"
   if xattr "$bin" 2>/dev/null | grep -q com.apple.quarantine; then
     echo "the npm-installed binary is quarantined" >&2; exit 1
   fi
@@ -92,7 +92,7 @@ if [ "${SMOKE_DOCKER:-1}" = 0 ]; then
 fi
 
 # 4. Start, add a repository, run a task to branch_ready, stop.
-log "fleetpocket start --no-open"
+log "fleet-code start --no-open"
 "$jm" start --no-open >"$work/start.log" 2>&1 &
 for _ in $(seq 1 180); do
   if "$jm" status >/dev/null 2>&1; then break; fi
@@ -103,18 +103,18 @@ done
 repo="$work/repo"
 git init -q -b main "$repo"
 git -C "$repo" -c user.name=smoke -c user.email=smoke@example.com commit -q --allow-empty -m init
-log "fleetpocket add"
+log "fleet-code add"
 (cd "$work" && "$jm" add "$repo")
 
-cfg="$FP_DATA_DIR/config.json"
+cfg="$FC_DATA_DIR/config.json"
 port=$(jq -r .port "$cfg")
 token=$(jq -r .control_token "$cfg")
 base="http://127.0.0.1:$port"
 jar="$work/cookies"
-api() { curl -fsS -b "$jar" -H 'X-Requested-With: fleetpocket' -H 'Content-Type: application/json' "$@"; }
+api() { curl -fsS -b "$jar" -H 'X-Requested-With: fleet-code' -H 'Content-Type: application/json' "$@"; }
 
 # A browser session from a one-time login code.
-code=$(curl -fsS -X POST -H "Authorization: Bearer $token" -H 'X-Requested-With: fleetpocket' "$base/api/v1/local/login-code" | jq -r .code)
+code=$(curl -fsS -X POST -H "Authorization: Bearer $token" -H 'X-Requested-With: fleet-code' "$base/api/v1/local/login-code" | jq -r .code)
 curl -fsS -o /dev/null -c "$jar" "$base/auth/local?code=$code"
 
 project=$(api "$base/api/v1/projects" | jq -r --arg p "$(cd "$repo" && pwd -P)" \
@@ -142,9 +142,9 @@ done
 branch=$(api "$base/api/v1/tasks/$task" | jq -r .local_branch)
 log "delivered $branch"
 git -C "$repo" rev-parse --verify --quiet "refs/heads/$branch" >/dev/null || { echo "$branch not in the repository" >&2; exit 1; }
-case "$branch" in fp/*) ;; *) echo "unexpected branch name $branch" >&2; exit 1 ;; esac
+case "$branch" in fc/*) ;; *) echo "unexpected branch name $branch" >&2; exit 1 ;; esac
 [ "$(git -C "$repo" symbolic-ref --short HEAD)" = main ] || { echo "delivery changed the checked-out branch" >&2; exit 1; }
 
-log "fleetpocket stop"
+log "fleet-code stop"
 "$jm" stop
 echo "smoke passed"

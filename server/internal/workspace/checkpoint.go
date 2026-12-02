@@ -12,8 +12,8 @@ import (
 // workspace (it was cleaned up after WORKSPACE_RETENTION, or re-cloned).
 var ErrCheckpointGone = errors.New("checkpoint is no longer in the workspace")
 
-// ErrNotAgentBranch refuses a force push to a branch Fleetpocket did not create.
-var ErrNotAgentBranch = errors.New("not a branch Fleetpocket created")
+// ErrNotAgentBranch refuses a force push to a branch Fleet Code did not create.
+var ErrNotAgentBranch = errors.New("not a branch Fleet Code created")
 
 // IsAgentBranch reports whether branch is one Branch(taskID, …) creates:
 // "agent/<id>" or "agent/<id>-<slug>". Only those may be force-pushed.
@@ -22,17 +22,17 @@ func IsAgentBranch(taskID int64, branch string) bool {
 	return branch == p || strings.HasPrefix(branch, p+"-")
 }
 
-// checkpointCommit resolves ref (refs/fp/checkpoints/<run>/<n>) and checks
+// checkpointCommit resolves ref (refs/fc/checkpoints/<run>/<n>) and checks
 // it still points at sha. Checkpoints taken before the rename live under
 // refs/jm/checkpoints/, so that name is tried when the new one is missing.
 func (m *Manager) checkpointCommit(ctx context.Context, taskID int64, ref, sha string) error {
 	if !m.Exists(taskID) {
 		return ErrCheckpointGone
 	}
-	if !strings.HasPrefix(ref, "refs/fp/checkpoints/") && !strings.HasPrefix(ref, "refs/jm/checkpoints/") {
+	if !strings.HasPrefix(ref, "refs/fc/checkpoints/") && !strings.HasPrefix(ref, "refs/jm/checkpoints/") {
 		return fmt.Errorf("not a checkpoint ref: %s", ref)
 	}
-	for _, r := range []string{ref, strings.Replace(ref, "refs/fp/", "refs/jm/", 1)} {
+	for _, r := range []string{ref, strings.Replace(ref, "refs/fc/", "refs/jm/", 1)} {
 		out, err := git(ctx, m.Path(taskID), nil, "rev-parse", "--verify", "--quiet", r+"^{commit}")
 		if err == nil && strings.TrimSpace(out) == sha {
 			return nil
@@ -61,7 +61,7 @@ func (m *Manager) CheckpointDiff(ctx context.Context, taskID int64, ref, sha str
 // taken on (its parent) and puts the checkpoint's tree in the index and the
 // working tree, uncommitted: the next run's commit records it, so the
 // checkpoint commit never becomes part of the branch. Untracked files are
-// removed; ignored ones (.fleetpocket/, dependencies) stay.
+// removed; ignored ones (.fleet-code/, dependencies) stay.
 func (m *Manager) RestoreCheckpoint(ctx context.Context, taskID int64, ref, sha string) error {
 	if err := m.checkpointCommit(ctx, taskID, ref, sha); err != nil {
 		return err
@@ -99,7 +99,7 @@ func (m *Manager) Diverged(ctx context.Context, taskID int64, branch string) (bo
 
 // ForcePush pushes HEAD to origin/<branch> with --force-with-lease, expecting
 // the remote to still be at what this workspace last pushed (its
-// remote-tracking ref). Only branches Fleetpocket created may be
+// remote-tracking ref). Only branches Fleet Code created may be
 // rewritten. It returns the replaced remote commit.
 func (m *Manager) ForcePush(ctx context.Context, taskID int64, repo Repo, branch string) (string, error) {
 	if !IsAgentBranch(taskID, branch) {

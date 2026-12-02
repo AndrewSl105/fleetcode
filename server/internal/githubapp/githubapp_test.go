@@ -21,14 +21,14 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/events"
-	"github.com/andrewsl105/fleetpocket/server/internal/hosts"
-	"github.com/andrewsl105/fleetpocket/server/internal/projects"
-	"github.com/andrewsl105/fleetpocket/server/internal/scheduler"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
-	"github.com/andrewsl105/fleetpocket/server/internal/testutil"
-	"github.com/andrewsl105/fleetpocket/server/internal/workspace"
+	"github.com/andrewsl105/fleet-code/server/internal/events"
+	"github.com/andrewsl105/fleet-code/server/internal/hosts"
+	"github.com/andrewsl105/fleet-code/server/internal/projects"
+	"github.com/andrewsl105/fleet-code/server/internal/scheduler"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/testutil"
+	"github.com/andrewsl105/fleet-code/server/internal/workspace"
 )
 
 // fakeGitHub records requests and answers the few endpoints we use.
@@ -198,7 +198,7 @@ func TestPublisherCreatesThenComments(t *testing.T) {
 		t.Fatal(err)
 	}
 	commit(t, ws.Path(7), "a.txt", "a\n")
-	p := &Publisher{App: app, TaskURL: func(id int64) string { return "https://fleetpocket.example.com/tasks/7" }}
+	p := &Publisher{App: app, TaskURL: func(id int64) string { return "https://fleet-code.example.com/tasks/7" }}
 	host := &hosts.Local{Workspace: ws}
 	task := &store.Task{ID: 7, Title: "Do X", Prompt: "Do X\nplease"}
 	res, err := p.Publish(ctx, scheduler.PublishInput{Host: host, Task: task, Repo: repo, Branch: "agent/7-x", Summary: "Did X", CostUSD: 0.5, Turns: 3})
@@ -402,7 +402,7 @@ func TestMerge(t *testing.T) {
 }
 
 // After a restore the publisher force-pushes with a lease and says so on the
-// PR; a branch Fleetpocket did not create is never rewritten.
+// PR; a branch Fleet Code did not create is never rewritten.
 func TestPublisherForcePushAfterRestore(t *testing.T) {
 	ctx := context.Background()
 	f, srv := newFakeGitHub(t)

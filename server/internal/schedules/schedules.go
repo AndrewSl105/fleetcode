@@ -15,12 +15,12 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/costs"
-	"github.com/andrewsl105/fleetpocket/server/internal/cron"
-	"github.com/andrewsl105/fleetpocket/server/internal/events"
-	"github.com/andrewsl105/fleetpocket/server/internal/loops"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/costs"
+	"github.com/andrewsl105/fleet-code/server/internal/cron"
+	"github.com/andrewsl105/fleet-code/server/internal/events"
+	"github.com/andrewsl105/fleet-code/server/internal/loops"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
 )
 
 // TickInterval is how often due schedules are checked.

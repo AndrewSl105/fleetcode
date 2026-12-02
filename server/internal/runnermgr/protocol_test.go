@@ -57,7 +57,7 @@ func TestParseCheckpointEvent(t *testing.T) {
 	if ev.N != 2 || ev.RefSHA != "abc" || ev.Turn != 5 || ev.SessionRef != "s/u" || ev.FilesChanged != 3 || ev.Reason != "turn" {
 		t.Fatalf("%+v", ev)
 	}
-	if got := CheckpointRef(12, 2); got != "refs/fp/checkpoints/12/2" {
+	if got := CheckpointRef(12, 2); got != "refs/fc/checkpoints/12/2" {
 		t.Fatal(got)
 	}
 }

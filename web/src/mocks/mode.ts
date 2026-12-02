@@ -2,7 +2,7 @@
 // `?mock=local` (or `local-demo`, `server`) stores the choice in localStorage
 // so it survives reloads; the default is the server mode.
 
-export const MOCK_MODE_KEY = 'fleetpocket.mock.mode'
+export const MOCK_MODE_KEY = 'fleet-code.mock.mode'
 
 export type MockMode = 'server' | 'local' | 'local-demo'
 

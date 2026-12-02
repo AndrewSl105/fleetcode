@@ -5,10 +5,10 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/egress"
-	"github.com/andrewsl105/fleetpocket/server/internal/mcpgateway"
-	"github.com/andrewsl105/fleetpocket/server/internal/secretbox"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/egress"
+	"github.com/andrewsl105/fleet-code/server/internal/mcpgateway"
+	"github.com/andrewsl105/fleet-code/server/internal/secretbox"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 // MCP servers and the egress allowlist (docs/API.md, "Integrations").

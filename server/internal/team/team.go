@@ -20,15 +20,15 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/auth"
-	"github.com/andrewsl105/fleetpocket/server/internal/config"
-	"github.com/andrewsl105/fleetpocket/server/internal/secretbox"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/auth"
+	"github.com/andrewsl105/fleet-code/server/internal/config"
+	"github.com/andrewsl105/fleet-code/server/internal/secretbox"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
 )
 
 var (
-	// ErrLocalMode: team endpoints in local mode (npx fleetpocket).
+	// ErrLocalMode: team endpoints in local mode (npx fleet-code).
 	ErrLocalMode = errors.New("teams are not available in local mode")
 	// ErrOff: a team endpoint while team mode is off.
 	ErrOff     = errors.New("team mode is off")

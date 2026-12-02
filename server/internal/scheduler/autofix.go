@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/autofix"
-	"github.com/andrewsl105/fleetpocket/server/internal/hosts"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/autofix"
+	"github.com/andrewsl105/fleet-code/server/internal/hosts"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
 )
 
 // The diff-guard question of a CI auto-fix attempt (docs/SPEC-server.md "CI
@@ -65,7 +65,7 @@ func (s *Scheduler) holdFix(ctx context.Context, t *store.Task, run *store.Run, 
 	for _, r := range reasons {
 		if strings.Contains(r, ".github/") {
 			// workspace.Validate never lets a change under .github/ through.
-			text += "\n\nFleetpocket never pushes changes under .github/, so this fix can only be discarded."
+			text += "\n\nFleet Code never pushes changes under .github/, so this fix can only be discarded."
 			options = []string{GuardDiscard}
 			break
 		}

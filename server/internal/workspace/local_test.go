@@ -222,13 +222,13 @@ func TestDeliverNeverTouchesTheOwnersTree(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if d.Branch != "fp/42-fix-login" || d.Commits != 1 || d.Updated || !strings.Contains(d.DiffStat, "1 file changed") {
+	if d.Branch != "fc/42-fix-login" || d.Commits != 1 || d.Updated || !strings.Contains(d.DiffStat, "1 file changed") {
 		t.Fatalf("%+v", d)
 	}
 	if snapshot(t, repo) != before {
 		t.Fatal("delivery changed HEAD, the index or the working tree")
 	}
-	if got := lgit(t, repo, "show", "fp/42-fix-login:src/new.txt"); got != "agent" {
+	if got := lgit(t, repo, "show", "fc/42-fix-login:src/new.txt"); got != "agent" {
 		t.Fatalf("branch content %q", got)
 	}
 
@@ -240,11 +240,11 @@ func TestDeliverNeverTouchesTheOwnersTree(t *testing.T) {
 	if n, _ := m.UnpushedCommits(ctx, 42, "main", "agent/42-fix"); n != 1 {
 		t.Fatalf("unpushed after a follow-up = %d", n)
 	}
-	d, err = m.Deliver(ctx, 42, repo, "main", "agent/42-fix", LocalBranch(42, "Fix login"), "fp/42-fix-login", false)
+	d, err = m.Deliver(ctx, 42, repo, "main", "agent/42-fix", LocalBranch(42, "Fix login"), "fc/42-fix-login", false)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if d.Branch != "fp/42-fix-login" || !d.Updated || d.Commits != 2 {
+	if d.Branch != "fc/42-fix-login" || !d.Updated || d.Commits != 2 {
 		t.Fatalf("%+v", d)
 	}
 	if snapshot(t, repo) != before {
@@ -255,23 +255,23 @@ func TestDeliverNeverTouchesTheOwnersTree(t *testing.T) {
 func TestDeliverBranchNameCollisions(t *testing.T) {
 	ctx := context.Background()
 	repo := newLocalRepo(t)
-	lgit(t, repo, "branch", "fp/7-x")
-	lgit(t, repo, "branch", "fp/7-x-2")
+	lgit(t, repo, "branch", "fc/7-x")
+	lgit(t, repo, "branch", "fc/7-x-2")
 	m := &Manager{Dir: t.TempDir()}
 	if err := m.Prepare(ctx, 7, Repo{LocalPath: repo, BaseBranch: "main"}, "agent/7-x"); err != nil {
 		t.Fatal(err)
 	}
 	agentCommit(t, m.Path(7), "a.txt", "a\n")
-	d, err := m.Deliver(ctx, 7, repo, "main", "agent/7-x", "fp/7-x", "", false)
-	if err != nil || d.Branch != "fp/7-x-3" {
+	d, err := m.Deliver(ctx, 7, repo, "main", "agent/7-x", "fc/7-x", "", false)
+	if err != nil || d.Branch != "fc/7-x-3" {
 		t.Fatalf("%+v %v", d, err)
 	}
 	// The owner checked the branch out: the next update goes to a new name.
-	lgit(t, repo, "checkout", "-q", "fp/7-x-3")
+	lgit(t, repo, "checkout", "-q", "fc/7-x-3")
 	before := snapshot(t, repo)
 	agentCommit(t, m.Path(7), "b.txt", "b\n")
-	d, err = m.Deliver(ctx, 7, repo, "main", "agent/7-x", "fp/7-x", "fp/7-x-3", false)
-	if err != nil || d.Branch != "fp/7-x-4" || d.Previous != "fp/7-x-3" || d.Updated {
+	d, err = m.Deliver(ctx, 7, repo, "main", "agent/7-x", "fc/7-x", "fc/7-x-3", false)
+	if err != nil || d.Branch != "fc/7-x-4" || d.Previous != "fc/7-x-3" || d.Updated {
 		t.Fatalf("%+v %v", d, err)
 	}
 	if snapshot(t, repo) != before {
@@ -279,17 +279,17 @@ func TestDeliverBranchNameCollisions(t *testing.T) {
 	}
 	// The owner committed on the delivered branch: not fast-forwardable.
 	lgit(t, repo, "checkout", "-q", "main")
-	lgit(t, repo, "checkout", "-q", "fp/7-x-4")
+	lgit(t, repo, "checkout", "-q", "fc/7-x-4")
 	lwrite(t, filepath.Join(repo, "owner.txt"), "o\n")
 	lgit(t, repo, "add", "owner.txt")
 	lgit(t, repo, "commit", "-q", "-m", "owner")
 	lgit(t, repo, "checkout", "-q", "main")
 	agentCommit(t, m.Path(7), "c.txt", "c\n")
-	d, err = m.Deliver(ctx, 7, repo, "main", "agent/7-x", "fp/7-x", "fp/7-x-4", false)
-	if err != nil || d.Branch != "fp/7-x-5" || d.Previous != "fp/7-x-4" {
+	d, err = m.Deliver(ctx, 7, repo, "main", "agent/7-x", "fc/7-x", "fc/7-x-4", false)
+	if err != nil || d.Branch != "fc/7-x-5" || d.Previous != "fc/7-x-4" {
 		t.Fatalf("%+v %v", d, err)
 	}
-	if lgit(t, repo, "log", "-1", "--format=%s", "fp/7-x-4") != "owner" {
+	if lgit(t, repo, "log", "-1", "--format=%s", "fc/7-x-4") != "owner" {
 		t.Fatal("the owner's commit was overwritten")
 	}
 }
@@ -416,10 +416,10 @@ func TestLocalRepoMissing(t *testing.T) {
 	if err := os.Rename(repo, moved); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := m.Deliver(ctx, 5, repo, "main", "agent/5", "fp/5", "", false); !errors.Is(err, ErrRepoMissing) {
+	if _, err := m.Deliver(ctx, 5, repo, "main", "agent/5", "fc/5", "", false); !errors.Is(err, ErrRepoMissing) {
 		t.Fatalf("deliver: %v", err)
 	}
-	if _, err := MergeLocal(ctx, repo, "fp/5"); !errors.Is(err, ErrRepoMissing) {
+	if _, err := MergeLocal(ctx, repo, "fc/5"); !errors.Is(err, ErrRepoMissing) {
 		t.Fatalf("merge: %v", err)
 	}
 	st, err := StatusLocal(ctx, repo)
@@ -434,14 +434,14 @@ func TestLocalRepoMissing(t *testing.T) {
 
 func TestGitHubFullName(t *testing.T) {
 	for in, want := range map[string]string{
-		"https://github.com/AndrewSl105/fleetpocket.git": "AndrewSl105/fleetpocket",
-		"https://github.com/o/r":                         "o/r",
-		"git@github.com:o/r.git":                         "o/r",
-		"ssh://git@github.com/o/r.git":                   "o/r",
-		"https://gitlab.com/o/r.git":                     "",
-		"/home/me/repo":                                  "",
-		"https://github.com/o":                           "",
-		"":                                               "",
+		"https://github.com/AndrewSl105/fleet-code.git": "AndrewSl105/fleet-code",
+		"https://github.com/o/r":                        "o/r",
+		"git@github.com:o/r.git":                        "o/r",
+		"ssh://git@github.com/o/r.git":                  "o/r",
+		"https://gitlab.com/o/r.git":                    "",
+		"/home/me/repo":                                 "",
+		"https://github.com/o":                          "",
+		"":                                              "",
 	} {
 		if got := GitHubFullName(in); got != want {
 			t.Errorf("%q: %q, want %q", in, got, want)

@@ -18,7 +18,7 @@ const skill = (slug: string) => ({
 });
 
 function repo(): string {
-  const dir = mkdtempSync(join(tmpdir(), "fp-skills-"));
+  const dir = mkdtempSync(join(tmpdir(), "fc-skills-"));
   const git = (...a: string[]) => execFileSync("git", a, { cwd: dir, stdio: "ignore" });
   git("init", "-q");
   writeFileSync(join(dir, "README.md"), "hi\n");
@@ -68,17 +68,17 @@ test("unsafe skill paths are not written", () => {
   assert.ok(!existsSync(join(ws, "escape.md")));
 });
 
-test("artifacts mode denies repository writes outside .fleetpocket/out", () => {
+test("artifacts mode denies repository writes outside .fleet-code/out", () => {
   const ws = "/workspace";
   const opts = { artifactsOnly: true };
   for (const tool of ["Write", "Edit", "MultiEdit", "NotebookEdit"]) {
     const d = checkTool(tool, { file_path: "src/main.go", notebook_path: "src/main.go" }, ws, opts);
     assert.equal(d.allow, false, tool);
-    if (!d.allow) assert.match(d.reason, /\.fleetpocket\/out/);
+    if (!d.allow) assert.match(d.reason, /\.fleet-code\/out/);
   }
-  assert.equal(checkTool("Write", { file_path: ".fleetpocket/out/er.mmd" }, ws, opts).allow, true);
-  assert.equal(checkTool("Write", { file_path: "/workspace/.fleetpocket/out/a/manifest.json" }, ws, opts).allow, true);
-  assert.equal(checkTool("Write", { file_path: ".fleetpocket/out/../../x" }, ws, opts).allow, false);
+  assert.equal(checkTool("Write", { file_path: ".fleet-code/out/er.mmd" }, ws, opts).allow, true);
+  assert.equal(checkTool("Write", { file_path: "/workspace/.fleet-code/out/a/manifest.json" }, ws, opts).allow, true);
+  assert.equal(checkTool("Write", { file_path: ".fleet-code/out/../../x" }, ws, opts).allow, false);
   assert.equal(checkTool("Write", { file_path: "src/main.go" }, ws).allow, true);
 });
 

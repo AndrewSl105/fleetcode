@@ -177,15 +177,15 @@ func StageOutcome(output, taskStatus string, artifacts int) string {
 // ---- Branches ----
 
 // PipelineBranch is created from the base branch when the pipeline starts.
-func PipelineBranch(id int64) string { return fmt.Sprintf("fp/pipe-%d", id) }
+func PipelineBranch(id int64) string { return fmt.Sprintf("fc/pipe-%d", id) }
 
 // StageBranch is where a build stage pushes.
-func StageBranch(id int64, key string) string { return fmt.Sprintf("fp/pipe-%d/%s", id, key) }
+func StageBranch(id int64, key string) string { return fmt.Sprintf("fc/pipe-%d/%s", id, key) }
 
 // BaseRef is the branch a stage's task starts from. Nothing writes the
 // pipeline branch before integrate, so builds and integrate start from the
 // base branch (the pipeline branch's starting point) and integrate creates
-// fp/pipe-<id> by pushing; review starts from it. PushBranch is where a
+// fc/pipe-<id> by pushing; review starts from it. PushBranch is where a
 // stage pushes ("" for stages that push nothing or open the final PR).
 func BaseRef(kind string, id int64, baseBranch string, fanOut bool) string {
 	if fanOut && kind == KindReview {
@@ -296,7 +296,7 @@ func IntegrateInstructions(id int64, order []string, check string) string {
 // ReviewInstructions: review the integrated diff against the plan.
 const ReviewInstructions = `You are the review stage. Use the reviewer subagent and the team's skills if present.
 Check the diff against plan.json (each subtask's done_when) and the request. Fix small issues yourself.
-Write .fleetpocket/out/review.md with your notes (list it in .fleetpocket/out/manifest.json). The pull request is opened for you.`
+Write .fleet-code/out/review.md with your notes (list it in .fleet-code/out/manifest.json). The pull request is opened for you.`
 
 // PRBody is the single PR's body: the plan summary, a checklist per
 // subtask, the review notes and the diagrams.

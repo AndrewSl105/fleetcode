@@ -12,20 +12,20 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/api"
-	"github.com/andrewsl105/fleetpocket/server/internal/app"
-	"github.com/andrewsl105/fleetpocket/server/internal/config"
-	"github.com/andrewsl105/fleetpocket/server/internal/pgembed"
-	"github.com/andrewsl105/fleetpocket/server/internal/runnermgr"
-	"github.com/andrewsl105/fleetpocket/server/internal/secretbox"
-	"github.com/andrewsl105/fleetpocket/server/internal/secrets"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/webui"
+	"github.com/andrewsl105/fleet-code/server/internal/api"
+	"github.com/andrewsl105/fleet-code/server/internal/app"
+	"github.com/andrewsl105/fleet-code/server/internal/config"
+	"github.com/andrewsl105/fleet-code/server/internal/pgembed"
+	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
+	"github.com/andrewsl105/fleet-code/server/internal/secretbox"
+	"github.com/andrewsl105/fleet-code/server/internal/secrets"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/webui"
 )
 
 const dockerMissing = `✕ Docker is not running.
 
-  Fleetpocket runs each task in a Docker container. Start Docker and try again.
+  Fleet Code runs each task in a Docker container. Start Docker and try again.
   No Docker yet? Install one of:
     Docker Desktop  https://www.docker.com/products/docker-desktop/
     OrbStack (Mac)  https://orbstack.dev/`
@@ -44,7 +44,7 @@ func runStart(args []string) error {
 	cwd, _ := os.Getwd()
 	startRepo := workTree(cwd)
 	if c := newControl(p); c != nil && c.ping() {
-		fmt.Fprintf(os.Stderr, "Fleetpocket is already running at %s\n", c.base)
+		fmt.Fprintf(os.Stderr, "Fleet Code is already running at %s\n", c.base)
 		next := ""
 		if startRepo != "" {
 			if a, err := addRepo(c, startRepo); err == nil {
@@ -70,7 +70,7 @@ func runStart(args []string) error {
 	cfg.HTTPAddr = fmt.Sprintf("127.0.0.1:%d", st.Port)
 	cfg.PublicBaseURL = fmt.Sprintf("http://127.0.0.1:%d", st.Port)
 
-	logf, err := os.OpenFile(filepath.Join(p.Logs(), "fleetpocket.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+	logf, err := os.OpenFile(filepath.Join(p.Logs(), "fleet-code.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
 	if err != nil {
 		return err
 	}
@@ -81,7 +81,7 @@ func runStart(args []string) error {
 	}
 	slog.SetDefault(slog.New(slog.NewJSONHandler(logw, &slog.HandlerOptions{Level: slog.LevelInfo})))
 
-	fmt.Fprintf(os.Stderr, "\n%s %s\n\n", bold("🚢 Fleetpocket"), dim(config.Version))
+	fmt.Fprintf(os.Stderr, "\n%s %s\n\n", bold("🚢 Fleet Code"), dim(config.Version))
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
@@ -99,7 +99,7 @@ func runStart(args []string) error {
 	}
 	docker := &runnermgr.Manager{Docker: dc}
 
-	// 2. Credentials: agent keys from the keychain (or env), as fleetpocket-node does.
+	// 2. Credentials: agent keys from the keychain (or env), as fleet-code-node does.
 	sec := secrets.New(cfg.DataDir)
 	fillAgentKeys(cfg, sec)
 	if err := ensureSecretsKey(cfg, sec); err != nil {
@@ -115,7 +115,7 @@ func runStart(args []string) error {
 	s = startStep(label)
 	db.Progress = s.progress
 	if err := s.finish(db.Start()); err != nil {
-		return fmt.Errorf("database: %w (details in %s)", err, filepath.Join(p.Logs(), "fleetpocket.log"))
+		return fmt.Errorf("database: %w (details in %s)", err, filepath.Join(p.Logs(), "fleet-code.log"))
 	}
 	defer func() { _ = db.Stop() }()
 	cfg.DatabaseURL = db.URL()
@@ -180,9 +180,9 @@ func runStart(args []string) error {
 			fmt.Fprintln(os.Stderr, dim("  (built without the embedweb tag: run the web app with `npm run dev` in web/)"))
 		}
 		if !f.noOpen && openBrowser(u) == nil {
-			fmt.Fprintln(os.Stderr, dim("  Opened your browser. Ctrl-C stops Fleetpocket."))
+			fmt.Fprintln(os.Stderr, dim("  Opened your browser. Ctrl-C stops Fleet Code."))
 		} else {
-			fmt.Fprintf(os.Stderr, "  Log in: %s %s\n", u, dim("(valid 60 s; `fleetpocket open` makes a new one)"))
+			fmt.Fprintf(os.Stderr, "  Log in: %s %s\n", u, dim("(valid 60 s; `fleet-code open` makes a new one)"))
 		}
 	}
 	opts.Stopping = func(ctx context.Context, _ *store.Store) {
@@ -205,7 +205,7 @@ func runStart(args []string) error {
 }
 
 // fillAgentKeys takes agent credentials the environment did not set from the
-// keychain (ours or fleetpocket-node's) or the fallback file.
+// keychain (ours or fleet-code-node's) or the fallback file.
 func fillAgentKeys(cfg *config.Config, sec *secrets.Store) {
 	for _, k := range []struct {
 		dst  *string

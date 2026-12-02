@@ -190,10 +190,10 @@ func TestBrowseStaysInHome(t *testing.T) {
 
 func TestProjectID(t *testing.T) {
 	for in, want := range map[string]string{
-		"my app":       "my-app",
-		"Fleet_Pocket": "fleet-pocket",
-		"Café":         "cafe",
-		"Додати":       "repo",
+		"my app":     "my-app",
+		"Fleet_Code": "fleet-code",
+		"Café":       "cafe",
+		"Додати":     "repo",
 		"a-very-long-folder-name-that-keeps-going-and-going": "a-very-long-folder-name-that-keeps",
 	} {
 		if got := ProjectID(in); got != want {

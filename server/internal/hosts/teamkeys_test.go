@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/runnermgr"
-	"github.com/andrewsl105/fleetpocket/server/internal/workspace"
+	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
+	"github.com/andrewsl105/fleet-code/server/internal/workspace"
 )
 
 // Team mode: a run's resolved key replaces the host's env keys entirely,

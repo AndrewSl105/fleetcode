@@ -5,8 +5,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/config"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/config"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 func TestSubagentDefaults(t *testing.T) {

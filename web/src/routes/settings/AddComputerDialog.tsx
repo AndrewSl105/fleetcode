@@ -12,7 +12,7 @@ import { t } from '@/i18n/en'
 
 const w = t.computers.wizard
 
-/** fleetpocket-node setup answers here while it waits (server/cmd/fleetpocket-node/setup.go). */
+/** fleet-code-node setup answers here while it waits (server/cmd/fleet-code-node/setup.go). */
 export const LOCAL_PAIR_URL = 'http://127.0.0.1:47641/pairing'
 
 type Local = { code: string; hostname: string; platform: string }

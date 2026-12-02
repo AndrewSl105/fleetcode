@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
-	"github.com/andrewsl105/fleetpocket/server/internal/workspace"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/workspace"
 )
 
 func ownerGit(t *testing.T, dir string, args ...string) string {
@@ -67,7 +67,7 @@ func (e *env) lastPayload(id int64, typ string) map[string]any {
 }
 
 // A task on a local repository: copy with the uncommitted changes, run,
-// deliver fp/<id>-<slug> without touching the owner's tree, follow up
+// deliver fc/<id>-<slug> without touching the owner's tree, follow up
 // (fast-forward), refuse to merge into a dirty tree, then merge.
 func TestLocalRepoTaskToBranchReadyAndMerge(t *testing.T) {
 	e := newEnv(t, time.Minute, nil)
@@ -89,7 +89,7 @@ func TestLocalRepoTaskToBranchReadyAndMerge(t *testing.T) {
 	}
 	e.answerOpen(v.ID, "hello")
 	done := e.waitStatus(v.ID, tasks.BranchReady, time.Minute)
-	want := "fp/" + itoa(v.ID) + "-say-hello"
+	want := "fc/" + itoa(v.ID) + "-say-hello"
 	if done.LocalBranch == nil || *done.LocalBranch != want {
 		t.Fatalf("local branch %v, want %s", done.LocalBranch, want)
 	}
@@ -109,7 +109,7 @@ func TestLocalRepoTaskToBranchReadyAndMerge(t *testing.T) {
 		t.Fatalf("branch_ready payload %v", p)
 	}
 
-	// A follow-up continues the task branch and fast-forwards fp/....
+	// A follow-up continues the task branch and fast-forwards fc/....
 	if _, err := e.svc.Message(ctx, v.ID, "And add a footer", nil); err != nil {
 		t.Fatal(err)
 	}

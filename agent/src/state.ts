@@ -1,11 +1,11 @@
-// Per-task agent state lives on the volume Fleetpocket mounts at ~/.claude, so
+// Per-task agent state lives on the volume Fleet Code mounts at ~/.claude, so
 // a session can resume in a new container. Codex and Cursor keep theirs in
 // subfolders of it (CODEX_HOME, and ~/.cursor, a symlink in the image).
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-export const STATE_DIR = process.env.FLEETPOCKET_STATE_DIR ?? join(homedir(), ".claude");
+export const STATE_DIR = process.env.FLEET_CODE_STATE_DIR ?? join(homedir(), ".claude");
 
 export function stateSubdir(name: string): string {
   const dir = join(STATE_DIR, name);

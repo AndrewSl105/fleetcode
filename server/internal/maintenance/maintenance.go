@@ -7,8 +7,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
 )
 
 // Host is the part of a task's host (hosts.Host) cleanup needs.

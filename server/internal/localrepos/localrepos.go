@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/workspace"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/workspace"
 )
 
 // Scan limits (SPEC-server "Repository sources").
@@ -74,7 +74,7 @@ type Service struct {
 	Start string
 	// Roots override DefaultRoots (tests).
 	Roots []string
-	// DataDir is the Fleetpocket data directory, which cannot be added.
+	// DataDir is the Fleet Code data directory, which cannot be added.
 	DataDir string
 	// CreateProject makes the project for a new repository (projects.Service).
 	CreateProject func(ctx context.Context, id, name string) (*store.Project, error)

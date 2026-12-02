@@ -15,8 +15,8 @@ import (
 
 	"github.com/mymmrac/telego"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/attachments"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/attachments"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 type Transcriber interface {

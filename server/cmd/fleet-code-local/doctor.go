@@ -12,11 +12,11 @@ import (
 
 	"github.com/moby/moby/client"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/config"
-	"github.com/andrewsl105/fleetpocket/server/internal/localrepos"
-	"github.com/andrewsl105/fleetpocket/server/internal/pgembed"
-	"github.com/andrewsl105/fleetpocket/server/internal/runnermgr"
-	"github.com/andrewsl105/fleetpocket/server/internal/secrets"
+	"github.com/andrewsl105/fleet-code/server/internal/config"
+	"github.com/andrewsl105/fleet-code/server/internal/localrepos"
+	"github.com/andrewsl105/fleet-code/server/internal/pgembed"
+	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
+	"github.com/andrewsl105/fleet-code/server/internal/secrets"
 )
 
 type check struct {
@@ -69,7 +69,7 @@ func runDoctor(args []string) error {
 	if dockerOK {
 		m := &runnermgr.Manager{Docker: dc}
 		err := m.HasImage(ctx, cfg.RunnerImage)
-		add(check{name: "Agent image", ok: err == nil, info: cfg.RunnerImage, fix: "`fleetpocket start` pulls it, or: docker pull " + cfg.RunnerImage})
+		add(check{name: "Agent image", ok: err == nil, info: cfg.RunnerImage, fix: "`fleet-code start` pulls it, or: docker pull " + cfg.RunnerImage})
 	}
 
 	// Postgres
@@ -79,7 +79,7 @@ func runDoctor(args []string) error {
 	case db.NeedsDownload():
 		add(check{name: "Postgres", ok: true, info: "not downloaded yet (first start downloads ~25 MB)"})
 	case pgErr != nil:
-		add(check{name: "Postgres", ok: isRunning(p), info: pgErr.Error(), fix: "stop the other instance (`fleetpocket stop`)"})
+		add(check{name: "Postgres", ok: isRunning(p), info: pgErr.Error(), fix: "stop the other instance (`fleet-code stop`)"})
 	default:
 		add(check{name: "Postgres", ok: true, info: "binaries cached in " + p.DB()})
 	}
@@ -98,7 +98,7 @@ func runDoctor(args []string) error {
 		found, _ := lr.Suggestions(ctx)
 		info := fmt.Sprintf("%d git repositories found in your code folders", len(found))
 		if len(found) == 0 {
-			info = "none found in ~/code, ~/Projects, ~/dev, ~/src, ~/repos… (pick any folder in the web app, or `fleetpocket add <path>`)"
+			info = "none found in ~/code, ~/Projects, ~/dev, ~/src, ~/repos… (pick any folder in the web app, or `fleet-code add <path>`)"
 		}
 		add(check{name: "Local repos", ok: true, info: info})
 	}
@@ -136,7 +136,7 @@ func runDoctor(args []string) error {
 			_ = l.Close()
 			add(check{name: "Port", ok: true, info: fmt.Sprintf("127.0.0.1:%d free", st.Port)})
 		case isRunning(p):
-			add(check{name: "Port", ok: true, info: fmt.Sprintf("127.0.0.1:%d used by Fleetpocket", st.Port)})
+			add(check{name: "Port", ok: true, info: fmt.Sprintf("127.0.0.1:%d used by Fleet Code", st.Port)})
 		default:
 			add(check{name: "Port", fix: fmt.Sprintf("127.0.0.1:%d is taken: start with --port N", st.Port)})
 		}

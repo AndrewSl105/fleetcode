@@ -1,0 +1,18 @@
+{
+  "name": "fleet-code",
+  "version": "0.0.0",
+  "description": "Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/AndrewSl105/fleet-code.git", "directory": "npm/fleet-code" },
+  "bin": { "fleet-code": "bin/fleet-code.js" },
+  "files": ["bin/fleet-code.js", "checksums.txt"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/*.test.js" },
+  "optionalDependencies": {
+    "@fleet-code/darwin-arm64": "0.0.0",
+    "@fleet-code/darwin-x64": "0.0.0",
+    "@fleet-code/linux-x64": "0.0.0",
+    "@fleet-code/linux-arm64": "0.0.0",
+    "@fleet-code/win32-x64": "0.0.0"
+  }
+}

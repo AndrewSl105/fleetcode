@@ -1,6 +1,6 @@
 # Development
 
-Local setup for working on Fleetpocket. Back to the [README](../README.md).
+Local setup for working on Fleet Code. Back to the [README](../README.md).
 
 
 Requirements: Go 1.27+, Node 24, Docker, git, gitleaks (`brew install gitleaks`), golangci-lint 2.14.
@@ -21,11 +21,11 @@ ADMIN_TOTP_SECRET=<secret>
 make dev         # server + postgres + docker-proxy (fake agent) in Docker, then Vite on :5173
 ```
 
-Open `http://localhost:5173` and log in with the password and a code from your authenticator. The dev stack has no Claude (`FLEETPOCKET_RUNNER_FAKE`), no GitHub App and no Telegram bot: every run asks "Which greeting should I write?" (hello/hi), writes `FLEETPOCKET_FAKE.md`, commits locally and finishes. Without a GitHub App, add a public repository to a project through the API (see [server/README.md](../server/README.md#local-development)). Ports: `make dev FLEETPOCKET_DEV_PORT=8081 WEB_PORT=5174` when 8080 or 5173 are taken. `make dev-down` stops the stack.
+Open `http://localhost:5173` and log in with the password and a code from your authenticator. The dev stack has no Claude (`FLEET_CODE_RUNNER_FAKE`), no GitHub App and no Telegram bot: every run asks "Which greeting should I write?" (hello/hi), writes `FLEET_CODE_FAKE.md`, commits locally and finishes. Without a GitHub App, add a public repository to a project through the API (see [server/README.md](../server/README.md#local-development)). Ports: `make dev FLEET_CODE_DEV_PORT=8081 WEB_PORT=5174` when 8080 or 5173 are taken. `make dev-down` stops the stack.
 
 | Command | What it does |
 |---|---|
-| `make test` | `go test -p 1` (database and Docker integration tests need `make test-db` once, or `FLEETPOCKET_TEST_DATABASE_URL`), agent tests, web unit tests |
+| `make test` | `go test -p 1` (database and Docker integration tests need `make test-db` once, or `FLEET_CODE_TEST_DATABASE_URL`), agent tests, web unit tests |
 | `make lint` | `go vet` + golangci-lint, agent typecheck, web schema check + typecheck + ESLint |
 | `make build` | production images, tagged `:dev` |
 | `make gen-api` | regenerate `web/src/api/schema.ts` from `docs/openapi.yaml` |
@@ -35,14 +35,14 @@ Open `http://localhost:5173` and log in with the password and a code from your a
 
 Every API change goes into `docs/openapi.yaml` and `docs/API.md` in the same commit as the code, with `make gen-api`.
 
-## Local mode binary (`fleetpocket`)
+## Local mode binary (`fleet-code`)
 
 | | |
 |---|---|
-| `cd server && go run ./cmd/fleetpocket-local --no-open --verbose` | local mode without the embedded UI (run `npm run dev` in `web/` for the UI) |
-| `make fleetpocket` | `bin/fleetpocket` with `web/dist` embedded (`embedweb` tag, `CGO_ENABLED=0`) |
-| `make fleetpocket-all FP_VERSION=v1.2.3` | the five release targets in `bin/` |
-| `make npm-pack FP_VERSION=v1.2.3` | npm packages in `npm/dist` (`node npm/build.mjs`) |
+| `cd server && go run ./cmd/fleet-code-local --no-open --verbose` | local mode without the embedded UI (run `npm run dev` in `web/` for the UI) |
+| `make fleet-code` | `bin/fleet-code` with `web/dist` embedded (`embedweb` tag, `CGO_ENABLED=0`) |
+| `make fleet-code-all FC_VERSION=v1.2.3` | the five release targets in `bin/` |
+| `make npm-pack FC_VERSION=v1.2.3` | npm packages in `npm/dist` (`node npm/build.mjs`) |
 | `make test-npm` | launcher tests (`node --test`) |
 
-Use `--data-dir /tmp/jm` (or `FP_DATA_DIR`) to keep a dev instance apart from your real one. `FLEETPOCKET_TEST_EMBEDDED_PG=1 go test ./internal/pgembed/` downloads Postgres and tests start/stop and the stale lock. See [LOCAL.md](LOCAL.md).
+Use `--data-dir /tmp/jm` (or `FC_DATA_DIR`) to keep a dev instance apart from your real one. `FLEET_CODE_TEST_EMBEDDED_PG=1 go test ./internal/pgembed/` downloads Postgres and tests start/stop and the stale lock. See [LOCAL.md](LOCAL.md).

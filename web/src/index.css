@@ -399,16 +399,16 @@ h1.fm-strip {
 }
 
 /* Indeterminate progress: blue light sliding along a hairline. */
-.fp-progress {
+.fc-progress {
   width: 40%;
   background: linear-gradient(90deg, transparent, var(--navy-2), transparent);
-  animation: fp-progress 1.4s linear infinite;
+  animation: fc-progress 1.4s linear infinite;
 }
 /* Determinate progress, width set inline. */
-.fp-chunks {
+.fc-chunks {
   background: var(--navy);
 }
-@keyframes fp-progress {
+@keyframes fc-progress {
   from {
     transform: translateX(-100%);
   }

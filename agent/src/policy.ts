@@ -17,7 +17,7 @@ const WRITE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
 const READ_TOOLS = new Set(["Read", "Grep", "Glob", "NotebookRead"]);
 
 export interface PolicyOptions {
-  // Artifacts mode: file tools may only write under .fleetpocket/out/.
+  // Artifacts mode: file tools may only write under .fleet-code/out/.
   artifactsOnly?: boolean;
   // Pipeline build subtasks: file tools may only write paths matching these
   // repository-relative globs (absent or empty: no restriction).
@@ -62,9 +62,9 @@ const environReason = "Reading process environments (/proc/*/environ) is not all
 const githubReason = (p: string) =>
   `Changes under .github/ are not allowed (${p}). CI configuration is managed by the repository owner; describe the change you would make in your summary instead.`;
 
-// In artifacts mode the deliverables are files under .fleetpocket/out/; the
+// In artifacts mode the deliverables are files under .fleet-code/out/; the
 // repository stays untouched (the server discards any change anyway).
-export const OUT_DIR = ".fleetpocket/out";
+export const OUT_DIR = ".fleet-code/out";
 const artifactsReason = (p: string) =>
   `This task produces diagrams, not code changes: write deliverables only under ${OUT_DIR}/ (${p} is outside it). Do not modify repository files.`;
 
@@ -227,8 +227,8 @@ function checkSegment(toks: string[]): PolicyDecision {
   if (isGit(cmd)) {
     const g = gitSubcommand(toks, cmdIdx);
     if (!g) return ALLOW;
-    if (g.sub === "push") return deny("git push is not allowed. Commit locally; Fleetpocket pushes the branch and opens the PR after the session.");
-    if (g.sub === "remote") return deny("git remote is not allowed. The repository remote is managed by Fleetpocket.");
+    if (g.sub === "push") return deny("git push is not allowed. Commit locally; Fleet Code pushes the branch and opens the PR after the session.");
+    if (g.sub === "remote") return deny("git remote is not allowed. The repository remote is managed by Fleet Code.");
     if (g.sub === "credential" || g.sub.startsWith("credential-")) return deny("git credential commands are not allowed.");
     if (g.sub === "config" && g.rest.some((r) => r === "--global" || r === "--system")) {
       return deny("git config --global/--system is not allowed. Use repository-local settings if needed.");

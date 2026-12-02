@@ -154,7 +154,7 @@ func (p *Proxy) dial(ctx context.Context, host, port string) (net.Conn, error) {
 func (p *Proxy) deny(w http.ResponseWriter, host string, err error) {
 	if errors.Is(err, errDenied) {
 		p.report(host)
-		http.Error(w, "blocked by Fleetpocket: "+host+" is "+errDenied.Error(), http.StatusForbidden)
+		http.Error(w, "blocked by Fleet Code: "+host+" is "+errDenied.Error(), http.StatusForbidden)
 		return
 	}
 	http.Error(w, err.Error(), http.StatusBadGateway)

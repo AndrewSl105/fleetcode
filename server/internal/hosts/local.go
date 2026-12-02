@@ -10,9 +10,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/artifacts"
-	"github.com/andrewsl105/fleetpocket/server/internal/runnermgr"
-	"github.com/andrewsl105/fleetpocket/server/internal/workspace"
+	"github.com/andrewsl105/fleet-code/server/internal/artifacts"
+	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
+	"github.com/andrewsl105/fleet-code/server/internal/workspace"
 )
 
 // Local runs tasks with this machine's Docker and workspace folder: the
@@ -99,7 +99,7 @@ func (l *Local) RemoveWorkspace(_ context.Context, taskID int64) error {
 }
 
 func (l *Local) EventLog(_ context.Context, taskID int64, afterSeq int64) ([][]byte, error) {
-	f, err := os.Open(filepath.Join(l.Workspace.Path(taskID), ".fleetpocket", "events.jsonl"))
+	f, err := os.Open(filepath.Join(l.Workspace.Path(taskID), ".fleet-code", "events.jsonl"))
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
 	}

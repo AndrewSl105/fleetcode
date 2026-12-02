@@ -1,7 +1,7 @@
 // Package egress is the allowlist egress proxy of projects in allowlist mode
 // (docs/SPEC-server.md "Egress allowlist"): the runner's task network is
 // internal, and its only way out is this proxy, a sidecar running
-// `fleetpocket egress-proxy`, which allows CONNECT and plain HTTP to listed
+// `fleet-code egress-proxy`, which allows CONNECT and plain HTTP to listed
 // hosts and reports the rest to the server.
 package egress
 

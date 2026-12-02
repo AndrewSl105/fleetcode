@@ -4,25 +4,25 @@ package api
 import (
 	"context"
 	"errors"
-	"github.com/andrewsl105/fleetpocket/server/internal/localrepos"
+	"github.com/andrewsl105/fleet-code/server/internal/localrepos"
 	"net/http"
 	"time"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/attachments"
-	"github.com/andrewsl105/fleetpocket/server/internal/auth"
-	"github.com/andrewsl105/fleetpocket/server/internal/config"
-	"github.com/andrewsl105/fleetpocket/server/internal/events"
-	"github.com/andrewsl105/fleetpocket/server/internal/ideas"
-	"github.com/andrewsl105/fleetpocket/server/internal/mcpgateway"
-	"github.com/andrewsl105/fleetpocket/server/internal/nodes"
-	"github.com/andrewsl105/fleetpocket/server/internal/pipelinerun"
-	"github.com/andrewsl105/fleetpocket/server/internal/projects"
-	"github.com/andrewsl105/fleetpocket/server/internal/schedules"
-	"github.com/andrewsl105/fleetpocket/server/internal/setup"
-	"github.com/andrewsl105/fleetpocket/server/internal/skills"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
-	"github.com/andrewsl105/fleetpocket/server/internal/team"
+	"github.com/andrewsl105/fleet-code/server/internal/attachments"
+	"github.com/andrewsl105/fleet-code/server/internal/auth"
+	"github.com/andrewsl105/fleet-code/server/internal/config"
+	"github.com/andrewsl105/fleet-code/server/internal/events"
+	"github.com/andrewsl105/fleet-code/server/internal/ideas"
+	"github.com/andrewsl105/fleet-code/server/internal/mcpgateway"
+	"github.com/andrewsl105/fleet-code/server/internal/nodes"
+	"github.com/andrewsl105/fleet-code/server/internal/pipelinerun"
+	"github.com/andrewsl105/fleet-code/server/internal/projects"
+	"github.com/andrewsl105/fleet-code/server/internal/schedules"
+	"github.com/andrewsl105/fleet-code/server/internal/setup"
+	"github.com/andrewsl105/fleet-code/server/internal/skills"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/team"
 )
 
 var errGitHubDisabled = errors.New("GitHub App is not configured")
@@ -247,7 +247,7 @@ func (s *Server) Handler() http.Handler {
 		route("DELETE /api/v1/nodes/{id}", PolicyWrite, s.deleteNode)
 		route("POST /api/v1/nodes/pair", PolicyWrite, s.approvePairing)
 		route("GET /api/v1/nodes/pair/{code}", PolicyWrite, s.lookupPairing)
-		// fleetpocket-node setup: no session (see nodes/pairing.go).
+		// fleet-code-node setup: no session (see nodes/pairing.go).
 		mux.HandleFunc("POST /api/v1/node/pair", s.startPairing)
 		mux.HandleFunc("GET /api/v1/node/pair/{id}", s.pollPairing)
 		mux.HandleFunc("GET /api/v1/node/install", s.installScript)

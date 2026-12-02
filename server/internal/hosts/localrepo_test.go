@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/workspace"
+	"github.com/andrewsl105/fleet-code/server/internal/workspace"
 )
 
 // Local repositories live on the server's disk: a node refuses every call
@@ -19,13 +19,13 @@ func TestRemoteRefusesLocalRepositories(t *testing.T) {
 	if _, err := r.DeliverLocal(ctx, 1, LocalDelivery{Path: "/home/me/app"}); !errors.Is(err, ErrLocalRepoOnNode) {
 		t.Fatalf("deliver: %v", err)
 	}
-	if _, err := r.MergeLocal(ctx, "/home/me/app", "fp/1"); !errors.Is(err, ErrLocalRepoOnNode) {
+	if _, err := r.MergeLocal(ctx, "/home/me/app", "fc/1"); !errors.Is(err, ErrLocalRepoOnNode) {
 		t.Fatalf("merge: %v", err)
 	}
-	if err := r.CheckoutLocal(ctx, "/home/me/app", "fp/1"); !errors.Is(err, ErrLocalRepoOnNode) {
+	if err := r.CheckoutLocal(ctx, "/home/me/app", "fc/1"); !errors.Is(err, ErrLocalRepoOnNode) {
 		t.Fatalf("checkout: %v", err)
 	}
-	if err := r.DiscardLocal(ctx, "/home/me/app", "fp/1"); !errors.Is(err, ErrLocalRepoOnNode) {
+	if err := r.DiscardLocal(ctx, "/home/me/app", "fc/1"); !errors.Is(err, ErrLocalRepoOnNode) {
 		t.Fatalf("discard: %v", err)
 	}
 }

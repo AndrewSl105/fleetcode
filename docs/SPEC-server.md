@@ -1,29 +1,29 @@
-# Fleetpocket — build prompt for Claude Code
+# Fleet Code — build prompt for Claude Code
 
 2026-10-14 ·
 
 ## 0. Modes
 
-`MODE=server` (default) is everything below. `MODE=local` is the `fleetpocket` CLI on one user's computer ([LOCAL.md](LOCAL.md)): the same service and scheduler with `hosts.Local`, plus an embedded Postgres and web UI, loopback-only binding, a one-time login link instead of password + TOTP, and computed settings in the data directory. The agent-container properties of sections 3 and 5 are identical in both modes. Local mode adds local repositories as its default (section 3, "Repository sources") and an optional GitHub connection with the owner's own token. Details: DECISIONS.md, Server.
+`MODE=server` (default) is everything below. `MODE=local` is the `fleet-code` CLI on one user's computer ([LOCAL.md](LOCAL.md)): the same service and scheduler with `hosts.Local`, plus an embedded Postgres and web UI, loopback-only binding, a one-time login link instead of password + TOTP, and computed settings in the data directory. The agent-container properties of sections 3 and 5 are identical in both modes. Local mode adds local repositories as its default (section 3, "Repository sources") and an optional GitHub connection with the owner's own token. Details: DECISIONS.md, Server.
 
 ## 1. Context and goal
 
-Build **Fleetpocket**: a small, self-hosted Go service that runs Claude Code sessions in isolated Docker containers against my GitHub repositories and turns the result into a pull request. It is a personal tool with exactly one user (me), and it must work for any repository, not one specific project.
+Build **Fleet Code**: a small, self-hosted Go service that runs Claude Code sessions in isolated Docker containers against my GitHub repositories and turns the result into a pull request. It is a personal tool with exactly one user (me), and it must work for any repository, not one specific project.
 
-**How to use this document.** Put it in the new repo as `docs/SPEC.md` and tell Claude Code: "Read docs/SPEC.md and implement Fleetpocket phase by phase as described in section 10. Stop after each phase and report." Everything below is written as instructions to the implementing agent.
+**How to use this document.** Put it in the new repo as `docs/SPEC.md` and tell Claude Code: "Read docs/SPEC.md and implement Fleet Code phase by phase as described in section 10. Stop after each phase and report." Everything below is written as instructions to the implementing agent.
 
-**Who calls Fleetpocket.**
+**Who calls Fleet Code.**
 
 - A Telegram bot that lives inside this Go service.
-- A separate web frontend that also runs as a Telegram Mini App. It lives in another repo and only talks to this service's REST API and WebSocket. Fleetpocket serves no HTML.
+- A separate web frontend that also runs as a Telegram Mini App. It lives in another repo and only talks to this service's REST API and WebSocket. Fleet Code serves no HTML.
 
-**What a task looks like from my side.** I write "Add CSV export to Tables" for project `vatary`. Fleetpocket clones the repo, starts an isolated Claude Code session, streams progress to Telegram and the web, lets me answer Claude's questions, and opens a PR into `dev`. I review and merge it myself.
+**What a task looks like from my side.** I write "Add CSV export to Tables" for project `vatary`. Fleet Code clones the repo, starts an isolated Claude Code session, streams progress to Telegram and the web, lets me answer Claude's questions, and opens a PR into `dev`. I review and merge it myself.
 
 **Target server.** A dedicated VPS (Contabo, 4 vCPU, 8 GB RAM, 100 GB SSD, Ubuntu 24.04, Docker 29). Nothing else runs on it. It sits behind the provider's firewall with only ports 22, 80 and 443 open.
 
 ## 2. Scope, non-goals and repo layout
 
-One repo, `fleetpocket-server`, holds the Go backend and the TypeScript runner, because the stdin/stdout protocol ties them together and they change together.
+One repo, `fleet-code-server`, holds the Go backend and the TypeScript runner, because the stdin/stdout protocol ties them together and they change together.
 
 **In scope for v1**
 
@@ -49,8 +49,8 @@ One repo, `fleetpocket-server`, holds the Go backend and the TypeScript runner, 
 **Repo layout**
 
 ```
-fleetpocket-server/
-├── cmd/fleetpocket/      # main.go: wires everything, starts HTTP + bot + scheduler
+fleet-code-server/
+├── cmd/fleet-code/      # main.go: wires everything, starts HTTP + bot + scheduler
 ├── internal/
 │   ├── config/             # env parsing and defaults
 │   ├── store/              # pgx queries, migrations (embedded)
@@ -76,15 +76,15 @@ fleetpocket-server/
 The backend owns every credential and every side effect; the runner only sees a folder and a prompt. This split is the core security property: a compromised or confused Claude session cannot push code, read other repos, or touch Docker.
 
 ```
-Only Fleetpocket touches GitHub and Docker; the runner sees a folder
+Only Fleet Code touches GitHub and Docker; the runner sees a folder
 
  ┌──────────────┐      ┌─────────────────────────────┐  tokens   ┌──────────────────────────┐
- │ Telegram bot │─────▶│      Fleetpocket (Go)       │──────────▶│ GitHub                   │
+ │ Telegram bot │─────▶│      Fleet Code (Go)       │──────────▶│ GitHub                   │
  │ (owner only) │      │ REST, WebSocket, TG bot     │           │ clone, push, PR, webhooks│
  └──────────────┘      │ Scheduler, state machine    │           └──────────────────────────┘
  ┌──────────────┐      │ GitHub App key, Claude token│  stdin / stdout
  │Web / Mini App│─────▶│ Events: persist, fan-out    │◀─────────────────────┐
- │ (separate)   │      └──────┬───────────────┬──────┘   ┌ fleetpocket-task-N ──┐
+ │ (separate)   │      └──────┬───────────────┬──────┘   ┌ fleet-code-task-N ──┐
  └──────────────┘             ▼               ▼          │ ┌──────────────────┐ │
                         ┌──────────┐   ┌──────────────┐  │ │ Runner           │ │
                         │ Postgres │   │ docker-proxy │──┼▶│ Claude Code,     │ │
@@ -97,27 +97,27 @@ Only Fleetpocket touches GitHub and Docker; the runner sees a folder
                                                          └──────────────────────┘
 ```
 
-Clients reach only Fleetpocket; Fleetpocket alone holds credentials and starts containers through the filtered Docker proxy; each runner lives in its own task network with its sidecars.
+Clients reach only Fleet Code; Fleet Code alone holds credentials and starts containers through the filtered Docker proxy; each runner lives in its own task network with its sidecars.
 
 **Containers**
 
 | Container | Lifetime | Networks | Holds |
 |---|---|---|---|
-| `fleetpocket` (Go) | permanent | `proxy` (public via reverse proxy), `internal` | GitHub App key, Claude token, Telegram token |
-| `fleetpocket-postgres` | permanent | `internal` | Fleetpocket state |
+| `fleet-code` (Go) | permanent | `proxy` (public via reverse proxy), `internal` | GitHub App key, Claude token, Telegram token |
+| `fleet-code-postgres` | permanent | `internal` | Fleet Code state |
 | `docker-proxy` | permanent | `internal` | read-only `docker.sock`, filtered API |
-| `fleetpocket-agent-<task>` | one run | `fleetpocket-task-<task>` | Claude auth only |
-| `fleetpocket-svc-<task>-<name>` | one task | `fleetpocket-task-<task>` | throwaway Postgres/Redis |
-| `fleetpocket-svc-<task>-egress` | one run (allowlist projects only) | `fleetpocket-task-<task>` (alias `egress-proxy`) + `fleetpocket-egress-<task>` | the egress allowlist and the run's gateway token |
-| `fleetpocket-mcp-<task>-<name>` | one run (stdio MCP servers only) | `fleetpocket-mcp-<task>`, on the server's Docker; the runner is never on it | that MCP server's own secrets (env) |
+| `fleet-code-agent-<task>` | one run | `fleet-code-task-<task>` | Claude auth only |
+| `fleet-code-svc-<task>-<name>` | one task | `fleet-code-task-<task>` | throwaway Postgres/Redis |
+| `fleet-code-svc-<task>-egress` | one run (allowlist projects only) | `fleet-code-task-<task>` (alias `egress-proxy`) + `fleet-code-egress-<task>` | the egress allowlist and the run's gateway token |
+| `fleet-code-mcp-<task>-<name>` | one run (stdio MCP servers only) | `fleet-code-mcp-<task>`, on the server's Docker; the runner is never on it | that MCP server's own secrets (env) |
 
 **Key rules**
 
-- Fleetpocket talks to Docker only through `docker-socket-proxy` (`DOCKER_HOST=tcp://docker-proxy:2375`).
+- Fleet Code talks to Docker only through `docker-socket-proxy` (`DOCKER_HOST=tcp://docker-proxy:2375`).
 - Each task gets its own bridge network. Runner and its sidecars share it; nothing else is on it. It has internet egress (Anthropic API, npm, Go proxy, PyPI) unless the project is in egress `allowlist` mode: then the network is `internal` and the egress proxy sidecar is the only way out.
 - Runners never join `internal` or `proxy`.
 - Communication with the runner is only via its attached stdin/stdout. No ports. The runner itself may call out to the server's MCP gateway (`/api/mcp-gateway/`, through the public URL) with its run's token; MCP servers' credentials never reach it.
-- Workspaces live on the host at `WORKSPACES_DIR` (default `/srv/fleetpocket/workspaces`), bind-mounted into Fleetpocket at the **same path**, so the path Fleetpocket uses is also valid for Docker bind mounts.
+- Workspaces live on the host at `WORKSPACES_DIR` (default `/srv/fleet-code/workspaces`), bind-mounted into Fleet Code at the **same path**, so the path Fleet Code uses is also valid for Docker bind mounts.
 
 **Task lifecycle**
 
@@ -128,7 +128,7 @@ Clients reach only Fleetpocket; Fleetpocket alone holds credentials and starts c
 5. `paused`: no answer within the question timeout, runner exited with code 3. Containers removed, workspace and Claude state volume kept. An answer or a follow-up message resumes it as a new run with `resume_session_id`.
 6. `pushing`: runner finished with commits. Validate the diff (section 5), push with a fresh token, open or update the PR.
 7. `pr_open`: PR exists. Webhooks update its CI status. A follow-up message starts a new run on the same branch.
-7b. `branch_ready` (local repositories only, instead of 6–7): the task branch was delivered into the owner's repository as `fp/<task_id>-<slug>`. It mirrors `pr_open`: a follow-up starts a new run on the same branch and re-delivers; Merge or Discard completes the task; "Push & open PR" goes through `pushing` to `pr_open`.
+7b. `branch_ready` (local repositories only, instead of 6–7): the task branch was delivered into the owner's repository as `fc/<task_id>-<slug>`. It mirrors `pr_open`: a follow-up starts a new run on the same branch and re-delivers; Merge or Discard completes the task; "Push & open PR" goes through `pushing` to `pr_open`.
 8. Terminal: `completed` (PR merged or closed, branch merged or discarded, or finished with no changes), `failed` (with reason), `cancelled`.
 
 After every run, remove the runner container. The task network and sidecars live until the task is terminal or paused for longer than `SIDECAR_IDLE_TTL` (default 30 min).
@@ -137,9 +137,9 @@ After every run, remove the runner container. The task network and sidecars live
 
 A repository has `source` `github` (everything above) or `local` (local mode only; the API refuses it in server mode with `400 local_mode_only`). A local repository is a folder on the owner's disk: `path` (absolute work tree), `base_branch` (the branch checked out when it was added) and `remote_url` (its `origin`, informational).
 
-- **Add**: `POST /local/repos {path}` checks a top-level, non-bare work tree with a commit, outside the data directory, and creates the repository and a project for it (idempotent). The CLI adds the repository it is started in and `fleetpocket add [path]`. Suggestions scan the usual code folders (max depth 3, 200 results, 2 s, cached 60 s); the folder browser is confined to the home directory by real path.
+- **Add**: `POST /local/repos {path}` checks a top-level, non-bare work tree with a commit, outside the data directory, and creates the repository and a project for it (idempotent). The CLI adds the repository it is started in and `fleet-code add [path]`. Suggestions scan the usual code folders (max depth 3, 200 results, 2 s, cached 60 s); the folder browser is confined to the home directory by real path.
 - **Prepare** (`hosts.Local`): `git clone --local --no-hardlinks <path>` into `WORKSPACES_DIR/<task_id>`; the task branch `agent/<task_id>-<slug>` starts from `origin/<base>` or, with `start_from: working_tree`, from the checked-out commit plus `git diff HEAD` and the untracked files that `.gitignore` does not exclude, committed as `WIP: working tree at start`. The original folder is only read and is never mounted into a runner; the runner sees the copy exactly as it sees a GitHub clone.
-- **Local publisher** (in `afterRun`, instead of the GitHub publisher while the task has no PR): the same diff validation and secrets scan (`SECRETS_SCAN`), then `git fetch <workspace> <task branch>:fp/<task_id>-<slug>` inside the owner's repository (`-2`, `-3`… when the name exists). It never touches the owner's checked-out branch, index or working tree. The task becomes `branch_ready` with a `branch_ready` event `{branch, commits, diffstat}`. A follow-up re-delivers by fast-forwarding the branch, or delivers to a new name when it is checked out or has the owner's commits.
+- **Local publisher** (in `afterRun`, instead of the GitHub publisher while the task has no PR): the same diff validation and secrets scan (`SECRETS_SCAN`), then `git fetch <workspace> <task branch>:fc/<task_id>-<slug>` inside the owner's repository (`-2`, `-3`… when the name exists). It never touches the owner's checked-out branch, index or working tree. The task becomes `branch_ready` with a `branch_ready` event `{branch, commits, diffstat}`. A follow-up re-delivers by fast-forwarding the branch, or delivers to a new name when it is checked out or has the owner's commits.
 - **Actions** on `branch_ready`: merge into the current branch (refused on a dirty tree or a detached HEAD; fast-forward or a merge commit; a conflict is aborted and listed), check out (refused on a dirty tree), discard, and "Push & open PR" (GitHub `origin` and GitHub connected): the server process pushes with the owner's token and opens the PR, and the task joins the PR/CI flow.
 - A missing folder keeps the delivery waiting in `pushing` ("repository folder not found"); `POST /local/repos/{id}/locate` resumes it.
 - Nodes (`hosts.Remote`) refuse local repositories.
@@ -195,7 +195,7 @@ Exit codes: `0` done, `1` error, `2` cancelled, `3` paused, `4` limit exceeded (
 6. Limits: stop with exit 4 when turns, cost or wall time exceed the limits. Use an SDK budget option if one exists; otherwise enforce from the reported cost.
 7. Map every SDK message to the events above. Keep `summary` strings short; never dump file contents into events.
 8. At the end, if the tree changed: `git add -A`, commit with the given message and author, emit `committed`. Do not push. Then emit `done`.
-9. Also append every event to `/workspace/.fleetpocket/events.jsonl`, and add `.fleetpocket/` to `.git/info/exclude`, so Fleetpocket can replay events it missed.
+9. Also append every event to `/workspace/.fleet-code/events.jsonl`, and add `.fleet-code/` to `.git/info/exclude`, so Fleet Code can replay events it missed.
 10. Handle SIGTERM like `cancel`.
 
 **Important:** SDK option and message names change between versions. Read the installed package's type definitions and current docs before coding; do not rely on memory.
@@ -208,12 +208,12 @@ Exit codes: `0` done, `1` error, `2` cancelled, `3` paused, `4` limit exceeded (
 - *Scheduling* (`pipelines.Advance`, pure and idempotent): a `waiting` stage becomes `ready` when every dependency is `done` or `skipped`; ready stages start in position order while fewer than `max_parallel` (default 3) stages run and the server has free task slots. A failed stage puts the pipeline in `needs_you` (retry stage with a note, skip stage, cancel pipeline). When the sum of the pipeline's task costs reaches `budget_usd` no new stage starts and the pipeline goes `needs_you` once running stages end; raising the budget resumes it.
 - *Stage done rules* (`pipelines.StageOutcome`): `artifacts` → task `completed` with ≥ 1 artifact; `branch` → `branch_ready` (pushed); `pr` → `pr_open` or `branch_ready`. Anything else that ends the task fails the stage.
 - *Handoff*: a stage's prompt is its instructions + the pipeline prompt + its dependencies' summaries; dependencies' artifacts are attached as `<stage-key>/<file>`.
-- *Branches*: `fp/pipe-<id>` from the base branch when the pipeline starts; builds start from it and push `fp/pipe-<id>/<key>`; integrate starts from it, merges the build branches in dependency order and pushes back to it; review opens the single PR `fp/pipe-<id>` → base branch with the plan summary, a per-subtask checklist, the review notes and the Mermaid diagrams.
+- *Branches*: `fc/pipe-<id>` from the base branch when the pipeline starts; builds start from it and push `fc/pipe-<id>/<key>`; integrate starts from it, merges the build branches in dependency order and pushes back to it; review opens the single PR `fc/pipe-<id>` → base branch with the plan summary, a per-subtask checklist, the review notes and the Mermaid diagrams.
 - *Plan contract*: the design stage writes `plan.json`, checked against the embedded `plan.schema.json` and `pipelines.Validate`: 1–6 subtasks, unique keys not reserved for stages, known dependencies, no cycles, providers available on the server, no file-ownership overlap between subtasks that can run at the same time (not ordered by `depends_on`, transitively; glob prefixes), and with contracts a first subtask `contracts` that owns every contract path and on which every other subtask depends. An invalid plan gets one automatic follow-up with the errors, then `needs_you`. A valid plan sets `awaiting_approval`; approval fans out (`pipelines.FanOut`) one `build` stage per subtask (output `branch`, owned globs, roots depend on `design`), `integrate` (all builds) and `review` (cheap model, `pr`).
 - *Ownership*: a build's run command carries `owned_paths` (Claude's policy denies other writes); for every provider the server compares the diff with the globs after the run (`pipelines.OutsideOwnership`) and puts the stage in `needs_you` with the list before anything is pushed.
 - *Costs*: scout and review on the cheap model, plus explorer subagents, keep exploration tokens off the expensive model.
 
-**Fake mode.** With `FLEETPOCKET_RUNNER_FAKE=1`, do not call Claude: emit a scripted sequence (started, a few tool events, one question, wait for the answer, write a file, commit, done). The backend's integration tests use it.
+**Fake mode.** With `FLEET_CODE_RUNNER_FAKE=1`, do not call Claude: emit a scripted sequence (started, a few tool events, one question, wait for the answer, write a file, commit, done). The backend's integration tests use it.
 
 **Dockerfile**
 
@@ -221,7 +221,7 @@ Exit codes: `0` done, `1` error, `2` cancelled, `3` paused, `4` limit exceeded (
 - Add: git, Go (latest stable), Python 3 with pip and venv, build-essential, ripgrep, jq.
 - Non-root user `runner` (uid 1000). Claude state in `/home/runner/.claude` (mounted per task by the backend).
 - `ENTRYPOINT ["node", "/app/dist/main.js"]`.
-- Tag `ghcr.io/andrewsl105/fleetpocket-agent:<git sha>` and `:latest`.
+- Tag `ghcr.io/andrewsl105/fleet-code-agent:<git sha>` and `:latest`.
 
 ## 5. Backend (Go)
 
@@ -247,11 +247,11 @@ A single Go binary: REST + WebSocket API, Telegram bot, scheduler, Docker orches
 | Variable | Default | Notes |
 |---|---|---|
 | `HTTP_ADDR` | `:8080` |  |
-| `PUBLIC_BASE_URL` | — | e.g. `https://fleetpocket.example.com`, used in links and PR bodies |
+| `PUBLIC_BASE_URL` | — | e.g. `https://fleet-code.example.com`, used in links and PR bodies |
 | `DATABASE_URL` | — |  |
 | `DOCKER_HOST` | `tcp://docker-proxy:2375` |  |
-| `WORKSPACES_DIR` | `/srv/fleetpocket/workspaces` | same path on host and in container |
-| `RUNNER_IMAGE` | `ghcr.io/andrewsl105/fleetpocket-agent:latest` | must already be pulled locally |
+| `WORKSPACES_DIR` | `/srv/fleet-code/workspaces` | same path on host and in container |
+| `RUNNER_IMAGE` | `ghcr.io/andrewsl105/fleet-code-agent:latest` | must already be pulled locally |
 | `CLAUDE_CODE_OAUTH_TOKEN` / `ANTHROPIC_API_KEY` | — | passed to runners only |
 | `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY_PATH`, `GITHUB_WEBHOOK_SECRET` | — |  |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_ID` | — | bot ignores everyone else |
@@ -269,7 +269,7 @@ A single Go binary: REST + WebSocket API, Telegram bot, scheduler, Docker orches
 | `EVENT_RETENTION` | `720h` (30 days) |  |
 | `SECRETS_KEY` | — | 32 bytes (64 hex chars or base64); AES-256-GCM key for owner-entered secrets (MCP credentials) in Postgres. `install.sh` generates it, also on upgrade; local mode keeps one in the keychain. Empty: MCP servers are disabled, nothing else changes |
 | `MCP_GATEWAY_URL` | `PUBLIC_BASE_URL` (local mode: `http://host.docker.internal:<port>`) | the server's base URL as runners and the egress proxy reach it |
-| `EGRESS_PROXY_IMAGE` | `ghcr.io/andrewsl105/fleetpocket-server:latest` (compose: the server's own tag) | image of the egress proxy sidecar (`fleetpocket egress-proxy`) |
+| `EGRESS_PROXY_IMAGE` | `ghcr.io/andrewsl105/fleet-code-server:latest` (compose: the server's own tag) | image of the egress proxy sidecar (`fleet-code egress-proxy`) |
 
 Project-level settings override defaults (section 6).
 
@@ -277,33 +277,33 @@ Project-level settings override defaults (section 6).
 
 **Runner manager (Docker)**
 
-- Create network `fleetpocket-task-<id>` (bridge, labelled).
+- Create network `fleet-code-task-<id>` (bridge, labelled).
 - Start sidecars from the project's `services` list. Supported: `postgres` (image `postgres:17-alpine`, random password) and `redis` (`redis:7-alpine`). Wait for health. Expose them to the runner as `DATABASE_URL` and `REDIS_URL`.
-- Create volume `fleetpocket-claude-<id>` mounted at `/home/runner/.claude` so sessions can resume in a new container.
+- Create volume `fleet-code-claude-<id>` mounted at `/home/runner/.claude` so sessions can resume in a new container.
 - Start the runner with `OpenStdin`, `AttachStdin/Stdout/Stderr`, `StdinOnce=false`, memory and CPU limits, `PidsLimit` 1024, `no-new-privileges`, all capabilities dropped, bind mount `WORKSPACES_DIR/<id>` to `/workspace`, project env plus auth env.
-- Labels on everything: `fleetpocket.task_id`, `fleetpocket.project`, `fleetpocket.run_id`, `fleetpocket.kind` (`runner` or `sidecar`). Cleanup and reconciliation select by label.
+- Labels on everything: `fleet-code.task_id`, `fleet-code.project`, `fleet-code.run_id`, `fleet-code.kind` (`runner` or `sidecar`). Cleanup and reconciliation select by label.
 - Read stdout line by line, validate, assign to the run, persist, publish. Stderr goes to logs. On exit, read the code and map it to the state machine.
 
-**Reconciliation on startup.** List containers with `fleetpocket.kind=runner`. Running ones: re-attach, replay `events.jsonl` from the last persisted `seq`, continue. Exited ones: replay, then apply the exit code. Tasks in `running` with no container: replay what exists, then mark `failed{reason:"lost"}`. Remove orphaned networks and sidecars.
+**Reconciliation on startup.** List containers with `fleet-code.kind=runner`. Running ones: re-attach, replay `events.jsonl` from the last persisted `seq`, continue. Exited ones: replay, then apply the exit code. Tasks in `running` with no container: replay what exists, then mark `failed{reason:"lost"}`. Remove orphaned networks and sidecars.
 
 **GitHub App and workspace**
 
 - One private App on my personal account. Permissions: Contents RW, Pull requests RW, Metadata R, Checks R, Actions R. Events: `pull_request`, `check_suite`, `workflow_run`.
 - Mint an installation token per operation, scoped to the single repository. Never write tokens to disk or `.git/config`; pass them via a credential helper or an `http.extraHeader` for that one command only.
-- Clone with `--filter=blob:none`, base branch from the repository record, branch `agent/<id>-<slug>` (slug from the title, ASCII, max 40 chars). Commits are authored as `fleetpocket[bot]`.
-- Before push, validate the diff against the base: reject changes under `.github/`; reject files over 5 MB; reject total diff over 20 000 changed lines; run a secrets scan (e.g. `gitleaks` binary in the Fleetpocket image) and reject on findings. A rejection sets the task to `failed` with the reason and keeps the workspace for inspection.
+- Clone with `--filter=blob:none`, base branch from the repository record, branch `agent/<id>-<slug>` (slug from the title, ASCII, max 40 chars). Commits are authored as `fleet-code[bot]`.
+- Before push, validate the diff against the base: reject changes under `.github/`; reject files over 5 MB; reject total diff over 20 000 changed lines; run a secrets scan (e.g. `gitleaks` binary in the Fleet Code image) and reject on findings. A rejection sets the task to `failed` with the reason and keeps the workspace for inspection.
 - PR: title from the task, body with the task prompt, Claude's summary, files changed, cost, turns, and a link to the task. Create it once; later runs push to the same branch and add a PR comment with the new summary.
 - Webhooks at `POST /webhooks/github`: verify `X-Hub-Signature-256`, store CI conclusions on the task, notify via Telegram, mark the task `completed` when its PR is merged or closed. `OnCIFailed` (and `OnCI`, `OnPRClosed`) drive CI auto-fix.
 
 **CI auto-fix** (`internal/autofix` decides, `internal/cifix` acts; off unless enabled)
 
 - Settings, per project (`projects.ci_autofix`, null fields inherit) over a global default (settings key `ci_autofix`, `GET/PUT /api/v1/settings/ci-autofix`): `enabled` (default false), `max_attempts` (2, at most 5), `checks` (check names; empty = all), `budget_usd` per attempt (default: the project's task budget ÷ 2), `allow_ci_changes` (false).
-- Fleetpocket records the commit it pushes (`tasks.last_pushed_sha`, the runner's last `committed` sha, written before the push). A failed `check_suite`/`workflow_run` on that commit, for a PR Fleetpocket opened, while the task is `pr_open` and the loop is not stopped, makes the server list the commit's check runs with the installation token. It acts only when no check is still running; each head commit is handled once (`autofix_handled_sha`).
+- Fleet Code records the commit it pushes (`tasks.last_pushed_sha`, the runner's last `committed` sha, written before the push). A failed `check_suite`/`workflow_run` on that commit, for a PR Fleet Code opened, while the task is `pr_open` and the loop is not stopped, makes the server list the commit's check runs with the installation token. It acts only when no check is still running; each head commit is handled once (`autofix_handled_sha`).
 - For each failed check in scope it downloads the GitHub Actions job log (pre-signed URL, fetched without the token; other apps' checks give their output text), strips ANSI, keeps the last 400 lines plus error-pattern lines and names the failed steps. The failure signature is a hash of the first failing check's name and its first normalised error lines.
 - Guards in a fixed order: off, not our PR, loop stopped, check not listed, failing commit ≠ last system push (a human push), run active → skip; attempts used up, same signature as the previous attempt, budget → "needs you" with a notification that says why and links the checks' logs.
 - An attempt saves the trimmed logs as a task attachment and queues a `followup` run on the same branch (`runs.autofix_attempt`, `runs.max_budget_usd`) whose prompt names the failing checks, the signature and the attachment and says: fix the cause, keep the change minimal, do not skip, delete or weaken tests, do not edit CI configuration. The runner gets no token.
 - Before an attempt's commits are pushed, the scheduler inspects `git diff origin/<branch>...HEAD`: changes under `.github/workflows/` or other CI config, deleted test files, added skip markers, coverage threshold changes (or a diff too large to read). Unless `allow_ci_changes`, it does not push: the loop is `held`, the task stays `pr_open` with an open question "The fix changes CI or tests. Push anyway?" (`Push anyway` / `Discard`; changes under `.github/` can only be discarded). Discard removes the workspace (the next run re-clones the branch).
-- After the push the loop waits for CI. All checks passing ends it as `green` ("✓ CI green after N fixes"). A fix run with no changes, a run that hits a limit, or a failed run ends it as `needs_you`. New checks on a commit Fleetpocket did not push, a follow-up message from the owner, or the PR closing cancel it. Every step is an `autofix` timeline event and a Telegram notification.
+- After the push the loop waits for CI. All checks passing ends it as `green` ("✓ CI green after N fixes"). A fix run with no changes, a run that hits a limit, or a failed run ends it as `needs_you`. New checks on a commit Fleet Code did not push, a follow-up message from the owner, or the PR closing cancel it. Every step is an `autofix` timeline event and a Telegram notification.
 
 **MCP gateway and egress allowlist** (`internal/mcpgateway`, `internal/egress`; nothing changes for a project with no MCP servers and egress `open`)
 
@@ -313,7 +313,7 @@ Project-level settings override defaults (section 6).
 - *Read-only Postgres.* Each call opens its own connection with `default_transaction_read_only=on`, runs one statement through the extended protocol (no multi-statement strings) inside `BEGIN READ ONLY`, and always rolls back; a read-only database role is still recommended.
 - *Stdio servers* run as sidecars on the server's own Docker (also for tasks on nodes), on a per-task network the runner is never on, with `CapDrop ALL`, `no-new-privileges` and the sidecar memory limit. The gateway talks to them only over their attached stdin/stdout; they start on first use in a run and are removed when it ends.
 - *Agents.* The `run` command's `mcp` block (PROTOCOL.md) carries the gateway URLs and the token: Claude gets `mcpServers` (HTTP) and `mcp__<name>` in `allowedTools`; Codex gets `mcp_servers.<name>.url` with `bearer_token_env_var`; Cursor gets `mcpServers`.
-- *Egress* (`projects.egress`, NULL = `open`): in `allowlist` mode the task network is created `internal` (an existing network of the other mode is recreated with its sidecars), and an egress proxy sidecar — the server image's `fleetpocket egress-proxy` — joins it as `egress-proxy` plus its own bridge network. The runner gets `HTTP_PROXY`/`HTTPS_PROXY`/`NO_PROXY` (and `NODE_USE_ENV_PROXY=1`). The proxy allows `CONNECT` and plain HTTP only to the project's hosts (presets: the task's agent API, npm, PyPI, Go proxy, crates, Docker Hub, GitHub; plus listed `host`, `*.domain` = subdomains only, `host:port`; no port = 80/443) and the gateway, refuses names that resolve to private addresses (except the gateway), and reports each refused host once per run: an `egress_blocked` event, a Telegram message with "Allow for this project" and `POST /projects/{id}/egress/allow`, which takes effect on the next run. The proxy is recreated every run. Tools that ignore the proxy variables cannot reach the network. A task on a node in allowlist mode fails with an explanation instead of running open.
+- *Egress* (`projects.egress`, NULL = `open`): in `allowlist` mode the task network is created `internal` (an existing network of the other mode is recreated with its sidecars), and an egress proxy sidecar — the server image's `fleet-code egress-proxy` — joins it as `egress-proxy` plus its own bridge network. The runner gets `HTTP_PROXY`/`HTTPS_PROXY`/`NO_PROXY` (and `NODE_USE_ENV_PROXY=1`). The proxy allows `CONNECT` and plain HTTP only to the project's hosts (presets: the task's agent API, npm, PyPI, Go proxy, crates, Docker Hub, GitHub; plus listed `host`, `*.domain` = subdomains only, `host:port`; no port = 80/443) and the gateway, refuses names that resolve to private addresses (except the gateway), and reports each refused host once per run: an `egress_blocked` event, a Telegram message with "Allow for this project" and `POST /projects/{id}/egress/allow`, which takes effect on the next run. The proxy is recreated every run. Tools that ignore the proxy variables cannot reach the network. A task on a node in allowlist mode fails with an explanation instead of running open.
 
 **Costs and budgets** (`internal/costs`; with no monthly caps nothing changes except that more is recorded and shown)
 
@@ -321,13 +321,13 @@ Project-level settings override defaults (section 6).
 - *Price table* (settings key `costs`, `GET/PUT /api/v1/settings/costs`): rows `{agent, model, input_usd, cached_input_usd, cache_write_usd, output_usd}` per million tokens, matched by agent and model (`*` = any model of the agent), with an "updated" date. The built-in table holds OpenAI's API prices for the Codex models (checked 2026-11-17); Codex's `default` and Cursor's `auto` route to different models and have no row. Used only when a run reports tokens but no cost; estimates are always shown with `≈`.
 - *Task totals* kept with `cost_usd_total`: `autofix_cost_usd` (runs with `autofix_attempt`), `cost_estimated`, `cost_api_equivalent`, `cost_unknown` (some run has no price). Projects carry `month_cost_unknown`, `/stats` `cost_unknown_today`/`_month`, the report's budgets `month_cost_unknown` and its sums `unknown_runs`. Every place shows one format (`costs.Format`, web `usd()`): `$0.84`, `≈$0.84`, `$?` (nothing known), `$0.84+?` (part unknown); the PR body and the Telegram card too.
 - *Budgets*: the per-run `max_budget_usd` (unchanged), a monthly cap per project (`projects.budget`), per schedule (`schedules.monthly_budget_usd`, holding only the tasks that schedule fired) and a global one (settings `costs.monthly_budget_usd`). A month is the calendar month in the server's local time, by run start; estimated costs count. At 80% of a cap a `budget` event (`warning`) goes on the task whose run crossed it, at 100% one more (`reached`), each once per scope and month (`budget_alerts`), each also a Telegram message. From 100% the scheduler's claim query skips queued tasks of that scope (a running run is never stopped for a monthly cap); they stay `queued` with `budget_wait` (`project`, `schedule` or `global`), status reason `waiting: budget` and a `budget` event (`waiting`), sent to Telegram with **Start anyway**. The owner's override (`POST /api/v1/tasks/{id}/budget-override` or the button; `budget_override_at`) lets that task start runs until the month ends. Raising or removing a cap, or a new month, releases the waiting tasks on the next claim.
-- *Report*: `GET /api/v1/costs` sums runs by total, project, agent, day/week/month and day × project × agent, with this month's spend against each cap. Metrics: `fleetpocket_budget_held_total{project,scope}`, `fleetpocket_budget_alerts_total{scope,level}`, `fleetpocket_budget_overrides_total{project}`.
+- *Report*: `GET /api/v1/costs` sums runs by total, project, agent, day/week/month and day × project × agent, with this month's spend against each cap. Metrics: `fleet_code_budget_held_total{project,scope}`, `fleet_code_budget_alerts_total{scope,level}`, `fleet_code_budget_overrides_total{project}`.
 
 **Checkpoints** (off by default: settings key `checkpoints`, `GET/PUT /api/v1/settings/checkpoints {enabled}`; off, the run command and every push are exactly as before)
 
-- *Taking them.* With the setting on, the scheduler adds `checkpoints: {run_id}` to the run command. After every step that changed files and right before every question the runner commits the whole working tree to `refs/fp/checkpoints/<run>/<n>` with plumbing only (temporary index, `commit-tree` on `HEAD`, `update-ref`; HEAD, the branch and the index never move) and emits `checkpoint {n, ref_sha, turn, session_ref, files_changed, reason}` (PROTOCOL.md). The server stores each in `checkpoints` (with its timeline event). The refs are never pushed (the push refspec is `HEAD:refs/heads/<branch>` only), so they live as long as the workspace: `WORKSPACE_RETENTION`, after which restore is disabled with that reason.
-- *Restoring.* `POST /api/v1/tasks/{id}/checkpoints/{cid}/restore {instruction?}` (task not busy, PR not closed, workspace not cleaned) records `checkpoint_restored` and queues a `restore` run (`runs.restore_checkpoint_id`). Before the runner starts, the scheduler resets the workspace on the task's host (`hosts.Host.RestoreCheckpoint`, also over the node wire): `reset --hard <checkpoint>^` (the branch commit the checkpoint was taken on), `clean -fd` (ignored files such as `.fleetpocket/` stay), `read-tree -u --reset <checkpoint>`; the checkpoint's files are uncommitted on the task branch, so the run's commit records them and checkpoint commits never join the branch. Claude with a `session_ref` gets `resume_session_ref` (resume + `resumeSessionAt` + `forkSession`); Codex, Cursor or a checkpoint without one get a new session whose prompt summarises the task and the timeline up to the checkpoint (owner messages and answers, the agent's text, tool summaries; the last 80 lines) plus the instruction. Later events stay in the timeline; clients show the events between the checkpoint and `checkpoint_restored` as an abandoned branch.
-- *Pushing after a restore.* When the task has run a restore and `origin/<branch>` is no longer an ancestor of HEAD (`hosts.Host.Diverged`), `afterRun` pushes even without new commits, with `--force-with-lease=refs/heads/<branch>:<what this workspace last pushed>` (`hosts.Host.ForcePush`), only to branches Fleetpocket created (`agent/<id>` or `agent/<id>-<slug>`); any other branch fails the task with a clear reason and nothing is pushed. A remote that moved meanwhile makes the lease fail (the task fails, nothing is overwritten). A forced push adds a note to the PR comment, a `branch_force_pushed` event and a Telegram message.
+- *Taking them.* With the setting on, the scheduler adds `checkpoints: {run_id}` to the run command. After every step that changed files and right before every question the runner commits the whole working tree to `refs/fc/checkpoints/<run>/<n>` with plumbing only (temporary index, `commit-tree` on `HEAD`, `update-ref`; HEAD, the branch and the index never move) and emits `checkpoint {n, ref_sha, turn, session_ref, files_changed, reason}` (PROTOCOL.md). The server stores each in `checkpoints` (with its timeline event). The refs are never pushed (the push refspec is `HEAD:refs/heads/<branch>` only), so they live as long as the workspace: `WORKSPACE_RETENTION`, after which restore is disabled with that reason.
+- *Restoring.* `POST /api/v1/tasks/{id}/checkpoints/{cid}/restore {instruction?}` (task not busy, PR not closed, workspace not cleaned) records `checkpoint_restored` and queues a `restore` run (`runs.restore_checkpoint_id`). Before the runner starts, the scheduler resets the workspace on the task's host (`hosts.Host.RestoreCheckpoint`, also over the node wire): `reset --hard <checkpoint>^` (the branch commit the checkpoint was taken on), `clean -fd` (ignored files such as `.fleet-code/` stay), `read-tree -u --reset <checkpoint>`; the checkpoint's files are uncommitted on the task branch, so the run's commit records them and checkpoint commits never join the branch. Claude with a `session_ref` gets `resume_session_ref` (resume + `resumeSessionAt` + `forkSession`); Codex, Cursor or a checkpoint without one get a new session whose prompt summarises the task and the timeline up to the checkpoint (owner messages and answers, the agent's text, tool summaries; the last 80 lines) plus the instruction. Later events stay in the timeline; clients show the events between the checkpoint and `checkpoint_restored` as an abandoned branch.
+- *Pushing after a restore.* When the task has run a restore and `origin/<branch>` is no longer an ancestor of HEAD (`hosts.Host.Diverged`), `afterRun` pushes even without new commits, with `--force-with-lease=refs/heads/<branch>:<what this workspace last pushed>` (`hosts.Host.ForcePush`), only to branches Fleet Code created (`agent/<id>` or `agent/<id>-<slug>`); any other branch fails the task with a clear reason and nothing is pushed. A remote that moved meanwhile makes the lease fail (the task fails, nothing is overwritten). A forced push adds a note to the PR comment, a `branch_force_pushed` event and a Telegram message.
 - *Preview.* `GET /api/v1/tasks/{id}/checkpoints/{cid}` counts the later runs, steps, messages and commits and returns `git diff <checkpoint> HEAD` from the host (capped at 512 KB); a checkpoint whose commit is gone comes back unavailable.
 
 **Schedules** (`internal/schedules`, `internal/cron`; no schedules exist by default, so nothing fires)
@@ -345,7 +345,7 @@ Project-level settings override defaults (section 6).
 - *Option.* `POST /api/v1/tasks` (and a schedule) takes `loop {check_command, max_iterations (default 3, max 10), budget_usd?, timeout_sec? (default 600)}`. The task keeps `loop`, `loop_state` (`running`, or why it ended), `loop_iteration` and the count of iterations in a row without file changes; each run records its `loop_iteration`.
 - *An iteration* is an agent run. While the loop runs, the run command carries `check` (PROTOCOL.md): after a `done` session the runner commits, takes an `iteration` checkpoint when checkpoints are on (off: iterations get none), then runs the check command in `/workspace` as itself, in the same container, sandbox and network, without the agent's credentials, and emits `check`. The server stores it with the output trimmed like CI logs (`autofix.TrimLog`: ANSI removed, the last 400 lines plus earlier error lines, at most 48 KiB) and the iteration number.
 - *Next iteration.* A failed check (non-zero exit or timeout) queues a `loop` run that continues the agent's session (like a follow-up) with the check command, exit code and trimmed output as its prompt, a `loop` event (phase `iteration`) and a Telegram message; its run budget is what is left of the loop budget (at most the per-run budget). Nothing is pushed between iterations.
-- *Stop* (a `loop` event, phase `stopped`, `loop_state`, a Telegram message): the check passes (`passed`); `max_iterations` reached; the loop's runs cost `budget_usd` (`budget`); two iterations in a row commit no file changes (`no_changes`); a run limit, a missing check result, a failure or a cancel (`stopped`). Then the task is pushed once and its PR opened or updated as after any run (no other PR policy exists). A retry starts the loop over; follow-ups after it ended are ordinary runs. Metric: `fleetpocket_loops_total{project,state}`.
+- *Stop* (a `loop` event, phase `stopped`, `loop_state`, a Telegram message): the check passes (`passed`); `max_iterations` reached; the loop's runs cost `budget_usd` (`budget`); two iterations in a row commit no file changes (`no_changes`); a run limit, a missing check result, a failure or a cancel (`stopped`). Then the task is pushed once and its PR opened or updated as after any run (no other PR policy exists). A retry starts the loop over; follow-ups after it ended are ordinary runs. Metric: `fleet_code_loops_total{project,state}`.
 
 **Ideas board** (`internal/ideas`; off by default: settings key `ideas` `{enabled, columns}`, `GET/PUT /api/v1/settings/ideas`; off, every `/ideas*` endpoint answers `409 ideas_disabled` and nothing else changes)
 
@@ -392,7 +392,7 @@ CREATE TABLE repositories (
   remote_url      text NOT NULL DEFAULT '',        -- local: origin, informational
   UNIQUE (project_id, full_name)
 );
--- tasks (00018): local_branch text (the delivered fp/... branch),
+-- tasks (00018): local_branch text (the delivered fc/... branch),
 -- start_from text NOT NULL DEFAULT 'last_commit' ('last_commit' | 'working_tree').
 
 CREATE TABLE tasks (
@@ -510,10 +510,10 @@ The web client is built later from `docs/API.md` and `docs/openapi.yaml` alone, 
 - One owner. Web login needs the password (bcrypt) **and** a TOTP code. Rate limit: 5 failed attempts per IP per 15 minutes, then `429`.
 - Session = random id in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie, 30-day sliding expiry, stored in `auth_sessions`.
 - Mini App: verify `init_data` with the bot token per Telegram's documented HMAC algorithm, reject if `auth_date` is older than 1 hour, and require the user id to equal `TELEGRAM_ALLOWED_USER_ID`.
-- State-changing requests require the `X-Requested-With: fleetpocket` header (cheap CSRF guard alongside SameSite).
-- Add a CLI helper: `fleetpocket hash-password` and `fleetpocket totp-setup` (prints the secret and an `otpauth://` URI).
+- State-changing requests require the `X-Requested-With: fleet-code` header (cheap CSRF guard alongside SameSite).
+- Add a CLI helper: `fleet-code hash-password` and `fleet-code totp-setup` (prints the secret and an `otpauth://` URI).
 
-**Same origin.** The reverse proxy serves the web client at `/` and routes `/api`, `/webhooks`, `/healthz` to Fleetpocket on the same domain, so no CORS is needed. Keep `CORS_ORIGINS` for local development.
+**Same origin.** The reverse proxy serves the web client at `/` and routes `/api`, `/webhooks`, `/healthz` to Fleet Code on the same domain, so no CORS is needed. Keep `CORS_ORIGINS` for local development.
 
 ## Teams (self-hosted, off by default)
 
@@ -591,34 +591,34 @@ The bot runs as a goroutine in the same process, uses long polling (no public we
 
 ## 9. Deployment, CI/CD and observability
 
-Deployment follows the pattern I already use: GitHub Actions builds images, pushes them to GHCR, and the server only holds `/srv/fleetpocket/docker-compose.deploy.yml` and `.env`. No source code lives on the server.
+Deployment follows the pattern I already use: GitHub Actions builds images, pushes them to GHCR, and the server only holds `/srv/fleet-code/docker-compose.deploy.yml` and `.env`. No source code lives on the server.
 
-**Fleetpocket image.** Multi-stage build, final stage Debian slim or Alpine with `git`, `ca-certificates` and `gitleaks`; runs as a non-root user that can write to `WORKSPACES_DIR`. Tag `ghcr.io/andrewsl105/fleetpocket-server:<sha>` and `:latest`.
+**Fleet Code image.** Multi-stage build, final stage Debian slim or Alpine with `git`, `ca-certificates` and `gitleaks`; runs as a non-root user that can write to `WORKSPACES_DIR`. Tag `ghcr.io/andrewsl105/fleet-code-server:<sha>` and `:latest`.
 
 **`deploy/docker-compose.deploy.yml`** (adapt names, keep the structure)
 
 ```yaml
 services:
-  fleetpocket:
-    image: ghcr.io/andrewsl105/fleetpocket-server:${FLEETPOCKET_TAG:-latest}
+  fleet-code:
+    image: ghcr.io/andrewsl105/fleet-code-server:${FLEET_CODE_TAG:-latest}
     restart: unless-stopped
     env_file: .env
     environment:
       DOCKER_HOST: tcp://docker-proxy:2375
-      WORKSPACES_DIR: /srv/fleetpocket/workspaces
+      WORKSPACES_DIR: /srv/fleet-code/workspaces
     volumes:
-      - /srv/fleetpocket/workspaces:/srv/fleetpocket/workspaces
-      - /srv/fleetpocket/secrets/github-app.pem:/secrets/github-app.pem:ro
+      - /srv/fleet-code/workspaces:/srv/fleet-code/workspaces
+      - /srv/fleet-code/secrets/github-app.pem:/secrets/github-app.pem:ro
     networks: [proxy, internal]
-    depends_on: [fleetpocket-postgres, docker-proxy]
+    depends_on: [fleet-code-postgres, docker-proxy]
 
-  fleetpocket-postgres:
+  fleet-code-postgres:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: fleetpocket
+      POSTGRES_USER: fleet_code
       POSTGRES_PASSWORD: ${PG_PASSWORD}
-      POSTGRES_DB: fleetpocket
+      POSTGRES_DB: fleet_code
     volumes: [pgdata:/var/lib/postgresql/data]
     networks: [internal]
 
@@ -648,15 +648,15 @@ No service publishes ports. The reverse proxy (Caddy or Nginx Proxy Manager on t
 **Workflows**
 
 - `ci.yml` on pull requests: `go vet`, `go test ./...` (with a Postgres service), `golangci-lint`, runner `npm ci && npm run typecheck && npm test`.
-- `release.yml`, run by hand from `main` (manual only, see DECISIONS): build and push both images, then SSH to the server (secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`), run `docker pull` for **both** the Fleetpocket and runner images (Fleetpocket starts runners from the local image and does not pull), then `docker compose -f docker-compose.deploy.yml up -d`.
-- Migrations run automatically on Fleetpocket startup.
+- `release.yml`, run by hand from `main` (manual only, see DECISIONS): build and push both images, then SSH to the server (secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`), run `docker pull` for **both** the Fleet Code and runner images (Fleet Code starts runners from the local image and does not pull), then `docker compose -f docker-compose.deploy.yml up -d`.
+- Migrations run automatically on Fleet Code startup.
 
 **Observability**
 
 - `slog` JSON logs with `task_id`, `run_id`, `project` on every task-related line.
 - `/metrics`: tasks by status, queue length, run duration histogram, cost total per project, runner exits by code, Telegram and GitHub API errors.
 - `/healthz`: DB reachable and Docker reachable.
-- Back up `fleetpocket-postgres` daily with `pg_dump` (document the cron line in the README; no need to implement it in Go).
+- Back up `fleet-code-postgres` daily with `pg_dump` (document the cron line in the README; no need to implement it in Go).
 
 ## 10. Implementation phases and working rules
 
@@ -677,7 +677,7 @@ Build in eight phases. Each phase ends with working, tested code, updated docs, 
 - When the spec is ambiguous or seems wrong, ask me instead of guessing. Record every decision that deviates from this spec in `docs/DECISIONS.md` with one line of reasoning.
 - Keep it small: no frameworks, ORMs or abstractions beyond what a section asks for. Prefer clear code over clever code.
 - Security properties in sections 3 and 5 are requirements, not suggestions: the runner gets no GitHub token, no Docker access, no host network; tokens never touch disk.
-- File ownership: Fleetpocket and the runner both run as uid 1000 so workspaces written by one are writable by the other; document that `/srv/fleetpocket/workspaces` must be owned by uid 1000.
+- File ownership: Fleet Code and the runner both run as uid 1000 so workspaces written by one are writable by the other; document that `/srv/fleet-code/workspaces` must be owned by uid 1000.
 - Tests: unit tests for the state machine, protocol parsing, diff validation, `initData` and webhook signature checks; integration tests with the fake runner against a real Docker daemon, skipped when Docker is unavailable.
 - Small, focused commits with clear messages. Keep `docs/PROTOCOL.md`, `docs/API.md` and `docs/openapi.yaml` updated in the same commit as the code they describe: the web client will be built from them.
 

@@ -18,7 +18,7 @@ RUN apt-get update \
 RUN curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${TARGETARCH}.tar.gz" | tar -C /usr/local -xz
 ENV PATH=/usr/local/go/bin:/home/runner/go/bin:$PATH
 
-# The runner user is uid 1000, which shares workspaces with Fleetpocket in
+# The runner user is uid 1000, which shares workspaces with Fleet Code in
 # server mode. Local mode on Linux runs the container as the host user's
 # uid:gid instead (bind-mounted workspaces keep their owner there), so HOME
 # and ~/.claude are writable by any uid (sticky, like /tmp) and HOME is set

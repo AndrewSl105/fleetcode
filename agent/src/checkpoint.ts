@@ -1,5 +1,5 @@
 // Checkpoints: the working tree after an agent step, committed to a hidden
-// ref refs/fp/checkpoints/<run>/<n> (docs/PROTOCOL.md, "Checkpoints").
+// ref refs/fc/checkpoints/<run>/<n> (docs/PROTOCOL.md, "Checkpoints").
 //
 // Only plumbing is used: a temporary index (GIT_INDEX_FILE), write-tree,
 // commit-tree with HEAD as parent, update-ref. HEAD, the branch and the real
@@ -11,7 +11,7 @@ import { copyFileSync, existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import type { EventBody } from "./protocol.ts";
 
-export const CHECKPOINT_REF_PREFIX = "refs/fp/checkpoints";
+export const CHECKPOINT_REF_PREFIX = "refs/fc/checkpoints";
 
 export type CheckpointReason = "turn" | "question" | "iteration";
 
@@ -88,7 +88,7 @@ export class Checkpointer {
       const n = this.n + 1;
       const parent = head ? ["-p", head] : [];
       const sha = this.git(
-        ["-c", `user.name=${this.o.author.name}`, "-c", `user.email=${this.o.author.email}`, "commit-tree", tree, ...parent, "-m", `Fleetpocket checkpoint ${this.o.runId}/${n}`],
+        ["-c", `user.name=${this.o.author.name}`, "-c", `user.email=${this.o.author.email}`, "commit-tree", tree, ...parent, "-m", `Fleet Code checkpoint ${this.o.runId}/${n}`],
       );
       this.git(["update-ref", checkpointRef(this.o.runId, n), sha]);
       this.n = n;
@@ -112,7 +112,7 @@ export class Checkpointer {
   // of the real one, so unchanged files are not re-hashed) and writes it.
   private writeTree(): string {
     const gitDir = this.git(["rev-parse", "--absolute-git-dir"]);
-    const tmp = join(gitDir, `fp-checkpoint-index-${process.pid}`);
+    const tmp = join(gitDir, `fc-checkpoint-index-${process.pid}`);
     const real = join(gitDir, "index");
     try {
       if (existsSync(real)) copyFileSync(real, tmp);

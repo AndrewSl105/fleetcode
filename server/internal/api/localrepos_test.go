@@ -19,15 +19,15 @@ import (
 
 	"github.com/pquerna/otp/totp"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/api"
-	"github.com/andrewsl105/fleetpocket/server/internal/auth"
-	"github.com/andrewsl105/fleetpocket/server/internal/config"
-	"github.com/andrewsl105/fleetpocket/server/internal/events"
-	"github.com/andrewsl105/fleetpocket/server/internal/localrepos"
-	"github.com/andrewsl105/fleetpocket/server/internal/projects"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
-	"github.com/andrewsl105/fleetpocket/server/internal/testutil"
+	"github.com/andrewsl105/fleet-code/server/internal/api"
+	"github.com/andrewsl105/fleet-code/server/internal/auth"
+	"github.com/andrewsl105/fleet-code/server/internal/config"
+	"github.com/andrewsl105/fleet-code/server/internal/events"
+	"github.com/andrewsl105/fleet-code/server/internal/localrepos"
+	"github.com/andrewsl105/fleet-code/server/internal/projects"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/testutil"
 )
 
 func localErrCode(body map[string]any) string {
@@ -94,7 +94,7 @@ func localRepoSetup(t *testing.T) *localEnv {
 	cfg := &config.Config{Mode: config.ModeLocal, DefaultAgent: "claude", RunnerFake: true}
 	hub := events.NewHub()
 	home, _ := filepath.EvalSymlinks(t.TempDir())
-	dataDir := filepath.Join(home, "Library", "Fleetpocket")
+	dataDir := filepath.Join(home, "Library", "FleetCode")
 	ts := httptest.NewUnstartedServer(nil)
 	port, _ := strconv.Atoi(strings.Split(ts.Listener.Addr().String(), ":")[1])
 	local := &api.Local{Port: port, ControlToken: "ctl"}
@@ -124,7 +124,7 @@ func localRepoSetup(t *testing.T) *localEnv {
 		b, _ := json.Marshal(body)
 		req, _ := http.NewRequest(method, base+path, bytes.NewReader(b))
 		req.Header.Set("Authorization", "Bearer ctl")
-		req.Header.Set("X-Requested-With", "fleetpocket")
+		req.Header.Set("X-Requested-With", "fleet-code")
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := http.DefaultClient.Do(req)
 		if err != nil {
@@ -188,7 +188,7 @@ func TestLocalRepositoriesAPI(t *testing.T) {
 	}
 	// Without a session or the control token: 401.
 	anon, _ := http.NewRequest("POST", e.base+"/api/v1/local/repos", strings.NewReader(`{"path":"`+repo+`"}`))
-	anon.Header.Set("X-Requested-With", "fleetpocket")
+	anon.Header.Set("X-Requested-With", "fleet-code")
 	anon.Header.Set("Authorization", "Bearer wrong")
 	resp, _ := http.DefaultClient.Do(anon)
 	if resp.StatusCode != 401 {

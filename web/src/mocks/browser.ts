@@ -6,7 +6,7 @@ import { seedLocal } from './localdb'
 
 /**
  * Mock mode: MSW service worker for REST, MSW WebSocket interception for /api/v1/ws.
- * `?mock=local` pretends to be `npx fleetpocket` (local repositories, from
+ * `?mock=local` pretends to be `npx fleet-code` (local repositories, from
  * onboarding); `?mock=local-demo` adds a delivered branch; `?mock=server` goes back.
  */
 export async function startMocks() {

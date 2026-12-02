@@ -23,12 +23,12 @@ import (
 	"github.com/moby/moby/client"
 )
 
-// Labels on every object Fleetpocket creates.
+// Labels on every object Fleet Code creates.
 const (
-	LabelTaskID  = "fleetpocket.task_id"
-	LabelProject = "fleetpocket.project"
-	LabelRunID   = "fleetpocket.run_id"
-	LabelKind    = "fleetpocket.kind"
+	LabelTaskID  = "fleet-code.task_id"
+	LabelProject = "fleet-code.project"
+	LabelRunID   = "fleet-code.run_id"
+	LabelKind    = "fleet-code.kind"
 	KindRunner   = "runner"
 	KindSidecar  = "sidecar"
 	KindNetwork  = "network"
@@ -38,11 +38,11 @@ const (
 	KindMCP = "mcp"
 )
 
-func NetworkName(taskID int64) string { return fmt.Sprintf("fleetpocket-task-%d", taskID) }
-func VolumeName(taskID int64) string  { return fmt.Sprintf("fleetpocket-claude-%d", taskID) }
-func RunnerName(taskID int64) string  { return fmt.Sprintf("fleetpocket-agent-%d", taskID) }
+func NetworkName(taskID int64) string { return fmt.Sprintf("fleet-code-task-%d", taskID) }
+func VolumeName(taskID int64) string  { return fmt.Sprintf("fleet-code-claude-%d", taskID) }
+func RunnerName(taskID int64) string  { return fmt.Sprintf("fleet-code-agent-%d", taskID) }
 func SidecarName(taskID int64, svc string) string {
-	return fmt.Sprintf("fleetpocket-svc-%d-%s", taskID, svc)
+	return fmt.Sprintf("fleet-code-svc-%d-%s", taskID, svc)
 }
 
 type Manager struct {
@@ -255,7 +255,7 @@ type RunnerSpec struct {
 	Env         map[string]string
 	Memory      string
 	CPUs        float64
-	// User is "uid:gid"; default 1000:1000 (shared with Fleetpocket).
+	// User is "uid:gid"; default 1000:1000 (shared with Fleet Code).
 	User string
 	// ExtraHosts are "name:ip" entries for the runner's /etc/hosts.
 	ExtraHosts []string

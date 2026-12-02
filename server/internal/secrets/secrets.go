@@ -17,14 +17,14 @@ import (
 )
 
 // Service is the keychain service name of local mode.
-const Service = "fleetpocket"
+const Service = "fleet-code"
 
-// NodeService is where fleetpocket-node keeps the same keys on a Mac; local
+// NodeService is where fleet-code-node keeps the same keys on a Mac; local
 // mode reads it too so a node's logins are reused.
-const NodeService = "fleetpocket-node"
+const NodeService = "fleet-code-node"
 
 // LegacyService is the keychain service of installs from before the rename to
-// Fleetpocket; Get still reads it so saved keys survive the update.
+// Fleet Code; Get still reads it so saved keys survive the update.
 const LegacyService = "jungle-monkey"
 
 // Keyring is the subset of go-keyring the store uses (tests swap it).

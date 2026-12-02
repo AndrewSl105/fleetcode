@@ -8,7 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/autofix"
+	"github.com/andrewsl105/fleet-code/server/internal/autofix"
 )
 
 // SettingCIAutoFix is the settings key of the global CI auto-fix default
@@ -114,7 +114,7 @@ func (s *Store) LastCommittedSHA(ctx context.Context, taskID int64) (string, err
 	return sha, err
 }
 
-// SetPushedSHA records the commit Fleetpocket is pushing to the task branch.
+// SetPushedSHA records the commit Fleet Code is pushing to the task branch.
 func (s *Store) SetPushedSHA(ctx context.Context, taskID int64, sha string) error {
 	_, err := s.Pool.Exec(ctx, `UPDATE tasks SET last_pushed_sha = nullif($2, '') WHERE id = $1`, taskID, sha)
 	return err

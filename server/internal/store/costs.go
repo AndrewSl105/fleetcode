@@ -9,7 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/costs"
+	"github.com/andrewsl105/fleet-code/server/internal/costs"
 )
 
 // SettingCosts is the settings key of the global cost settings (JSON

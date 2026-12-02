@@ -19,9 +19,9 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/events"
-	"github.com/andrewsl105/fleetpocket/server/internal/secretbox"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/events"
+	"github.com/andrewsl105/fleet-code/server/internal/secretbox"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 // PathPrefix is where the server mounts the gateway. It is under /api/ so
@@ -96,7 +96,7 @@ func (g *Gateway) Issue(ctx context.Context, runID int64, serverIDs []int64, ttl
 	if _, err := rand.Read(b); err != nil {
 		return "", err
 	}
-	token := "fpg_" + base64.RawURLEncoding.EncodeToString(b)
+	token := "fcg_" + base64.RawURLEncoding.EncodeToString(b)
 	if err := g.Store.SetRunGateway(ctx, runID, HashToken(token), time.Now().Add(ttl), serverIDs); err != nil {
 		return "", err
 	}
@@ -151,7 +151,7 @@ func (g *Gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	rest := strings.TrimPrefix(r.URL.Path, PathPrefix)
 	run, err := g.authenticate(r)
 	if err != nil {
-		w.Header().Set("WWW-Authenticate", `Bearer realm="fleetpocket-gateway"`)
+		w.Header().Set("WWW-Authenticate", `Bearer realm="fleet-code-gateway"`)
 		httpError(w, http.StatusUnauthorized, "invalid or expired gateway token")
 		return
 	}
@@ -168,7 +168,7 @@ func (g *Gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func (g *Gateway) authenticate(r *http.Request) (*store.RunGateway, error) {
 	h := r.Header.Get("Authorization")
 	token, ok := strings.CutPrefix(h, "Bearer ")
-	if !ok || (!strings.HasPrefix(token, "fpg_") && !strings.HasPrefix(token, "jmg_")) || len(token) > 200 {
+	if !ok || (!strings.HasPrefix(token, "fcg_") && !strings.HasPrefix(token, "jmg_")) || len(token) > 200 {
 		return nil, errors.New("no token")
 	}
 	// Looked up by its SHA-256, so the comparison never touches the token.
@@ -252,7 +252,7 @@ func (g *Gateway) expose(ctx context.Context, run *store.RunGateway, m *store.MC
 		rs.mu.Unlock()
 		return e
 	}
-	e.srv = mcp.NewServer(&mcp.Implementation{Name: "fleetpocket/" + m.Name, Version: "1"}, nil)
+	e.srv = mcp.NewServer(&mcp.Implementation{Name: "fleet-code/" + m.Name, Version: "1"}, nil)
 	for _, t := range tools {
 		if !ToolAllowed(m, t) {
 			continue

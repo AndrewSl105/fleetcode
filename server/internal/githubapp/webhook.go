@@ -9,9 +9,9 @@ import (
 
 	"github.com/google/go-github/v92/github"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/events"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/events"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
 )
 
 // CIFailure describes a failed check for the OnCIFailed hook.
@@ -100,7 +100,7 @@ func (h *Webhook) pullRequest(ctx context.Context, e *github.PullRequestEvent) e
 // closePR records that task t's PR was closed or merged and completes the
 // task (webhook, or the local-mode poller).
 func (h *Webhook) closePR(ctx context.Context, t *store.Task, number int, merged bool) error {
-	// A merge from Fleetpocket (tasks.Service.Merge) has already recorded it.
+	// A merge from Fleet Code (tasks.Service.Merge) has already recorded it.
 	if !h.closedRecorded(ctx, t.ID, number) {
 		h.event(ctx, t.ID, "pr_closed", map[string]any{"number": number, "merged": merged})
 	}

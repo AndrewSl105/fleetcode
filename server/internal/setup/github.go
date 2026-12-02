@@ -14,11 +14,11 @@ import (
 
 	"github.com/google/go-github/v92/github"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 // DefaultPEMPath is where the server container sees
-// /srv/fleetpocket/secrets/github-app.pem (docs/DEPLOY.md).
+// /srv/fleet-code/secrets/github-app.pem (docs/DEPLOY.md).
 const DefaultPEMPath = "/secrets/github-app.pem"
 
 // Manifest is a GitHub App manifest
@@ -40,17 +40,17 @@ type HookAttributes struct {
 	Active bool   `json:"active"`
 }
 
-// NewManifest describes the App Fleetpocket needs: the permissions and
+// NewManifest describes the App Fleet Code needs: the permissions and
 // events of docs/DEPLOY.md section 5, used by internal/githubapp.
 func NewManifest(publicBaseURL string) Manifest {
 	base := strings.TrimRight(publicBaseURL, "/")
 	return Manifest{
-		Name:           "fleetpocket-" + strings.ToLower(randomString(6)),
+		Name:           "fleet-code-" + strings.ToLower(randomString(6)),
 		URL:            base,
 		HookAttributes: HookAttributes{URL: base + "/webhooks/github", Active: true},
 		RedirectURL:    base + "/api/v1/setup/github/callback",
 		SetupURL:       base + "/setup?step=repo",
-		Description:    "Fleetpocket: coding agents that open pull requests.",
+		Description:    "Fleet Code: coding agents that open pull requests.",
 		Public:         false,
 		DefaultEvents:  []string{"pull_request", "check_suite", "workflow_run"},
 		DefaultPermissions: map[string]string{
@@ -92,7 +92,7 @@ func ManifestFormURL(org, state string) (string, error) {
 	return u + "?state=" + url.QueryEscape(state), nil
 }
 
-// CreatedApp is what Fleetpocket keeps from the manifest conversion.
+// CreatedApp is what Fleet Code keeps from the manifest conversion.
 type CreatedApp struct {
 	ID            int64
 	Slug          string

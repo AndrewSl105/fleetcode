@@ -10,7 +10,7 @@ export const CHECK_OUTPUT_MAX = 256 * 1024;
 export const CHECK_TIMEOUT_EXIT = 124;
 
 // Agent credentials never reach the check command (it runs repository code).
-const HIDDEN_ENV = ["CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "CURSOR_API_KEY", "FLEETPOCKET_MCP_TOKEN"];
+const HIDDEN_ENV = ["CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "CURSOR_API_KEY", "FLEET_CODE_MCP_TOKEN"];
 
 export interface CheckResult {
   exit_code: number;

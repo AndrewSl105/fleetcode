@@ -9,9 +9,9 @@ import (
 
 	"github.com/google/go-github/v92/github"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/api"
-	"github.com/andrewsl105/fleetpocket/server/internal/autofix"
-	"github.com/andrewsl105/fleetpocket/server/internal/tasks"
+	"github.com/andrewsl105/fleet-code/server/internal/api"
+	"github.com/andrewsl105/fleet-code/server/internal/autofix"
+	"github.com/andrewsl105/fleet-code/server/internal/tasks"
 )
 
 // Client is what the publisher, the projects picker, merges and CI auto-fix

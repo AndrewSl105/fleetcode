@@ -10,7 +10,7 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/attachments"
+	"github.com/andrewsl105/fleet-code/server/internal/attachments"
 )
 
 // maxUploadBody bounds a multipart request: the files plus room for the text fields.

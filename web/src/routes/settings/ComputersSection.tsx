@@ -19,9 +19,9 @@ import { cn } from '@/lib/utils'
 import { t } from '@/i18n/en'
 
 const c = t.computers
-const AGENT_IMAGE = 'ghcr.io/andrewsl105/fleetpocket-agent:latest'
+const AGENT_IMAGE = 'ghcr.io/andrewsl105/fleet-code-agent:latest'
 
-/** Settings → Computers: register machines that run tasks (fleetpocket-node). */
+/** Settings → Computers: register machines that run tasks (fleet-code-node). */
 import { UserBadge } from '@/components/UserBadge'
 import { Switch } from '@/components/ui/switch'
 import { useRole, useShareNode } from '@/api/team'
@@ -284,10 +284,10 @@ function TokenDialog({ value, onClose }: { value: { id: string; token: string } 
             <Command text={`docker pull ${AGENT_IMAGE}`} />
             <p>{c.step2}</p>
             <Command
-              text={`security add-generic-password -U -s fleetpocket-node -a FLEETPOCKET_NODE_TOKEN -w\nsecurity add-generic-password -U -s fleetpocket-node -a CLAUDE_CODE_OAUTH_TOKEN -w`}
+              text={`security add-generic-password -U -s fleet-code-node -a FLEET_CODE_NODE_TOKEN -w\nsecurity add-generic-password -U -s fleet-code-node -a CLAUDE_CODE_OAUTH_TOKEN -w`}
             />
             <p>{c.step3}</p>
-            <Command text={`fleetpocket-node run --server ${server}`} />
+            <Command text={`fleet-code-node run --server ${server}`} />
             <Button className="h-11 w-full" onClick={onClose}>
               {c.done}
             </Button>

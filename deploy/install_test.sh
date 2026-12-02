@@ -3,11 +3,11 @@
 #   sh deploy/install_test.sh
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-FLEETPOCKET_DIR=$(mktemp -d)
-trap 'rm -rf "$FLEETPOCKET_DIR"' EXIT
-FLEETPOCKET_INSTALL_LIB=1
+FLEET_CODE_DIR=$(mktemp -d)
+trap 'rm -rf "$FLEET_CODE_DIR"' EXIT
+FLEET_CODE_INSTALL_LIB=1
 # shellcheck source=deploy/install.sh
-. "$here/install.sh" # sets DIR=$FLEETPOCKET_DIR
+. "$here/install.sh" # sets DIR=$FLEET_CODE_DIR
 cp "$here/.env.example" "$DIR/.env.example"
 
 fail() {

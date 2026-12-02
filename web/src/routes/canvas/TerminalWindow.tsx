@@ -57,7 +57,7 @@ export const TerminalWindow = memo(function TerminalWindow({ task, win, host, fo
       aria-label={task.title}
       data-focused={focused}
       onPointerDownCapture={onFocus}
-      className="fp-term absolute flex flex-col overflow-hidden"
+      className="fc-term absolute flex flex-col overflow-hidden"
       style={
         {
           left: win.x,
@@ -70,7 +70,7 @@ export const TerminalWindow = memo(function TerminalWindow({ task, win, host, fo
       }
     >
       <header
-        className="fp-term-bar flex shrink-0 cursor-grab items-center gap-2 pr-1 pl-3 select-none active:cursor-grabbing"
+        className="fc-term-bar flex shrink-0 cursor-grab items-center gap-2 pr-1 pl-3 select-none active:cursor-grabbing"
         style={{ height: TITLE_H }}
         onPointerDown={(e) => {
           if ((e.target as HTMLElement).closest('button,a')) return
@@ -79,7 +79,7 @@ export const TerminalWindow = memo(function TerminalWindow({ task, win, host, fo
         onDoubleClick={onToggleMin}
       >
         <span
-          className="fp-led size-2 shrink-0 rounded-full"
+          className="fc-led size-2 shrink-0 rounded-full"
           style={{ color: LED[task.status] }}
           data-live={LIVE.includes(task.status)}
           role="img"
@@ -167,7 +167,7 @@ function TerminalBody({ taskId, host }: { taskId: number; host: Props['host'] })
         }}
         // Wheel inside a terminal scrolls it instead of panning the board.
         onWheel={(e) => e.stopPropagation()}
-        className="fp-term-body min-h-0 flex-1 overflow-y-auto px-3 py-2"
+        className="fc-term-body min-h-0 flex-1 overflow-y-auto px-3 py-2"
       >
         {!host.online && <p className="text-[var(--term-ask)]">{t.hosts.waitingFor(host.name)}</p>}
         {items.length === 0 && <p className="text-[var(--term-dim)]">{events.isPending ? t.common.loading : tc.noActivity}</p>}
@@ -294,7 +294,7 @@ function Question({ item, taskId, open }: { item: Extract<TimelineItem, { kind: 
                 onChange={(e) => setText(e.target.value)}
                 placeholder={tc.answer}
                 aria-label={tc.answer}
-                className="fp-term-input min-w-0 flex-1 outline-none"
+                className="fc-term-input min-w-0 flex-1 outline-none"
               />
             </form>
           </>
@@ -314,7 +314,7 @@ export function Prompt({ task, stopping }: { task: TaskView; stopping: boolean }
   const label = mode === 'queue' ? tc.prompt : tc.followup
   return (
     <form
-      className="fp-term-body flex shrink-0 items-center gap-2 border-t border-[var(--term-rule)] px-3 py-1.5"
+      className="fc-term-body flex shrink-0 items-center gap-2 border-t border-[var(--term-rule)] px-3 py-1.5"
       onSubmit={(e) => {
         e.preventDefault()
         const v = text.trim()
@@ -331,7 +331,7 @@ export function Prompt({ task, stopping }: { task: TaskView; stopping: boolean }
         onChange={(e) => setText(e.target.value)}
         placeholder={task.queued_message ? `${t.task.composer.queued}: ${task.queued_message}` : label}
         aria-label={label}
-        className="fp-term-input min-w-0 flex-1 outline-none"
+        className="fc-term-input min-w-0 flex-1 outline-none"
       />
       <span className="shrink-0 text-[13px] text-[var(--term-dim)] tabular-nums">{usd(task.cost_usd_total, task.cost_estimated, task.cost_unknown)}</span>
       {can(task.status, 'interrupt') && !stopping && (

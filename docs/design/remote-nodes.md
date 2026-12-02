@@ -4,12 +4,12 @@ Status: implemented in phases (see the end). Date: 2026-10-29.
 
 ## 1. Goal
 
-One Fleetpocket: one server, one login, one history, one task list. What changes is **where a task's containers run**. A task started from the phone can run on the VPS; another one runs on the owner's Mac, using the Mac's CPU, memory, Docker and the Mac's own Claude / Codex / Cursor credentials. Every client (web, PWA on the Mac, Telegram, Mini App) sees and controls every task the same way, wherever it runs.
+One Fleet Code: one server, one login, one history, one task list. What changes is **where a task's containers run**. A task started from the phone can run on the VPS; another one runs on the owner's Mac, using the Mac's CPU, memory, Docker and the Mac's own Claude / Codex / Cursor credentials. Every client (web, PWA on the Mac, Telegram, Mini App) sees and controls every task the same way, wherever it runs.
 
 ```
 phone / Mac PWA / Telegram ──► server (VPS) ── auth, DB, scheduler, GitHub App, bot
                                    │  ├── host "server": local Docker (as today)
-                                   │  └── host "<node>": WebSocket ◄── fleetpocket-node (Mac)
+                                   │  └── host "<node>": WebSocket ◄── fleet-code-node (Mac)
                                    │                                     └── Docker Desktop / OrbStack
                                    │                                          ├── agent (task network)
                                    │                                          └── sidecars
@@ -20,7 +20,7 @@ Not a goal: a second server on the Mac, peer-to-peer clients, or nodes run by an
 ## 2. Terms
 
 - **Host**: where one task's workspace, Claude state volume, task network, sidecars and runner container live. `server` (the VPS's Docker, today's behaviour) or a **node**.
-- **Node**: a computer that runs `fleetpocket-node`, connected to the server over an outbound WebSocket. Registered by the owner in the web app; identified by a slug (`macbook`).
+- **Node**: a computer that runs `fleet-code-node`, connected to the server over an outbound WebSocket. Registered by the owner in the web app; identified by a slug (`macbook`).
 - **Placement**: the host a task runs on. Fixed when the task is created (its workspace, Claude session and branch history live there), like the agent.
 
 ## 3. Server side
@@ -45,7 +45,7 @@ Not a goal: a second server on the Mac, peer-to-peer clients, or nodes run by an
 
 `runnermgr.Runner` is generalised to any line stream (`NewStreamRunner`). For a remote runner the node forwards the container's stdout lines; the server parses them with the same `ParseEvent` and the scheduler's `supervise` loop is unchanged. A remote runner's event channel stays open across WebSocket drops and closes only when the node reports the container's exit.
 
-- **WebSocket drop, server keeps running**: the node keeps the container running and buffers nothing; on reconnect it sends `hello` with its runners; for each runner the server already supervises it asks the node to re-attach from `MAX(seq)`: the node sends the missing lines from `<workspace>/.fleetpocket/events.jsonl`, then live output. Duplicates are dropped by `UNIQUE (run_id, seq)`, as today.
+- **WebSocket drop, server keeps running**: the node keeps the container running and buffers nothing; on reconnect it sends `hello` with its runners; for each runner the server already supervises it asks the node to re-attach from `MAX(seq)`: the node sends the missing lines from `<workspace>/.fleet-code/events.jsonl`, then live output. Duplicates are dropped by `UNIQUE (run_id, seq)`, as today.
 - **Server restart**: startup reconciliation covers server tasks only. A node's tasks are reconciled when the node says `hello`: runners are re-attached (or their exit applied), live tasks of that node without a runner fail as `lost`, orphans are removed. Tasks of a node that stays offline keep their status.
 - **Runner exits while offline**: the node does not remove exited containers; `hello` reports them with the exit code and the server applies it (the same path as an exit while the server was down).
 
@@ -67,31 +67,31 @@ Deliberate differences (recorded in DECISIONS.md):
 2. **Agent credentials come from the node.** The server never sends Claude, OpenAI or Cursor keys to a node; the node adds its own (environment, or the macOS Keychain) to its runners. Usage counts against the Mac's subscription.
 3. **Diff validation and the secrets scan run on the node** (the workspace is there). If the server requires gitleaks (`SECRETS_SCAN=gitleaks`) and the node has no `gitleaks`, publishing fails with a message saying so.
 4. **Docker Desktop's host gateway.** On macOS a container can reach `host.docker.internal` (the Mac's own localhost services) through Docker Desktop / OrbStack. The node maps `host.docker.internal` to an unroutable address in runners, which stops name-based access; the gateway IP itself cannot be closed from inside Docker. Do not run sensitive services bound to all interfaces on a node.
-5. **Node token at rest.** `fleetpocket-node` reads its token from `FLEETPOCKET_NODE_TOKEN` or the macOS Keychain (`security add-generic-password -s fleetpocket-node -a token -w`), never from a file it writes.
+5. **Node token at rest.** `fleet-code-node` reads its token from `FLEET_CODE_NODE_TOKEN` or the macOS Keychain (`security add-generic-password -s fleet-code-node -a token -w`), never from a file it writes.
 
-## 5. fleetpocket-node
+## 5. fleet-code-node
 
-A Go binary in the server module (`cmd/fleetpocket-node`), reusing `runnermgr` and `workspace`. One process, outbound only, reconnects with backoff.
+A Go binary in the server module (`cmd/fleet-code-node`), reusing `runnermgr` and `workspace`. One process, outbound only, reconnects with backoff.
 
 ```
-fleetpocket-node run --server https://fleetpocket.example.com
+fleet-code-node run --server https://fleet-code.example.com
 ```
 
 | Setting | Default |
 |---|---|
-| `FLEETPOCKET_SERVER` / `--server` | required |
-| `FLEETPOCKET_NODE_TOKEN` | else Keychain `fleetpocket-node` / `token` |
-| `FLEETPOCKET_NODE_DIR` | `~/Library/Application Support/Fleetpocket` (macOS), `~/.local/share/fleetpocket` |
+| `FLEET_CODE_SERVER` / `--server` | required |
+| `FLEET_CODE_NODE_TOKEN` | else Keychain `fleet-code-node` / `token` |
+| `FLEET_CODE_NODE_DIR` | `~/Library/Application Support/FleetCode` (macOS), `~/.local/share/fleet-code` |
 | `DOCKER_HOST` | Docker's default socket |
-| `CLAUDE_CODE_OAUTH_TOKEN` / `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `CURSOR_API_KEY` | else Keychain `fleetpocket-node` / `<VAR>` |
+| `CLAUDE_CODE_OAUTH_TOKEN` / `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `CURSOR_API_KEY` | else Keychain `fleet-code-node` / `<VAR>` |
 | `RUNNER_IMAGE_OVERRIDE` | none (use the server's image name; needs `linux/arm64` on Apple Silicon) |
 | `SECRETS_SCAN` | `gitleaks` when on `PATH` |
 
-While a runner is active on macOS the node holds `caffeinate -i` so the Mac does not idle-sleep. `deploy/node/com.fleetpocket.node.plist` is a launchd agent for start at login.
+While a runner is active on macOS the node holds `caffeinate -i` so the Mac does not idle-sleep. `deploy/node/com.fleet-code.node.plist` is a launchd agent for start at login.
 
 ### 5.1 Setup and pairing
 
-`curl -fsSL <server>/api/v1/node/install | sh` installs the binary and runs `fleetpocket-node setup` (Docker or OrbStack, agent keys into the Keychain, pairing, image pull, gitleaks, launchd). Pairing works like a TV sign-in: `POST /node/pair` returns a short code and a secret poll id; the owner approves the code (`POST /nodes/pair`, session) and the node collects its token once from `GET /node/pair/{id}`. While it waits, setup answers `GET http://127.0.0.1:47641/pairing` for the server's origin only, so the app open on the same computer recognises it and connects it with one click; elsewhere the code is typed. The approve dialog shows the requesting computer's name, platform and IP and warns when it is not this computer.
+`curl -fsSL <server>/api/v1/node/install | sh` installs the binary and runs `fleet-code-node setup` (Docker or OrbStack, agent keys into the Keychain, pairing, image pull, gitleaks, launchd). Pairing works like a TV sign-in: `POST /node/pair` returns a short code and a secret poll id; the owner approves the code (`POST /nodes/pair`, session) and the node collects its token once from `GET /node/pair/{id}`. While it waits, setup answers `GET http://127.0.0.1:47641/pairing` for the server's origin only, so the app open on the same computer recognises it and connects it with one click; elsewhere the code is typed. The approve dialog shows the requesting computer's name, platform and IP and warns when it is not this computer.
 
 ## 6. Web: hosts and the canvas
 
@@ -104,6 +104,6 @@ While a runner is active on macOS the node holds `caffeinate -i` so the Mac does
 
 1. Host interface + local host (no behaviour change).
 2. Nodes table, node WebSocket, remote host, placement in scheduling and API.
-3. `fleetpocket-node` binary, launchd plist, arm64 images in the release workflow.
+3. `fleet-code-node` binary, launchd plist, arm64 images in the release workflow.
 4. Web: computers settings, placement selects, host chips, canvas.
 5. Telegram placement button; PWA manifest + service worker.

@@ -19,7 +19,7 @@ func Gitleaks(binary string) SecretsScanner {
 		if err != nil {
 			return nil, fmt.Errorf("%s not installed", binary)
 		}
-		dir, err := os.MkdirTemp("", "fp-skill-scan-")
+		dir, err := os.MkdirTemp("", "fc-skill-scan-")
 		if err != nil {
 			return nil, err
 		}

@@ -4,18 +4,18 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/scheduler"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/scheduler"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 func TestSystemPromptOutputContract(t *testing.T) {
 	repo := &store.Repository{FullName: "o/r", BaseBranch: "main"}
 	pr := scheduler.SystemPrompt(&store.Task{ID: 1, Output: "pr"}, repo, "b", "")
-	if strings.Contains(pr, ".fleetpocket/out") {
+	if strings.Contains(pr, ".fleet-code/out") {
 		t.Fatal("pr tasks get no output contract")
 	}
 	art := scheduler.SystemPrompt(&store.Task{ID: 1, Output: "artifacts"}, repo, "b", "")
-	for _, want := range []string{".fleetpocket/out/", "manifest.json", "erDiagram", "Do not modify repository files"} {
+	for _, want := range []string{".fleet-code/out/", "manifest.json", "erDiagram", "Do not modify repository files"} {
 		if !strings.Contains(art, want) {
 			t.Errorf("artifacts prompt misses %q", want)
 		}

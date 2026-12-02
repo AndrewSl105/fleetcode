@@ -1,4 +1,4 @@
-# Fleetpocket — style guide
+# Fleet Code — style guide
 
 Read this before touching any page, component or copy. It replaces Clearing (light gray, dark green). When something isn't covered here, choose the quieter option.
 
@@ -44,7 +44,7 @@ Rules:
 
 ## 5. Imagery
 
-- The **mark**: three white sails of rising size over a wave line, in a navy rounded tile (`docs/brand/fleetpocket-mark.svg`). It is the only source for the header logo, app icons, favicons and the OpenGraph card; `node web/scripts/brand-assets.mjs` regenerates them all.
+- The **mark**: three white sails of rising size over a wave line, in a navy rounded tile (`docs/brand/fleet-code-mark.svg`). It is the only source for the header logo, app icons, favicons and the OpenGraph card; `node web/scripts/brand-assets.mjs` regenerates them all.
 - The **fleet**: three sailboats on three layered waves inside a round porthole, the pale far boat, a mid-blue one and the navy flagship in front (`web/src/components/fleetScene.ts`, inlined in `index.html`). The water flows left, so the boats sail right; each boat pitches with the slope of its own wave and its pennant flutters.
 - Flat fills from the palette, no gradients, no glow. Sails are white with a navy edge so they stay visible on the light sky.
 - No stock photography, no 3D, no emoji in the product. Icons are Lucide line icons.
@@ -71,7 +71,7 @@ Rules:
 
 ## 9. Landing
 
-One page, one centred column (max 680px): the fleet, the wordmark "Fleetpocket", one sentence, the install card (Docker / npx / Server, with Copy and a one-line note each), three short reasons, a footer with GitHub, Docs and the licence. Nothing else.
+One page, one centred column (max 680px): the fleet, the wordmark "Fleet Code", one sentence, the install card (Docker / npx / Server, with Copy and a one-line note each), three short reasons, a footer with GitHub, Docs and the licence. Nothing else.
 
 ## 10. Done means
 

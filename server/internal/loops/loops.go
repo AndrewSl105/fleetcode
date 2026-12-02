@@ -9,8 +9,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/andrewsl105/fleetpocket/server/internal/autofix"
-	"github.com/andrewsl105/fleetpocket/server/internal/store"
+	"github.com/andrewsl105/fleet-code/server/internal/autofix"
+	"github.com/andrewsl105/fleet-code/server/internal/store"
 )
 
 const (
@@ -146,7 +146,7 @@ func TrimOutput(out string) string {
 func Input(next, maxIterations int, c Check) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "Loop iteration %d of %d. After your last changes the check `%s` failed (%s).\n", next, maxIterations, c.Command, exitText(c))
-	b.WriteString("Fix what it reports, then finish with a short summary; Fleetpocket runs the check again when you finish.\n\n")
+	b.WriteString("Fix what it reports, then finish with a short summary; Fleet Code runs the check again when you finish.\n\n")
 	b.WriteString("Check output (trimmed):\n```\n")
 	b.WriteString(strings.TrimRight(c.Output, "\n"))
 	b.WriteString("\n```\n")
@@ -155,6 +155,6 @@ func Input(next, maxIterations int, c Check) string {
 
 // SystemPrompt is the loop's note in the agent's system prompt.
 func SystemPrompt(c *store.LoopConfig) string {
-	return fmt.Sprintf("This task loops until a check passes: when you finish, Fleetpocket runs `%s` in /workspace; if it fails you get its output in the next iteration (at most %d). Make the check pass; do not weaken or skip it.\n",
+	return fmt.Sprintf("This task loops until a check passes: when you finish, Fleet Code runs `%s` in /workspace; if it fails you get its output in the next iteration (at most %d). Make the check pass; do not weaken or skip it.\n",
 		c.CheckCommand, c.MaxIterations)
 }

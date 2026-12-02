@@ -17,7 +17,7 @@ func TestPairAgainstServer(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case r.Method == "POST" && r.URL.Path == "/api/v1/node/pair":
-			if r.Header.Get("X-Requested-With") != "fleetpocket" {
+			if r.Header.Get("X-Requested-With") != "fleet-code" {
 				http.Error(w, "csrf", http.StatusForbidden)
 				return
 			}

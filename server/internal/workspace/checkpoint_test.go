@@ -69,7 +69,7 @@ func setupRestore(t *testing.T) (*Manager, Repo, string, string, string, string)
 	}
 	run1 := gitT(t, ws, nil, "rev-parse", "HEAD")
 	write(t, ws, "a.txt", "checkpoint\n")
-	ref := "refs/fp/checkpoints/2/1"
+	ref := "refs/fc/checkpoints/2/1"
 	sha := checkpoint(t, ws, ref)
 	write(t, ws, "a.txt", "later\n")
 	write(t, ws, "b.txt", "later\n")
@@ -118,7 +118,7 @@ func TestRestoreCheckpointResetsFiles(t *testing.T) {
 	if err := m.RestoreCheckpoint(ctx, 1, ref, "0000000000000000000000000000000000000000"); !errors.Is(err, ErrCheckpointGone) {
 		t.Fatalf("stale sha: %v", err)
 	}
-	if _, _, err := m.CheckpointDiff(ctx, 1, "refs/fp/checkpoints/9/9", sha, 10); !errors.Is(err, ErrCheckpointGone) {
+	if _, _, err := m.CheckpointDiff(ctx, 1, "refs/fc/checkpoints/9/9", sha, 10); !errors.Is(err, ErrCheckpointGone) {
 		t.Fatalf("missing ref: %v", err)
 	}
 }
@@ -194,12 +194,12 @@ func TestIsAgentBranch(t *testing.T) {
 }
 
 // A checkpoint taken before the rename lives under refs/jm/checkpoints/ while
-// the server now asks for refs/fp/checkpoints/; it is still found.
+// the server now asks for refs/fc/checkpoints/; it is still found.
 func TestCheckpointFromBeforeTheRename(t *testing.T) {
 	ctx := context.Background()
 	m, _, _, ref, sha, _ := setupRestore(t)
 	ws := m.Path(1)
-	legacy := strings.Replace(ref, "refs/fp/", "refs/jm/", 1)
+	legacy := strings.Replace(ref, "refs/fc/", "refs/jm/", 1)
 	gitT(t, ws, nil, "update-ref", legacy, sha)
 	gitT(t, ws, nil, "update-ref", "-d", ref)
 	if _, _, err := m.CheckpointDiff(ctx, 1, ref, sha, 1<<20); err != nil {

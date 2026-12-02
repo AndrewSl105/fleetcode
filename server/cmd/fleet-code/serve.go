@@ -1,8 +1,8 @@
 package main
 
 import (
-	"github.com/andrewsl105/fleetpocket/server/internal/app"
-	"github.com/andrewsl105/fleetpocket/server/internal/config"
+	"github.com/andrewsl105/fleet-code/server/internal/app"
+	"github.com/andrewsl105/fleet-code/server/internal/config"
 )
 
 func runServe() error {
