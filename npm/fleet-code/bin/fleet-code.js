@@ -58,8 +58,8 @@ function dataDir(env = process.env, platform = process.platform, exists = fs.exi
   if (env.JM_DATA_DIR) return env.JM_DATA_DIR;
   const home = os.homedir();
   let base, name, legacy;
-  if (platform === 'darwin') [base, name, legacy] = [path.join(home, 'Library', 'Application Support'), 'Fleet Code', 'JungleMonkey'];
-  else if (platform === 'win32') [base, name, legacy] = [env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'Fleet Code', 'JungleMonkey'];
+  if (platform === 'darwin') [base, name, legacy] = [path.join(home, 'Library', 'Application Support'), 'FleetCode', 'JungleMonkey'];
+  else if (platform === 'win32') [base, name, legacy] = [env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'FleetCode', 'JungleMonkey'];
   else [base, name, legacy] = [env.XDG_DATA_HOME || path.join(home, '.local', 'share'), 'fleet-code', 'jungle-monkey'];
   const dir = path.join(base, name);
   const old = path.join(base, legacy);

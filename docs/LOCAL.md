@@ -146,7 +146,9 @@ not built yet (DECISIONS.md). Until then use the server install for phone access
   dump the local database while fleet-code runs:
   `pg_dump -h 127.0.0.1 -p <port> -U fleet_code fleet_code` (the Postgres
   port changes per start; find it with `ps` on `postgres -p`, password is
-  `db_password` in `config.json`), and restore the dump into the server's
+  `db_password` in `config.json`; a database created before the rename to
+  Fleet Code has no `<data dir>/db/role` file and uses `fleetpocket` for both
+  names), and restore the dump into the server's
   Postgres before its first start. Projects that used a local GitHub token
   need the server's GitHub App installed on the same repos.
 

@@ -35,7 +35,7 @@ test('fromPackage finds the platform package binary', () => {
 test('dataDir per OS', () => {
   assert.strictEqual(L.dataDir({ FC_DATA_DIR: '/x' }, 'linux'), '/x');
   assert.strictEqual(L.dataDir({ XDG_DATA_HOME: '/xdg' }, 'linux'), path.join('/xdg', 'fleet-code'));
-  assert.match(L.dataDir({}, 'darwin', () => false), /Library.Application Support.Fleet Code$/);
+  assert.match(L.dataDir({}, 'darwin', () => false), /Library.Application Support.FleetCode$/);
   assert.strictEqual(L.dataDir({ JM_DATA_DIR: '/old' }, 'linux'), '/old');
   const legacy = path.join('/xdg', 'jungle-monkey');
   assert.strictEqual(L.dataDir({ XDG_DATA_HOME: '/xdg' }, 'linux', (p) => p === legacy), legacy);
