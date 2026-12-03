@@ -24,16 +24,14 @@
   <a href="#-features">Features</a> ·
   <a href="#-install-three-paths">Install</a> ·
   <a href="#-under-the-hood">Under the hood</a> ·
-  <a href="docs/brand/STYLE.md">🎨 Style guide</a> ·
   <a href="#-docs">📚 Docs</a>
 </p>
 
 ---
 
 <p align="center">
-  <a href="https://andrewsl105.github.io/fleetcode/"><img src="https://img.shields.io/badge/WEBSITE-andrewsl105.github.io%2Ffleet--code-2F5A9E?style=for-the-badge&labelColor=1B2F5B" alt="Website"></a>
+  <a href="https://andrewsl105.github.io/fleetcode/"><img src="https://img.shields.io/badge/WEBSITE-andrewsl105.github.io%2Ffleetcode-2F5A9E?style=for-the-badge&labelColor=1B2F5B" alt="Website"></a>
   <a href="docs/LOCAL.md"><img src="https://img.shields.io/badge/TRY%20IT-npx%20fleet--code-2F5A9E?style=for-the-badge&labelColor=1B2F5B" alt="Try it: npx fleet-code"></a>
-  <a href="docs/brand/STYLE.md"><img src="https://img.shields.io/badge/STYLE%20GUIDE-Harbor-364057?style=for-the-badge&labelColor=1B2F5B" alt="Style guide: Harbor"></a>
 </p>
 
 > [!IMPORTANT]
