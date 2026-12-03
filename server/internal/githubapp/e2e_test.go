@@ -9,16 +9,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrewsl105/fleet-code/server/internal/config"
-	"github.com/andrewsl105/fleet-code/server/internal/events"
-	"github.com/andrewsl105/fleet-code/server/internal/hosts"
-	"github.com/andrewsl105/fleet-code/server/internal/projects"
-	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
-	"github.com/andrewsl105/fleet-code/server/internal/scheduler"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
-	"github.com/andrewsl105/fleet-code/server/internal/testutil"
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/config"
+	"github.com/andrewsl105/fleetcode/server/internal/events"
+	"github.com/andrewsl105/fleetcode/server/internal/hosts"
+	"github.com/andrewsl105/fleetcode/server/internal/projects"
+	"github.com/andrewsl105/fleetcode/server/internal/runnermgr"
+	"github.com/andrewsl105/fleetcode/server/internal/scheduler"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/testutil"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
 // TestEndToEndPR runs a fake-runner task through push and PR creation against
@@ -31,9 +31,9 @@ func TestEndToEndPR(t *testing.T) {
 		t.Skip(err)
 	}
 	docker := &runnermgr.Manager{Docker: dc, SidecarMemory: "256m"}
-	image := os.Getenv("FLEET_CODE_TEST_RUNNER_IMAGE")
+	image := os.Getenv("FLEETCODE_TEST_RUNNER_IMAGE")
 	if image == "" {
-		image = "fleet-code-agent:dev"
+		image = "fleetcode-agent:dev"
 	}
 	if docker.Ping(ctx) != nil || docker.HasImage(ctx, image) != nil {
 		t.Skip("docker or runner image unavailable")
@@ -91,7 +91,7 @@ func TestEndToEndPR(t *testing.T) {
 	if tk.PRNumber == nil || *tk.PRNumber != 5 || !strings.Contains(*tk.PRURL, "/pull/5") {
 		t.Fatalf("pr %v %v", tk.PRNumber, tk.PRURL)
 	}
-	if !strings.Contains(f.bodies["POST /repos/o/r/pulls"], "Wrote FLEET_CODE_FAKE.md") {
+	if !strings.Contains(f.bodies["POST /repos/o/r/pulls"], "Wrote FLEETCODE_FAKE.md") {
 		t.Fatalf("PR body lacks summary: %s", f.bodies["POST /repos/o/r/pulls"])
 	}
 

@@ -12,7 +12,7 @@ import { t } from '@/i18n/en'
 
 const w = t.computers.wizard
 
-/** fleet-code-node setup answers here while it waits (server/cmd/fleet-code-node/setup.go). */
+/** fleetcode-node setup answers here while it waits (server/cmd/fleetcode-node/setup.go). */
 export const LOCAL_PAIR_URL = 'http://127.0.0.1:47641/pairing'
 
 type Local = { code: string; hostname: string; platform: string }

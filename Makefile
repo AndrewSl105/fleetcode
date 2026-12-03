@@ -4,7 +4,7 @@
 #   make dev         dev stack (server, postgres, docker-proxy, fake agent) + Vite
 #   make test        go test + agent tests + web unit tests
 #   make lint        go vet + golangci-lint, agent typecheck, web typecheck/lint/schema check
-#   make build       production images (fleet-code-server, fleet-code-agent, fleet-code-web), tag :dev
+#   make build       production images (fleetcode-server, fleetcode-agent, fleetcode-web), tag :dev
 #   make gen-api     regenerate web/src/api/schema.ts from docs/openapi.yaml
 #   make e2e         Playwright smoke tests (mock mode)
 #   make e2e-real    Playwright against the running dev stack (E2E_PASSWORD, E2E_TOTP_SECRET)
@@ -14,17 +14,17 @@ COMPOSE_DEV := docker compose -f deploy/docker-compose.dev.yml
 
 # Server port on localhost and the Vite dev server port; change them when 8080
 # or 5173 are taken. The server allows the Vite origin for the WebSocket.
-FLEET_CODE_DEV_PORT ?= 8080
+FLEETCODE_DEV_PORT ?= 8080
 WEB_PORT ?= 5173
-FLEET_CODE_DEV_CLIENT_ORIGIN ?= http://localhost:$(WEB_PORT)
-export FLEET_CODE_DEV_PORT FLEET_CODE_DEV_CLIENT_ORIGIN
+FLEETCODE_DEV_CLIENT_ORIGIN ?= http://localhost:$(WEB_PORT)
+export FLEETCODE_DEV_PORT FLEETCODE_DEV_CLIENT_ORIGIN
 
 # Postgres for the server's tests (`make test-db` starts one on port 55432).
 # Without it, database and Docker integration tests are skipped.
 TEST_DB_PORT ?= 55432
-FLEET_CODE_TEST_DATABASE_URL ?= postgres://fleet_code:fleet_code@localhost:$(TEST_DB_PORT)/fleet_code?sslmode=disable
+FLEETCODE_TEST_DATABASE_URL ?= postgres://fleetcode:fleetcode@localhost:$(TEST_DB_PORT)/fleetcode?sslmode=disable
 
-.PHONY: embed-web fleet-code fleet-code-all npm-pack test-npm dev dev-setup dev-down dev-logs test test-db test-server test-agent test-web \
+.PHONY: embed-web fleetcode fleetcode-all npm-pack test-npm dev dev-setup dev-down dev-logs test test-db test-server test-agent test-web \
 	lint build gen-api test-install e2e e2e-real screenshots deps
 
 deps:
@@ -42,7 +42,7 @@ dev-setup:
 
 dev:
 	$(COMPOSE_DEV) up -d --build
-	cd web && FLEET_CODE_BACKEND_URL=http://localhost:$(FLEET_CODE_DEV_PORT) npx vite --port $(WEB_PORT) --strictPort
+	cd web && FLEETCODE_BACKEND_URL=http://localhost:$(FLEETCODE_DEV_PORT) npx vite --port $(WEB_PORT) --strictPort
 
 dev-down:
 	$(COMPOSE_DEV) down
@@ -55,14 +55,14 @@ dev-logs:
 test: test-server test-agent test-web test-install test-npm
 
 test-db:
-	docker run -d --name fleet-code-test-pg -e POSTGRES_USER=fleet_code -e POSTGRES_PASSWORD=fleet_code \
+	docker run -d --name fleetcode-test-pg -e POSTGRES_USER=fleetcode -e POSTGRES_PASSWORD=fleetcode \
 		-p $(TEST_DB_PORT):5432 postgres:17-alpine
 
 # -p 1: Docker integration tests must not run in parallel (server/README.md).
-# They start the fake agent from fleet-code-agent:dev.
+# They start the fake agent from fleetcode-agent:dev.
 test-server:
-	docker build -q -t fleet-code-agent:dev agent >/dev/null
-	cd server && FLEET_CODE_TEST_DATABASE_URL='$(FLEET_CODE_TEST_DATABASE_URL)' go test -p 1 -count=1 ./...
+	docker build -q -t fleetcode-agent:dev agent >/dev/null
+	cd server && FLEETCODE_TEST_DATABASE_URL='$(FLEETCODE_TEST_DATABASE_URL)' go test -p 1 -count=1 ./...
 
 test-agent:
 	cd agent && npm test
@@ -74,7 +74,7 @@ e2e:
 	cd web && npm run e2e
 
 e2e-real:
-	cd web && E2E_BACKEND=http://localhost:$(FLEET_CODE_DEV_PORT) E2E_PORT=$(WEB_PORT) npx playwright test
+	cd web && E2E_BACKEND=http://localhost:$(FLEETCODE_DEV_PORT) E2E_PORT=$(WEB_PORT) npx playwright test
 
 screenshots:
 	cd web && npm run screenshots
@@ -92,36 +92,36 @@ lint:
 	cd web && npm run check:api && npm run typecheck && npm run lint
 
 build:
-	docker build -t fleet-code-server:dev server
-	docker build -t fleet-code-agent:dev agent
-	docker build -t fleet-code-web:dev --build-arg VITE_APP_VERSION=$$(git rev-parse --short HEAD) web
+	docker build -t fleetcode-server:dev server
+	docker build -t fleetcode-agent:dev agent
+	docker build -t fleetcode-web:dev --build-arg VITE_APP_VERSION=$$(git rev-parse --short HEAD) web
 
 gen-api:
 	cd web && npm run gen:api
 
-# ---- local mode (fleet-code) ----
+# ---- local mode (fleetcode) ----
 FC_VERSION ?= dev
-FC_LDFLAGS = -s -w -X github.com/andrewsl105/fleet-code/server/internal/config.Version=$(FC_VERSION)
+FC_LDFLAGS = -s -w -X github.com/andrewsl105/fleetcode/server/internal/config.Version=$(FC_VERSION)
 
 # Copies web/dist into the Go package that embeds it (embedweb tag).
 embed-web:
 	cd web && npm run build
 	rm -rf server/internal/webui/dist && cp -r web/dist server/internal/webui/dist
 
-# The local binary with the web app inside: ./bin/fleet-code
-fleet-code: embed-web
-	cd server && CGO_ENABLED=0 go build -tags embedweb -ldflags "$(FC_LDFLAGS)" -o ../bin/fleet-code ./cmd/fleet-code-local
+# The local binary with the web app inside: ./bin/fleetcode
+fleetcode: embed-web
+	cd server && CGO_ENABLED=0 go build -tags embedweb -ldflags "$(FC_LDFLAGS)" -o ../bin/fleetcode ./cmd/fleetcode-local
 
 # All five release targets into bin/, named as the npm launcher expects.
-fleet-code-all: embed-web
+fleetcode-all: embed-web
 	@for t in darwin/arm64/darwin-arm64 darwin/amd64/darwin-x64 linux/amd64/linux-x64 linux/arm64/linux-arm64 windows/amd64/win32-x64; do \
 		goos=$${t%%/*}; rest=$${t#*/}; goarch=$${rest%%/*}; key=$${rest#*/}; ext=; [ $$goos = windows ] && ext=.exe; \
 		echo "build $$key"; \
-		(cd server && CGO_ENABLED=0 GOOS=$$goos GOARCH=$$goarch go build -tags embedweb -ldflags "$(FC_LDFLAGS)" -o ../bin/fleet-code-$$key$$ext ./cmd/fleet-code-local) || exit 1; \
+		(cd server && CGO_ENABLED=0 GOOS=$$goos GOARCH=$$goarch go build -tags embedweb -ldflags "$(FC_LDFLAGS)" -o ../bin/fleetcode-$$key$$ext ./cmd/fleetcode-local) || exit 1; \
 	done
 
 # npm packages from bin/ into npm/dist (versions in lockstep).
-npm-pack: fleet-code-all
+npm-pack: fleetcode-all
 	node npm/build.mjs $(FC_VERSION:dev=0.0.0-dev) bin
 
 test-npm:

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 func ideaIDs(t *testing.T, f *costFixture, column string) []int64 {

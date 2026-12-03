@@ -15,9 +15,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/andrewsl105/fleet-code/server/internal/artifacts"
-	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/artifacts"
+	"github.com/andrewsl105/fleetcode/server/internal/runnermgr"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
 // ErrOffline is returned by every call to a node that is not connected.
@@ -99,10 +99,10 @@ type Host interface {
 	// Fleet Code created; it returns the replaced remote commit.
 	ForcePush(ctx context.Context, taskID int64, repo workspace.Repo, branch string) (string, error)
 	RemoveWorkspace(ctx context.Context, taskID int64) error
-	// EventLog returns the lines of <workspace>/.fleet-code/events.jsonl
+	// EventLog returns the lines of <workspace>/.fleetcode/events.jsonl
 	// whose seq is greater than afterSeq (nil when there is no log).
 	EventLog(ctx context.Context, taskID int64, afterSeq int64) ([][]byte, error)
-	// CollectOutputs reads the regular files under <workspace>/.fleet-code/out
+	// CollectOutputs reads the regular files under <workspace>/.fleetcode/out
 	// (paths relative to it; at most artifacts.MaxFiles+1 files, larger files
 	// truncated past artifacts.MaxFileBytes+1 so the caller can reject them).
 	CollectOutputs(ctx context.Context, taskID int64) ([]artifacts.File, error)

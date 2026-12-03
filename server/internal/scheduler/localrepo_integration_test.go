@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
 func ownerGit(t *testing.T, dir string, args ...string) string {

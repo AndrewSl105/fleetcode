@@ -17,9 +17,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/andrewsl105/fleet-code/server/internal/attachments"
-	"github.com/andrewsl105/fleet-code/server/internal/events"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/attachments"
+	"github.com/andrewsl105/fleetcode/server/internal/events"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 // EventIdea is the backend event on a task whose idea moved because of it.

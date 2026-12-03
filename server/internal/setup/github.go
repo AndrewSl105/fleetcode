@@ -14,11 +14,11 @@ import (
 
 	"github.com/google/go-github/v92/github"
 
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 // DefaultPEMPath is where the server container sees
-// /srv/fleet-code/secrets/github-app.pem (docs/DEPLOY.md).
+// /srv/fleetcode/secrets/github-app.pem (docs/DEPLOY.md).
 const DefaultPEMPath = "/secrets/github-app.pem"
 
 // Manifest is a GitHub App manifest
@@ -45,7 +45,7 @@ type HookAttributes struct {
 func NewManifest(publicBaseURL string) Manifest {
 	base := strings.TrimRight(publicBaseURL, "/")
 	return Manifest{
-		Name:           "fleet-code-" + strings.ToLower(randomString(6)),
+		Name:           "fleetcode-" + strings.ToLower(randomString(6)),
 		URL:            base,
 		HookAttributes: HookAttributes{URL: base + "/webhooks/github", Active: true},
 		RedirectURL:    base + "/api/v1/setup/github/callback",

@@ -19,15 +19,15 @@ import (
 
 	"github.com/pquerna/otp/totp"
 
-	"github.com/andrewsl105/fleet-code/server/internal/api"
-	"github.com/andrewsl105/fleet-code/server/internal/attachments"
-	"github.com/andrewsl105/fleet-code/server/internal/auth"
-	"github.com/andrewsl105/fleet-code/server/internal/config"
-	"github.com/andrewsl105/fleet-code/server/internal/events"
-	"github.com/andrewsl105/fleet-code/server/internal/projects"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
-	"github.com/andrewsl105/fleet-code/server/internal/testutil"
+	"github.com/andrewsl105/fleetcode/server/internal/api"
+	"github.com/andrewsl105/fleetcode/server/internal/attachments"
+	"github.com/andrewsl105/fleetcode/server/internal/auth"
+	"github.com/andrewsl105/fleetcode/server/internal/config"
+	"github.com/andrewsl105/fleetcode/server/internal/events"
+	"github.com/andrewsl105/fleetcode/server/internal/projects"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/testutil"
 )
 
 func setupWithFiles(t *testing.T) (*client, *store.Store) {
@@ -77,7 +77,7 @@ func (c *client) multipart(path string, parts ...part) (int, map[string]any) {
 	_ = mw.Close()
 	req, _ := http.NewRequest("POST", c.base+path, &b)
 	req.Header.Set("Content-Type", mw.FormDataContentType())
-	req.Header.Set("X-Requested-With", "fleet-code")
+	req.Header.Set("X-Requested-With", "fleetcode")
 	resp, err := c.http.Do(req)
 	if err != nil {
 		c.t.Fatal(err)

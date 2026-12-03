@@ -15,11 +15,11 @@ import (
 )
 
 // EgressNetworkName is the egress proxy's way out of an internal task network.
-func EgressNetworkName(taskID int64) string { return fmt.Sprintf("fleet-code-egress-%d", taskID) }
+func EgressNetworkName(taskID int64) string { return fmt.Sprintf("fleetcode-egress-%d", taskID) }
 
 // MCPNetworkName holds a task's stdio MCP sidecars: a plain bridge (they
 // call their APIs) that the runner is never on.
-func MCPNetworkName(taskID int64) string { return fmt.Sprintf("fleet-code-mcp-%d", taskID) }
+func MCPNetworkName(taskID int64) string { return fmt.Sprintf("fleetcode-mcp-%d", taskID) }
 
 // EgressAlias is the proxy's name in the task network.
 const EgressAlias = "egress-proxy"
@@ -30,7 +30,7 @@ type EgressSpec struct {
 	Project string
 	Image   string
 	// Binary is the proxy executable in the image ("" = the server image's
-	// entrypoint, fleet-code).
+	// entrypoint, fleetcode).
 	Binary string
 	// Binds mount the binary into another image (tests).
 	Binds []string
@@ -58,7 +58,7 @@ func (m *Manager) EnsureEgressProxy(ctx context.Context, s EgressSpec) (string, 
 	if err != nil {
 		return "", err
 	}
-	bin := cmpOr(s.Binary, "fleet-code")
+	bin := cmpOr(s.Binary, "fleetcode")
 	env := []string{}
 	for k, v := range s.Env {
 		env = append(env, k+"="+v)
@@ -135,9 +135,9 @@ type StdioSpec struct {
 // MCPSidecarName names a stdio MCP sidecar.
 func MCPSidecarName(taskID int64, name string) string {
 	if taskID == 0 {
-		return "fleet-code-mcp-test-" + name + "-" + randomHex(4)
+		return "fleetcode-mcp-test-" + name + "-" + randomHex(4)
 	}
-	return fmt.Sprintf("fleet-code-mcp-%d-%s", taskID, name)
+	return fmt.Sprintf("fleetcode-mcp-%d-%s", taskID, name)
 }
 
 // StartStdio runs a stdio MCP server and returns its stdout and stdin. Its

@@ -28,7 +28,7 @@ async function signOut(page: Page) {
 }
 
 test('single-owner mode shows only the Create a team card', async ({ page }) => {
-  await signIn(page, 'fleet-code')
+  await signIn(page, 'fleetcode')
   await page.getByRole('link', { name: 'Settings' }).first().click()
   await expect(page.getByRole('heading', { name: 'Create a team' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'My keys' })).toHaveCount(0)
@@ -38,7 +38,7 @@ test('single-owner mode shows only the Create a team card', async ({ page }) => 
 test('enable team → invite → signup with TOTP → key → task → admin canvas → member answers', async ({ page }) => {
   test.setTimeout(120_000)
   // The owner creates the team.
-  await signIn(page, 'fleet-code')
+  await signIn(page, 'fleetcode')
   await page.getByRole('link', { name: 'Settings' }).first().click()
   await page.getByRole('button', { name: 'Create a team' }).click()
   await page.getByLabel('Your name').fill('Ann Admin')
@@ -94,7 +94,7 @@ test('enable team → invite → signup with TOTP → key → task → admin can
   await signOut(page)
 
   // The admin (break-glass login, no email) sees it on the canvas with the member's initials.
-  await signIn(page, 'fleet-code')
+  await signIn(page, 'fleetcode')
   await page.getByRole('link', { name: 'Canvas' }).click()
   const node = page.getByRole('region', { name: 'Paginate the audit log', exact: true })
   await expect(node).toBeVisible()
@@ -109,7 +109,7 @@ test('enable team → invite → signup with TOTP → key → task → admin can
 })
 
 test('Mine | Everyone filters the task list', async ({ page }) => {
-  await signIn(page, 'fleet-code')
+  await signIn(page, 'fleetcode')
   await page.getByRole('link', { name: 'Settings' }).first().click()
   await page.getByRole('button', { name: 'Create a team' }).click()
   await page.getByLabel('Your name').fill('Ann Admin')

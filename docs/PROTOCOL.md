@@ -24,7 +24,7 @@ Source of truth: `agent/src/protocol.ts`. Go mirror: `server/internal/runnermgr/
 ### Skills and output
 
 - Before the session starts the runner writes each skill folder where the agent discovers project skills: Claude `/workspace/.claude/skills/<slug>/<path>` (`settingSources: ["project"]`), Cursor `/workspace/.cursor/skills/<slug>/<path>` (`local.settingSources: ["project"]`). Each written folder is added to `.git/info/exclude`, so skills never reach a commit. When the repository already has that folder, the repository's copy wins: the runner skips the skill and emits `assistant_text` noting the skip. Codex has no skills input in `@openai/codex-sdk`: the runner appends each skill's name, description and body to its `developer_instructions`.
-- `output: "artifacts"`: the Claude policy denies `Write`/`Edit`/`MultiEdit`/`NotebookEdit` outside `.fleet-code/out/`, and the runner skips its final commit (`done.no_changes` is `true`). Codex and Cursor have no hook; the server is to discard repository changes after the run (not live yet, so the API refuses outputs other than `pr`; DECISIONS.md).
+- `output: "artifacts"`: the Claude policy denies `Write`/`Edit`/`MultiEdit`/`NotebookEdit` outside `.fleetcode/out/`, and the runner skips its final commit (`done.no_changes` is `true`). Codex and Cursor have no hook; the server is to discard repository changes after the run (not live yet, so the API refuses outputs other than `pr`; DECISIONS.md).
 
 ### Subagents
 
@@ -41,13 +41,13 @@ Source of truth: `agent/src/protocol.ts`. Go mirror: `server/internal/runnermgr/
 - after every step (`tool_result`) and every `usage` when the working tree differs from the previous checkpoint of the run (or from `HEAD` for the first one), reason `turn`;
 - right before every `question` (so also before a pause), even when nothing changed, reason `question`.
 
-A checkpoint is a commit of the whole working tree (`.gitignore` and `.git/info/exclude` apply, so `.fleet-code/` and skill folders stay out) whose parent is `HEAD`, at the hidden ref `refs/fc/checkpoints/<run_id>/<n>`. The runner builds it with plumbing only (a temporary `GIT_INDEX_FILE`, `write-tree`, `commit-tree`, `update-ref`): `HEAD`, the branch and the real index never move, so checkpoint commits are never part of the task branch's history. The runner never pushes; the server pushes only `HEAD:refs/heads/<branch>`, so the refs never leave the workspace and disappear with it (`WORKSPACE_RETENTION`). A failure to take a checkpoint is logged on stderr and the run goes on.
+A checkpoint is a commit of the whole working tree (`.gitignore` and `.git/info/exclude` apply, so `.fleetcode/` and skill folders stay out) whose parent is `HEAD`, at the hidden ref `refs/fc/checkpoints/<run_id>/<n>`. The runner builds it with plumbing only (a temporary `GIT_INDEX_FILE`, `write-tree`, `commit-tree`, `update-ref`): `HEAD`, the branch and the real index never move, so checkpoint commits are never part of the task branch's history. The runner never pushes; the server pushes only `HEAD:refs/heads/<branch>`, so the refs never leave the workspace and disappear with it (`WORKSPACE_RETENTION`). A failure to take a checkpoint is logged on stderr and the run goes on.
 
 `resume_session_ref` (restore): a checkpoint's `session_ref`. The server sends it instead of `resume_session_id`; the agent resumes that conversation at that point as a new fork. Claude: `session_ref` is `<session id>/<message uuid>` (the last transcript entry that leaves no tool call open at the checkpoint), and the runner passes `resume`, `resumeSessionAt` and `forkSession: true` (installed `@anthropic-ai/claude-agent-sdk`). Codex and Cursor cannot resume at a point (`resumeThread(id)` / `Agent.resume(id)` only), so their `session_ref` is `""` and the server starts a new session whose prompt carries a summary of the timeline up to the checkpoint. The server resets the workspace to the checkpoint before it starts the run (SPEC-server, "Checkpoints").
 
 ### Loops
 
-`check` is present only for a run of a task with an active loop (SPEC-server, "Loops"); without it nothing changes. After a session that ends `done` (not on a limit, pause, cancel or error) the runner commits as usual, takes a checkpoint with reason `iteration` when `checkpoints` is present (even when nothing changed since the last one), then runs `sh -c <command>` in `/workspace` as itself: the same container, user, sandbox and network as the agent, no new privileges. Its environment is the runner's minus the agent credentials (`CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `CURSOR_API_KEY`, `FLEET_CODE_MCP_TOKEN`). stdout and stderr are kept interleaved, the last 256 KiB. After `timeout_sec` the whole process group is killed and `exit_code` is `124` with `timed_out: true`. A `cancel` during the check kills it and the runner exits `2` without `check` or `done`. Then the runner emits `check` and `done`. What the command leaves in the working tree is not committed by this run (the next iteration's commit includes it). The server trims `output` like CI logs before it stores the event and decides whether another iteration runs.
+`check` is present only for a run of a task with an active loop (SPEC-server, "Loops"); without it nothing changes. After a session that ends `done` (not on a limit, pause, cancel or error) the runner commits as usual, takes a checkpoint with reason `iteration` when `checkpoints` is present (even when nothing changed since the last one), then runs `sh -c <command>` in `/workspace` as itself: the same container, user, sandbox and network as the agent, no new privileges. Its environment is the runner's minus the agent credentials (`CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `CURSOR_API_KEY`, `FLEETCODE_MCP_TOKEN`). stdout and stderr are kept interleaved, the last 256 KiB. After `timeout_sec` the whole process group is killed and `exit_code` is `124` with `timed_out: true`. A `cancel` during the check kills it and the runner exits `2` without `check` or `done`. Then the runner emits `check` and `done`. What the command leaves in the working tree is not committed by this run (the next iteration's commit includes it). The server trims `output` like CI logs before it stores the event and decides whether another iteration runs.
 
 `commit.allow_empty`: when the tree is clean the runner makes an empty commit (and `committed`), so the server opens a PR anyway. Ignored for runs with `check` (a loop needs to see when an iteration changed nothing) and when the session did not end `done`.
 
@@ -57,7 +57,7 @@ An invalid line produces an `error` event with `code: "bad_command"`; the runner
 
 Every event has `type`, `ts` (RFC 3339, UTC, milliseconds) and `seq` (monotonic integer).
 
-`seq` continues across runs of the same task: a new runner process reads `/workspace/.fleet-code/events.jsonl` and continues after its last `seq`. The backend can therefore replay the file by selecting `seq > last persisted seq`.
+`seq` continues across runs of the same task: a new runner process reads `/workspace/.fleetcode/events.jsonl` and continues after its last `seq`. The backend can therefore replay the file by selecting `seq > last persisted seq`.
 
 | type | fields |
 |---|---|
@@ -104,7 +104,7 @@ Error codes: `no_auth`, `bad_command`, `commit_failed`, `limit_exceeded`, `sdk_e
 | agent | mechanism (installed SDK) |
 |---|---|
 | `claude` | `options.mcpServers[name] = {type: "http", url, headers: {Authorization}}`; `mcp__<name>` added to `allowedTools` (no approval needed) |
-| `codex` | `--config mcp_servers.<name>.url` and `mcp_servers.<name>.bearer_token_env_var = "FLEET_CODE_MCP_TOKEN"`; the token is in the CLI's environment, hidden from commands by `shell_environment_policy` |
+| `codex` | `--config mcp_servers.<name>.url` and `mcp_servers.<name>.bearer_token_env_var = "FLEETCODE_MCP_TOKEN"`; the token is in the CLI's environment, hidden from commands by `shell_environment_policy` |
 | `cursor` | `AgentOptions.mcpServers[name] = {type: "http", url, headers: {Authorization}}` |
 
 In fake mode with `mcp`, the runner lists each server's tools (`tool_use`/`tool_result` `mcp__<name>__list`, summary `tools: a,b`) and calls the tools its prompt names as `mcp-call <server> <tool> <json args>` (`mcp__<server>__<tool>`); `egress-probe <url>` in the prompt runs `curl` and reports `egress <url> <status>`.
@@ -152,7 +152,7 @@ For `codex` and `cursor` the headings read "Attached images (included with this 
 
 ## Event log
 
-Every event is also appended to `/workspace/.fleet-code/events.jsonl`. The runner adds `.fleet-code/` to `.git/info/exclude` so the log is never committed.
+Every event is also appended to `/workspace/.fleetcode/events.jsonl`. The runner adds `.fleetcode/` to `.git/info/exclude` so the log is never committed.
 
 ## Environment
 
@@ -161,16 +161,16 @@ Every event is also appended to `/workspace/.fleet-code/events.jsonl`. The runne
 | `CLAUDE_CODE_OAUTH_TOKEN` / `ANTHROPIC_API_KEY` | Claude auth; the OAuth token wins. Missing both → `error{code:"no_auth"}`, exit `1`. |
 | `OPENAI_API_KEY` | Codex auth (`agent: "codex"`); missing → `no_auth`. |
 | `CURSOR_API_KEY` | Cursor auth (`agent: "cursor"`); missing → `no_auth`. |
-| `FLEET_CODE_RUNNER_FAKE=1` | scripted session, no Claude: `started`, tool events, one question (`q1`, options `hello`/`hi`), waits for the answer, writes `FLEET_CODE_FAKE.md`, commits, `done`. Its `session_ref` is `<session id>/m<k>`; with `resume_session_ref` it starts a new session `fake-fork-…` and first emits `assistant_text` "Forked session <id> at <m>". An `interrupt` while it waits ends the run as `done` ("Interrupted by the user.", no changes), like a real session. |
+| `FLEETCODE_RUNNER_FAKE=1` | scripted session, no Claude: `started`, tool events, one question (`q1`, options `hello`/`hi`), waits for the answer, writes `FLEETCODE_FAKE.md`, commits, `done`. Its `session_ref` is `<session id>/m<k>`; with `resume_session_ref` it starts a new session `fake-fork-…` and first emits `assistant_text` "Forked session <id> at <m>". An `interrupt` while it waits ends the run as `done` ("Interrupted by the user.", no changes), like a real session. |
 | `HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY` (and lower case), `NODE_USE_ENV_PROXY=1` | set only for projects in egress allowlist mode: the task network has no route out except the egress proxy sidecar (`http://egress-proxy:3128`). Tools that ignore the proxy variables cannot reach the internet. |
-| `FLEET_CODE_WORKSPACE` | workspace path, default `/workspace` (tests only). |
-| `FLEET_CODE_STATE_DIR` | per-task agent state, default `~/.claude` (the volume Fleet Code mounts; tests only). |
-| `FLEET_CODE_ATTACHMENTS` | attachment folder, default `/attachments` (tests only). In fake mode, when it exists, the runner reads every file in it (a `tool_use` "Read /attachments/<file> (<n> bytes)" each) and tries to write `.write-probe` there (`tool_result` `ok: false`, "EROFS: … read-only" on the read-only mount) before asking its question. |
+| `FLEETCODE_WORKSPACE` | workspace path, default `/workspace` (tests only). |
+| `FLEETCODE_STATE_DIR` | per-task agent state, default `~/.claude` (the volume Fleet Code mounts; tests only). |
+| `FLEETCODE_ATTACHMENTS` | attachment folder, default `/attachments` (tests only). In fake mode, when it exists, the runner reads every file in it (a `tool_use` "Read /attachments/<file> (<n> bytes)" each) and tries to write `.write-probe` there (`tool_result` `ok: false`, "EROFS: … read-only" on the read-only mount) before asking its question. |
 
 ## Example
 
 ```
-→ {"type":"run","task_id":1,"prompt":"Say hello","limits":{"max_turns":10,"max_budget_usd":1,"max_duration_sec":60,"question_timeout_sec":30},"commit":{"message":"agent: say hello","author_name":"fleet-code[bot]","author_email":"fleet-code@example.com"}}
+→ {"type":"run","task_id":1,"prompt":"Say hello","limits":{"max_turns":10,"max_budget_usd":1,"max_duration_sec":60,"question_timeout_sec":30},"commit":{"message":"agent: say hello","author_name":"fleetcode[bot]","author_email":"fleetcode@example.com"}}
 ← {"type":"ready","runner_version":"0.1.0","ts":"…","seq":1}
 ← {"type":"started","session_id":"…","model":"…","ts":"…","seq":2}
 ← {"type":"question","question_id":"q1","text":"Which greeting should I write?","options":["hello","hi"],"ts":"…","seq":8}

@@ -1,5 +1,5 @@
 // Writes the run's skills into the workspace before the session starts and
-// keeps them out of commits via .git/info/exclude (like .fleet-code/).
+// keeps them out of commits via .git/info/exclude (like .fleetcode/).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, normalize } from "node:path";
 import type { AgentKind, Skill } from "./protocol.ts";

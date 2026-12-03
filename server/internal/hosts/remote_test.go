@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
 // fakeConn answers calls through a handler (nil: never answers).

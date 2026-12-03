@@ -9,12 +9,12 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/andrewsl105/fleet-code/server/internal/attachments"
-	"github.com/andrewsl105/fleet-code/server/internal/config"
-	"github.com/andrewsl105/fleet-code/server/internal/events"
-	"github.com/andrewsl105/fleet-code/server/internal/loops"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/attachments"
+	"github.com/andrewsl105/fleetcode/server/internal/config"
+	"github.com/andrewsl105/fleetcode/server/internal/events"
+	"github.com/andrewsl105/fleetcode/server/internal/loops"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
 var (
@@ -155,7 +155,7 @@ type CreateInput struct {
 var Outputs = []string{"pr", "artifacts", "pr_and_artifacts"}
 
 // ArtifactsEnabled gates the "artifacts" outputs until the server collects
-// .fleet-code/out/ and enforces "never push" for them (docs/DECISIONS.md).
+// .fleetcode/out/ and enforces "never push" for them (docs/DECISIONS.md).
 var ArtifactsEnabled = true
 
 // ValidOutput reports whether o is a task output.

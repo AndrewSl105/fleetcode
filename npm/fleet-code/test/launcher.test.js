@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const L = require('../bin/fleet-code.js');
+const L = require('../bin/fleetcode.js');
 
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 
@@ -15,26 +15,26 @@ test('target resolves supported platforms and rejects others', () => {
   assert.strictEqual(L.target('darwin', 'arm64'), 'darwin-arm64');
   assert.strictEqual(L.target('win32', 'x64'), 'win32-x64');
   assert.throws(() => L.target('freebsd', 'x64'), /does not support freebsd-x64/);
-  assert.strictEqual(L.assetName('win32-x64'), 'fleet-code-win32-x64.exe');
-  assert.strictEqual(L.binName('linux'), 'fleet-code');
+  assert.strictEqual(L.assetName('win32-x64'), 'fleetcode-win32-x64.exe');
+  assert.strictEqual(L.binName('linux'), 'fleetcode');
 });
 
 test('fromPackage finds the platform package binary', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fc-'));
   fs.mkdirSync(path.join(dir, 'bin'));
   fs.writeFileSync(path.join(dir, 'package.json'), '{}');
-  fs.writeFileSync(path.join(dir, 'bin', 'fleet-code'), 'bin');
+  fs.writeFileSync(path.join(dir, 'bin', 'fleetcode'), 'bin');
   const resolve = (id) => {
     assert.strictEqual(id, '@fleet-code/linux-x64/package.json');
     return path.join(dir, 'package.json');
   };
-  assert.strictEqual(L.fromPackage('linux-x64', resolve), path.join(dir, 'bin', 'fleet-code'));
+  assert.strictEqual(L.fromPackage('linux-x64', resolve), path.join(dir, 'bin', 'fleetcode'));
   assert.strictEqual(L.fromPackage('linux-x64', () => { throw new Error('missing'); }), null);
 });
 
 test('dataDir per OS', () => {
   assert.strictEqual(L.dataDir({ FC_DATA_DIR: '/x' }, 'linux'), '/x');
-  assert.strictEqual(L.dataDir({ XDG_DATA_HOME: '/xdg' }, 'linux'), path.join('/xdg', 'fleet-code'));
+  assert.strictEqual(L.dataDir({ XDG_DATA_HOME: '/xdg' }, 'linux'), path.join('/xdg', 'fleetcode'));
   assert.match(L.dataDir({}, 'darwin', () => false), /Library.Application Support.FleetCode$/);
   assert.strictEqual(L.dataDir({ JM_DATA_DIR: '/old' }, 'linux'), '/old');
   const legacy = path.join('/xdg', 'jungle-monkey');
@@ -44,7 +44,7 @@ test('dataDir per OS', () => {
 test('download verifies the checksum and caches the binary', async () => {
   const body = Buffer.from('real binary');
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fc-'));
-  const checksums = `${sha(body)}  fleet-code-linux-x64\n${sha('x')}  fleet-code-darwin-arm64\n`;
+  const checksums = `${sha(body)}  fleetcode-linux-x64\n${sha('x')}  fleetcode-darwin-arm64\n`;
   let calls = 0;
   const fetch = async () => { calls++; return body; };
   const bin = await L.download('linux-x64', { fetch, checksums, dataDir });
@@ -56,7 +56,7 @@ test('download verifies the checksum and caches the binary', async () => {
 
 test('download rejects a checksum mismatch and writes nothing', async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fc-'));
-  const checksums = `${sha('expected')}  fleet-code-linux-x64\n`;
+  const checksums = `${sha('expected')}  fleetcode-linux-x64\n`;
   await assert.rejects(
     L.download('linux-x64', { fetch: async () => Buffer.from('tampered'), checksums, dataDir }),
     /checksum mismatch/,

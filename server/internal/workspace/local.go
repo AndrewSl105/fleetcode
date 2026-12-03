@@ -33,7 +33,7 @@ const WIPMessage = "WIP: working tree at start"
 // WIP commit) and, when the owner has no git identity, of a merge commit.
 const (
 	localAuthorName  = "Fleet Code"
-	localAuthorEmail = "fleet-code@localhost"
+	localAuthorEmail = "fleetcode@localhost"
 )
 
 var (

@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const MAIN = fileURLToPath(new URL("../src/main.ts", import.meta.url));
 
 function repo(): string {
-  const dir = mkdtempSync(join(tmpdir(), "fleet-code-server-"));
+  const dir = mkdtempSync(join(tmpdir(), "fleetcode-server-"));
   const git = (...a: string[]) => execFileSync("git", a, { cwd: dir });
   git("init", "-q", "-b", "main");
   writeFileSync(join(dir, "README.md"), "# test\n");
@@ -21,7 +21,7 @@ function repo(): string {
 
 function start(workspace: string) {
   const child = spawn(process.execPath, ["--experimental-strip-types", "--no-warnings", MAIN], {
-    env: { ...process.env, FLEET_CODE_RUNNER_FAKE: "1", FLEET_CODE_WORKSPACE: workspace },
+    env: { ...process.env, FLEETCODE_RUNNER_FAKE: "1", FLEETCODE_WORKSPACE: workspace },
     stdio: ["pipe", "pipe", "inherit"],
   });
   const events: any[] = [];
@@ -47,7 +47,7 @@ const run = (timeout = 30) => ({
   task_id: 7,
   prompt: "Say hello",
   limits: { max_turns: 10, max_budget_usd: 1, max_duration_sec: 60, question_timeout_sec: timeout },
-  commit: { message: "agent: say hello", author_name: "fleet-code[bot]", author_email: "fleet-code@example.com" },
+  commit: { message: "agent: say hello", author_name: "fleetcode[bot]", author_email: "fleetcode@example.com" },
 });
 
 test("fake session: question, answer, commit, done", async () => {
@@ -68,12 +68,12 @@ test("fake session: question, answer, commit, done", async () => {
   assert.deepEqual(seqs, seqs.map((_, i) => i + 1));
   const done = r.events.at(-1);
   assert.equal(done.no_changes, false);
-  assert.match(readFileSync(join(ws, "FLEET_CODE_FAKE.md"), "utf8"), /# hello/);
+  assert.match(readFileSync(join(ws, "FLEETCODE_FAKE.md"), "utf8"), /# hello/);
   const log = execFileSync("git", ["log", "-1", "--format=%an|%s"], { cwd: ws, encoding: "utf8" }).trim();
-  assert.equal(log, "fleet-code[bot]|agent: say hello");
+  assert.equal(log, "fleetcode[bot]|agent: say hello");
   const status = execFileSync("git", ["status", "--porcelain"], { cwd: ws, encoding: "utf8" });
-  assert.equal(status, "", ".fleet-code/ must be excluded from git");
-  const jsonl = readFileSync(join(ws, ".fleet-code/events.jsonl"), "utf8").trim().split("\n");
+  assert.equal(status, "", ".fleetcode/ must be excluded from git");
+  const jsonl = readFileSync(join(ws, ".fleetcode/events.jsonl"), "utf8").trim().split("\n");
   assert.equal(jsonl.length, r.events.length);
 });
 
@@ -135,7 +135,7 @@ test("fake session: a loop iteration commits, takes its final checkpoint, runs t
   const ws = repo();
   const r = start(ws);
   await r.waitFor("ready");
-  r.send({ ...run(), checkpoints: { run_id: "9" }, check: { command: "test -f FLEET_CODE_FAKE.md && echo checked; exit 1" } });
+  r.send({ ...run(), checkpoints: { run_id: "9" }, check: { command: "test -f FLEETCODE_FAKE.md && echo checked; exit 1" } });
   await r.waitFor("question");
   r.send({ type: "answer", question_id: "q1", text: "hello" });
   assert.equal(await r.exited, 0);
@@ -147,7 +147,7 @@ test("fake session: a loop iteration commits, takes its final checkpoint, runs t
   const check = r.events.find((e) => e.type === "check");
   assert.equal(check.exit_code, 1);
   assert.match(check.output, /checked/);
-  assert.equal(check.command, "test -f FLEET_CODE_FAKE.md && echo checked; exit 1");
+  assert.equal(check.command, "test -f FLEETCODE_FAKE.md && echo checked; exit 1");
 });
 
 test("fake session: allow_empty commits a clean tree", async () => {

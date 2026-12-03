@@ -17,11 +17,11 @@ import (
 )
 
 // Service is the keychain service name of local mode.
-const Service = "fleet-code"
+const Service = "fleetcode"
 
-// NodeService is where fleet-code-node keeps the same keys on a Mac; local
+// NodeService is where fleetcode-node keeps the same keys on a Mac; local
 // mode reads it too so a node's logins are reused.
-const NodeService = "fleet-code-node"
+const NodeService = "fleetcode-node"
 
 // LegacyService is the keychain service of installs from before the rename to
 // Fleet Code; Get still reads it so saved keys survive the update.

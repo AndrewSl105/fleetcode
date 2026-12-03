@@ -7,37 +7,37 @@
 #
 # Run from the repository root: workspaces live in ./.dev/workspaces and must
 # have the same absolute path on the host and in the container.
-name: fleet-code-dev
+name: fleetcode-dev
 
 services:
   server:
     build: { context: ../server }
-    image: fleet-code-server:dev
+    image: fleetcode-server:dev
     restart: unless-stopped
     env_file:
       # ADMIN_PASSWORD_HASH, ADMIN_TOTP_SECRET (and optionally anything else).
       - path: .env.dev
         required: false
     environment:
-      DATABASE_URL: postgres://fleet_code:fleet_code@postgres:5432/fleet_code?sslmode=disable
+      DATABASE_URL: postgres://fleetcode:fleetcode@postgres:5432/fleetcode?sslmode=disable
       DOCKER_HOST: tcp://docker-proxy:2375
-      WORKSPACES_DIR: ${FLEET_CODE_DEV_WORKSPACES:-${PWD}/.dev/workspaces}
-      ATTACHMENTS_DIR: ${FLEET_CODE_DEV_ATTACHMENTS:-${PWD}/.dev/attachments}
-      RUNNER_IMAGE: fleet-code-agent:dev
-      FLEET_CODE_RUNNER_FAKE: "true"
+      WORKSPACES_DIR: ${FLEETCODE_DEV_WORKSPACES:-${PWD}/.dev/workspaces}
+      ATTACHMENTS_DIR: ${FLEETCODE_DEV_ATTACHMENTS:-${PWD}/.dev/attachments}
+      RUNNER_IMAGE: fleetcode-agent:dev
+      FLEETCODE_RUNNER_FAKE: "true"
       COOKIE_INSECURE: "true"
       SECRETS_SCAN: "off"
       # The Vite dev server; its WebSocket proxy keeps the browser's Origin.
-      CORS_ORIGINS: ${FLEET_CODE_DEV_CLIENT_ORIGIN:-http://localhost:5173}
-      PUBLIC_BASE_URL: ${FLEET_CODE_DEV_CLIENT_ORIGIN:-http://localhost:5173}
-      WEB_APP_URL: ${FLEET_CODE_DEV_CLIENT_ORIGIN:-http://localhost:5173}
+      CORS_ORIGINS: ${FLEETCODE_DEV_CLIENT_ORIGIN:-http://localhost:5173}
+      PUBLIC_BASE_URL: ${FLEETCODE_DEV_CLIENT_ORIGIN:-http://localhost:5173}
+      WEB_APP_URL: ${FLEETCODE_DEV_CLIENT_ORIGIN:-http://localhost:5173}
       SESSION_SECRET: dev-only-not-a-secret
       # MCP credentials are encrypted with it (development only).
       SECRETS_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
       # Runners and the egress proxy reach the MCP gateway through the
       # published port (Docker Desktop's host.docker.internal).
-      MCP_GATEWAY_URL: http://host.docker.internal:${FLEET_CODE_DEV_PORT:-8080}
-      EGRESS_PROXY_IMAGE: fleet-code-server:dev
+      MCP_GATEWAY_URL: http://host.docker.internal:${FLEETCODE_DEV_PORT:-8080}
+      EGRESS_PROXY_IMAGE: fleetcode-server:dev
       # Docker Desktop's file sharing (macOS) can report another owner for the
       # bind-mounted workspaces now and then, and git then refuses them
       # ("dubious ownership"). Development only; Linux keeps real uids.
@@ -46,10 +46,10 @@ services:
       GIT_CONFIG_VALUE_0: "*"
       QUESTION_TIMEOUT: 20m
     ports:
-      - "127.0.0.1:${FLEET_CODE_DEV_PORT:-8080}:8080"
+      - "127.0.0.1:${FLEETCODE_DEV_PORT:-8080}:8080"
     volumes:
-      - ${FLEET_CODE_DEV_WORKSPACES:-${PWD}/.dev/workspaces}:${FLEET_CODE_DEV_WORKSPACES:-${PWD}/.dev/workspaces}
-      - ${FLEET_CODE_DEV_ATTACHMENTS:-${PWD}/.dev/attachments}:${FLEET_CODE_DEV_ATTACHMENTS:-${PWD}/.dev/attachments}
+      - ${FLEETCODE_DEV_WORKSPACES:-${PWD}/.dev/workspaces}:${FLEETCODE_DEV_WORKSPACES:-${PWD}/.dev/workspaces}
+      - ${FLEETCODE_DEV_ATTACHMENTS:-${PWD}/.dev/attachments}:${FLEETCODE_DEV_ATTACHMENTS:-${PWD}/.dev/attachments}
     networks: [default, internal]
     depends_on:
       postgres:
@@ -63,14 +63,14 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: fleet_code
-      POSTGRES_PASSWORD: fleet_code
-      POSTGRES_DB: fleet_code
+      POSTGRES_USER: fleetcode
+      POSTGRES_PASSWORD: fleetcode
+      POSTGRES_DB: fleetcode
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks: [internal]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fleet_code -d fleet_code"]
+      test: ["CMD-SHELL", "pg_isready -U fleetcode -d fleetcode"]
       interval: 2s
       retries: 30
 
@@ -92,12 +92,12 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks: [internal]
 
-  # Builds the agent image fleet-code-agent:dev (the server never pulls or builds
+  # Builds the agent image fleetcode-agent:dev (the server never pulls or builds
   # it); the container only prints a line and exits.
   agent:
     build: { context: ../agent }
-    image: fleet-code-agent:dev
-    entrypoint: ["node", "-e", "console.log('fleet-code-agent:dev built')"]
+    image: fleetcode-agent:dev
+    entrypoint: ["node", "-e", "console.log('fleetcode-agent:dev built')"]
     network_mode: none
 
 volumes:

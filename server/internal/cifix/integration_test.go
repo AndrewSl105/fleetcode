@@ -14,20 +14,20 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrewsl105/fleet-code/server/internal/attachments"
-	"github.com/andrewsl105/fleet-code/server/internal/autofix"
-	"github.com/andrewsl105/fleet-code/server/internal/cifix"
-	"github.com/andrewsl105/fleet-code/server/internal/config"
-	"github.com/andrewsl105/fleet-code/server/internal/events"
-	"github.com/andrewsl105/fleet-code/server/internal/githubapp"
-	"github.com/andrewsl105/fleet-code/server/internal/hosts"
-	"github.com/andrewsl105/fleet-code/server/internal/projects"
-	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
-	"github.com/andrewsl105/fleet-code/server/internal/scheduler"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
-	"github.com/andrewsl105/fleet-code/server/internal/testutil"
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/attachments"
+	"github.com/andrewsl105/fleetcode/server/internal/autofix"
+	"github.com/andrewsl105/fleetcode/server/internal/cifix"
+	"github.com/andrewsl105/fleetcode/server/internal/config"
+	"github.com/andrewsl105/fleetcode/server/internal/events"
+	"github.com/andrewsl105/fleetcode/server/internal/githubapp"
+	"github.com/andrewsl105/fleetcode/server/internal/hosts"
+	"github.com/andrewsl105/fleetcode/server/internal/projects"
+	"github.com/andrewsl105/fleetcode/server/internal/runnermgr"
+	"github.com/andrewsl105/fleetcode/server/internal/scheduler"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/testutil"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
 // pushPublisher pushes to the test's bare repository and pretends to open PR #5.
@@ -42,10 +42,10 @@ func (pushPublisher) Publish(ctx context.Context, in scheduler.PublishInput) (*s
 }
 
 func runnerImage() string {
-	if img := os.Getenv("FLEET_CODE_TEST_RUNNER_IMAGE"); img != "" {
+	if img := os.Getenv("FLEETCODE_TEST_RUNNER_IMAGE"); img != "" {
 		return img
 	}
-	return "fleet-code-agent:dev"
+	return "fleetcode-agent:dev"
 }
 
 func bareRepo(t *testing.T) string {
@@ -102,7 +102,7 @@ func TestWebhookToGreenPR(t *testing.T) {
 	svc.Executor = sched
 	gh := &fakeGitHub{checks: map[string][]autofix.Check{}, logs: map[int64]string{
 		1: "--- FAIL: TestGreeting (0.00s)\n    greet_test.go:9: error: want hello, got hi\n",
-		2: "lint\nerror: line too long in FLEET_CODE_FAKE.md\n",
+		2: "lint\nerror: line too long in FLEETCODE_FAKE.md\n",
 	}}
 	fixer := &cifix.Service{Store: st, Hub: hub, GitHub: gh, Files: files, Wake: sched.Wake, Holder: sched, DefaultBudgetUSD: 1}
 	svc.AutoFix = fixer
@@ -210,7 +210,7 @@ func TestWebhookToGreenPR(t *testing.T) {
 		t.Fatal("pushed commit not updated")
 	}
 	// The agent got the trimmed log at /attachments (the fake writes its prompt).
-	b, _ := os.ReadFile(filepath.Join(ws.Path(v.ID), "FLEET_CODE_FAKE.md"))
+	b, _ := os.ReadFile(filepath.Join(ws.Path(v.ID), "FLEETCODE_FAKE.md"))
 	if !strings.Contains(string(b), "/attachments/") || !strings.Contains(string(b), "ci-logs-attempt-1.txt") {
 		t.Fatalf("prompt without the log attachment: %s", b)
 	}

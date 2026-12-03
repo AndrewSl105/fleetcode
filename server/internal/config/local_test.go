@@ -18,8 +18,8 @@ func TestDataDirPerOS(t *testing.T) {
 		want string
 	}{
 		{"darwin", nil, "/home/u/Library/Application Support/FleetCode"},
-		{"linux", nil, "/home/u/.local/share/fleet-code"},
-		{"linux", map[string]string{"XDG_DATA_HOME": "/xdg"}, "/xdg/fleet-code"},
+		{"linux", nil, "/home/u/.local/share/fleetcode"},
+		{"linux", map[string]string{"XDG_DATA_HOME": "/xdg"}, "/xdg/fleetcode"},
 		{"windows", map[string]string{"LOCALAPPDATA": "/lad"}, filepath.Join("/lad", "FleetCode")},
 		{"darwin", map[string]string{"FC_DATA_DIR": "/custom"}, "/custom"},
 		{"darwin", map[string]string{"JM_DATA_DIR": "/legacy"}, "/legacy"},
@@ -66,7 +66,7 @@ func TestServerModeDefaultsUnchanged(t *testing.T) {
 		t.Fatal(err)
 	}
 	if c.Mode != ModeServer || c.HTTPAddr != ":8080" || c.DockerHost != "tcp://docker-proxy:2375" ||
-		c.WorkspacesDir != "/srv/fleet-code/workspaces" || c.DataDir != "" {
+		c.WorkspacesDir != "/srv/fleetcode/workspaces" || c.DataDir != "" {
 		t.Fatalf("server defaults changed: %+v", c)
 	}
 	if err := c.Validate(); err == nil || !strings.Contains(err.Error(), "DATABASE_URL is required") {
@@ -128,7 +128,7 @@ func TestUnknownMode(t *testing.T) {
 }
 
 func TestRunnerImageFor(t *testing.T) {
-	if got := RunnerImageFor("v1.2.3"); got != "ghcr.io/andrewsl105/fleet-code-agent:v1.2.3" {
+	if got := RunnerImageFor("v1.2.3"); got != "ghcr.io/andrewsl105/fleetcode-agent:v1.2.3" {
 		t.Error(got)
 	}
 	if got := RunnerImageFor("dev"); !strings.HasSuffix(got, ":latest") {

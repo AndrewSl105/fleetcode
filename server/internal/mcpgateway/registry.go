@@ -9,8 +9,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/andrewsl105/fleet-code/server/internal/secretbox"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/secretbox"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 // Input is a server as the API writes it. Secrets are write-only: a key with

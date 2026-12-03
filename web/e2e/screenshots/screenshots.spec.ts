@@ -34,7 +34,7 @@ async function open(page: Page, path: string) {
 }
 
 async function login(page: Page) {
-  await page.getByLabel('Password').fill('fleet-code')
+  await page.getByLabel('Password').fill('fleetcode')
   await page.getByLabel('Authenticator code').fill('123456')
   await expect(page.getByRole('heading', { name: 'Tasks' })).toBeVisible()
 }
@@ -219,7 +219,7 @@ test('demo video', async ({ browser }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Sign in to Fleet Code' })).toBeVisible()
   await page.waitForTimeout(600)
-  await page.getByLabel('Password').pressSequentially('fleet-code', { delay: 80 })
+  await page.getByLabel('Password').pressSequentially('fleetcode', { delay: 80 })
   await page.getByLabel('Authenticator code').pressSequentially('123456', { delay: 80 })
   await expect(page.getByText('Retry webhook deliveries with backoff')).toBeVisible()
   await page.waitForTimeout(1200)

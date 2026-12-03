@@ -5,7 +5,7 @@ import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-export const STATE_DIR = process.env.FLEET_CODE_STATE_DIR ?? join(homedir(), ".claude");
+export const STATE_DIR = process.env.FLEETCODE_STATE_DIR ?? join(homedir(), ".claude");
 
 export function stateSubdir(name: string): string {
   const dir = join(STATE_DIR, name);

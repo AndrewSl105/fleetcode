@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Launcher for the fleet-code Go binary. No dependencies, no postinstall:
+// Launcher for the fleetcode Go binary. No dependencies, no postinstall:
 // it finds the binary in the platform package npm installed (the
 // optionalDependencies pattern of esbuild and Biome) or, when that package is
 // missing, downloads it from the GitHub Release once, checks its SHA-256
@@ -26,18 +26,18 @@ const TARGETS = {
 function target(platform = process.platform, arch = process.arch) {
   const key = `${platform}-${arch}`;
   if (!TARGETS[key]) {
-    throw new Error(`fleet-code does not support ${key} (supported: ${Object.keys(TARGETS).join(', ')})`);
+    throw new Error(`fleetcode does not support ${key} (supported: ${Object.keys(TARGETS).join(', ')})`);
   }
   return key;
 }
 
 function binName(platform = process.platform) {
-  return platform === 'win32' ? 'fleet-code.exe' : 'fleet-code';
+  return platform === 'win32' ? 'fleetcode.exe' : 'fleetcode';
 }
 
 // Release asset name, as in checksums.txt.
 function assetName(key) {
-  return `fleet-code-${key}${key.startsWith('win32') ? '.exe' : ''}`;
+  return `fleetcode-${key}${key.startsWith('win32') ? '.exe' : ''}`;
 }
 
 // fromPackage returns the binary of the installed platform package, or null.
@@ -60,7 +60,7 @@ function dataDir(env = process.env, platform = process.platform, exists = fs.exi
   let base, name, legacy;
   if (platform === 'darwin') [base, name, legacy] = [path.join(home, 'Library', 'Application Support'), 'FleetCode', 'JungleMonkey'];
   else if (platform === 'win32') [base, name, legacy] = [env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'FleetCode', 'JungleMonkey'];
-  else [base, name, legacy] = [env.XDG_DATA_HOME || path.join(home, '.local', 'share'), 'fleet-code', 'jungle-monkey'];
+  else [base, name, legacy] = [env.XDG_DATA_HOME || path.join(home, '.local', 'share'), 'fleetcode', 'jungle-monkey'];
   const dir = path.join(base, name);
   const old = path.join(base, legacy);
   return !exists(dir) && exists(old) ? old : dir;
@@ -77,7 +77,7 @@ function expectedSum(asset, checksums) {
 function get(url, redirects = 5) {
   return new Promise((resolve, reject) => {
     https
-      .get(url, { headers: { 'User-Agent': `fleet-code-launcher/${pkg.version}` } }, (res) => {
+      .get(url, { headers: { 'User-Agent': `fleetcode-launcher/${pkg.version}` } }, (res) => {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirects > 0) {
           res.resume();
           resolve(get(new URL(res.headers.location, url).toString(), redirects - 1));
@@ -111,8 +111,8 @@ async function download(key, opts = {}) {
     const have = crypto.createHash('sha256').update(fs.readFileSync(dest)).digest('hex');
     if (have === want) return dest;
   }
-  const base = process.env.FC_DOWNLOAD_BASE || `https://github.com/AndrewSl105/fleet-code/releases/download/v${pkg.version}`;
-  process.stderr.write(`Downloading fleet-code ${pkg.version} for ${key}…\n`);
+  const base = process.env.FC_DOWNLOAD_BASE || `https://github.com/AndrewSl105/fleetcode/releases/download/v${pkg.version}`;
+  process.stderr.write(`Downloading fleetcode ${pkg.version} for ${key}…\n`);
   const body = await fetch(`${base}/${asset}`);
   const got = crypto.createHash('sha256').update(body).digest('hex');
   if (got !== want) {
@@ -142,7 +142,7 @@ function run(bin, args = process.argv.slice(2), proc = process, spawnFn = spawn)
     proc.on(sig, handlers[sig]);
   }
   child.on('error', (err) => {
-    proc.stderr.write(`fleet-code: ${err.message}\n`);
+    proc.stderr.write(`fleetcode: ${err.message}\n`);
     proc.exit(1);
   });
   child.on('exit', (code, signal) => {
@@ -166,7 +166,7 @@ module.exports = { target, binName, assetName, fromPackage, dataDir, expectedSum
 
 if (require.main === module) {
   main().catch((err) => {
-    process.stderr.write(`fleet-code: ${err.message}\n`);
+    process.stderr.write(`fleetcode: ${err.message}\n`);
     process.exit(1);
   });
 }

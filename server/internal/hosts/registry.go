@@ -5,8 +5,8 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/runnermgr"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
 // Registry maps a task's placement to its Host: nil / "" is the server,

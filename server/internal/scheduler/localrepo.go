@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/andrewsl105/fleet-code/server/internal/hosts"
-	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/hosts"
+	"github.com/andrewsl105/fleetcode/server/internal/runnermgr"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
 // WorkspaceRepo is what a task's host checks out and pushes. A local

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { checkEnv, runCheck, CHECK_TIMEOUT_EXIT } from "../src/check.ts";
 import { parseCommand } from "../src/protocol.ts";
 
-const dir = () => mkdtempSync(join(tmpdir(), "fleet-code-check-"));
+const dir = () => mkdtempSync(join(tmpdir(), "fleetcode-check-"));
 
 test("runCheck: exit code and interleaved output", async () => {
   const ok = await runCheck("echo out; echo err >&2; exit 0", { cwd: dir(), timeoutMs: 5000 });

@@ -19,15 +19,15 @@ import (
 
 	"github.com/pquerna/otp/totp"
 
-	"github.com/andrewsl105/fleet-code/server/internal/api"
-	"github.com/andrewsl105/fleet-code/server/internal/auth"
-	"github.com/andrewsl105/fleet-code/server/internal/config"
-	"github.com/andrewsl105/fleet-code/server/internal/events"
-	"github.com/andrewsl105/fleet-code/server/internal/localrepos"
-	"github.com/andrewsl105/fleet-code/server/internal/projects"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
-	"github.com/andrewsl105/fleet-code/server/internal/testutil"
+	"github.com/andrewsl105/fleetcode/server/internal/api"
+	"github.com/andrewsl105/fleetcode/server/internal/auth"
+	"github.com/andrewsl105/fleetcode/server/internal/config"
+	"github.com/andrewsl105/fleetcode/server/internal/events"
+	"github.com/andrewsl105/fleetcode/server/internal/localrepos"
+	"github.com/andrewsl105/fleetcode/server/internal/projects"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/testutil"
 )
 
 func localErrCode(body map[string]any) string {
@@ -124,7 +124,7 @@ func localRepoSetup(t *testing.T) *localEnv {
 		b, _ := json.Marshal(body)
 		req, _ := http.NewRequest(method, base+path, bytes.NewReader(b))
 		req.Header.Set("Authorization", "Bearer ctl")
-		req.Header.Set("X-Requested-With", "fleet-code")
+		req.Header.Set("X-Requested-With", "fleetcode")
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := http.DefaultClient.Do(req)
 		if err != nil {
@@ -188,7 +188,7 @@ func TestLocalRepositoriesAPI(t *testing.T) {
 	}
 	// Without a session or the control token: 401.
 	anon, _ := http.NewRequest("POST", e.base+"/api/v1/local/repos", strings.NewReader(`{"path":"`+repo+`"}`))
-	anon.Header.Set("X-Requested-With", "fleet-code")
+	anon.Header.Set("X-Requested-With", "fleetcode")
 	anon.Header.Set("Authorization", "Bearer wrong")
 	resp, _ := http.DefaultClient.Do(anon)
 	if resp.StatusCode != 401 {

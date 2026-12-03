@@ -1,4 +1,4 @@
-// Command fleet-code is the Fleet Code service and its CLI helpers.
+// Command fleetcode is the Fleet Code service and its CLI helpers.
 package main
 
 import (
@@ -13,13 +13,13 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/andrewsl105/fleet-code/server/internal/auth"
-	"github.com/andrewsl105/fleet-code/server/internal/config"
-	"github.com/andrewsl105/fleet-code/server/internal/egress"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/auth"
+	"github.com/andrewsl105/fleetcode/server/internal/config"
+	"github.com/andrewsl105/fleetcode/server/internal/egress"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
-const usage = `usage: fleet-code <command>
+const usage = `usage: fleetcode <command>
 
 commands:
   serve           run the service (default)

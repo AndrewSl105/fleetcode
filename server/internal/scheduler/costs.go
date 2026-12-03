@@ -6,10 +6,10 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/andrewsl105/fleet-code/server/internal/costs"
-	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/costs"
+	"github.com/andrewsl105/fleetcode/server/internal/runnermgr"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
 )
 
 // usageBase is what a run's usage events are measured against: what earlier

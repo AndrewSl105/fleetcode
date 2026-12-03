@@ -11,8 +11,8 @@ func validConfig() *Config {
 		AdminPasswordHash: "$2a$12$test",
 		AdminTOTPSecret:   "totp",
 		SessionSecret:     "session",
-		WorkspacesDir:     "/srv/fleet-code/workspaces",
-		AttachmentsDir:    "/srv/fleet-code/attachments",
+		WorkspacesDir:     "/srv/fleetcode/workspaces",
+		AttachmentsDir:    "/srv/fleetcode/attachments",
 		SecretsScan:       "off",
 		STTProvider:       "off",
 	}

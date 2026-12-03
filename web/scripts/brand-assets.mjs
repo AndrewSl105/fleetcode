@@ -1,4 +1,4 @@
-// Regenerates the Fleet Code brand assets from docs/brand/fleet-code-mark.svg.
+// Regenerates the Fleet Code brand assets from docs/brand/fleetcode-mark.svg.
 // Run: node web/scripts/brand-assets.mjs (from the repo root or web/).
 import sharp from 'sharp'
 import { copyFileSync, mkdirSync } from 'node:fs'
@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
-const src = join(root, 'docs/brand/fleet-code-mark.svg')
+const src = join(root, 'docs/brand/fleetcode-mark.svg')
 const brand = join(root, 'docs/brand')
 const icons = join(root, 'web/public/icons')
 const pub = join(root, 'web/public/brand')
@@ -37,17 +37,17 @@ for (const [size, out] of [
   [192, join(icons, 'icon-192.png')],
   [32, join(icons, 'favicon-32.png')],
   [16, join(icons, 'favicon-16.png')],
-  [512, join(brand, 'fleet-code-icon-512.png')],
-  [192, join(brand, 'fleet-code-icon-192.png')],
-  [32, join(brand, 'fleet-code-icon-32.png')],
-  [16, join(brand, 'fleet-code-icon-16.png')],
+  [512, join(brand, 'fleetcode-icon-512.png')],
+  [192, join(brand, 'fleetcode-icon-192.png')],
+  [32, join(brand, 'fleetcode-icon-32.png')],
+  [16, join(brand, 'fleetcode-icon-16.png')],
 ]) {
   await png(mark(size)).toFile(out)
 }
 
 // Apple rounds its own corners; maskable icons keep the sails inside the 80 % safe zone.
 await bleed(180, 0.9, join(icons, 'apple-touch-icon.png'))
-await bleed(180, 0.9, join(brand, 'fleet-code-icon-180.png'))
+await bleed(180, 0.9, join(brand, 'fleetcode-icon-180.png'))
 await bleed(512, 0.78, join(icons, 'maskable-512.png'))
 
 // OpenGraph card: 1200x630, the mark on the left, wordmark and line on the ground colour.
@@ -61,5 +61,5 @@ const card = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" h
 await sharp(card)
   .composite([{ input: await mark(300).png().toBuffer(), left: 90, top: 165 }])
   .jpeg({ quality: 86 })
-  .toFile(join(brand, 'fleet-code-og.jpg'))
+  .toFile(join(brand, 'fleetcode-og.jpg'))
 console.log('brand assets written')

@@ -869,7 +869,7 @@ export interface paths {
         put?: never;
         /**
          * Add a folder as a local repository (local mode)
-         * @description The folder must be the top of a non-bare git work tree with at least one commit, outside the Fleet Code data directory. Without `project_id` a project named after the folder is created (id: its slug, `-2`… when taken). Idempotent: an added folder returns its repository (`200`, `created: false`). Also accepts the CLI's control token (`Authorization: Bearer`) for `fleet-code add`
+         * @description The folder must be the top of a non-bare git work tree with at least one commit, outside the Fleet Code data directory. Without `project_id` a project named after the folder is created (id: its slug, `-2`… when taken). Idempotent: an added folder returns its repository (`200`, `created: false`). Also accepts the CLI's control token (`Authorization: Bearer`) for `fleetcode add`
          */
         post: operations["addLocalRepo"];
         delete?: never;
@@ -1655,7 +1655,7 @@ export interface paths {
         put?: never;
         /**
          * Connect the computer that shows this pairing code
-         * @description Registers a node for a code from `fleet-code-node setup` and hands its token to that computer (it collects it with GET /node/pair/{id}).
+         * @description Registers a node for a code from `fleetcode-node setup` and hands its token to that computer (it collects it with GET /node/pair/{id}).
          */
         post: operations["approvePairing"];
         delete?: never;
@@ -1691,7 +1691,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * A computer asks for a pairing code (fleet-code-node setup)
+         * A computer asks for a pairing code (fleetcode-node setup)
          * @description No session. Limited to 5 waiting codes per IP and 20 in total; a code lives 10 minutes and works once.
          */
         post: operations["startPairing"];
@@ -1745,7 +1745,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The node's WebSocket (fleet-code-node only; see docs/design/remote-nodes.md) */
+        /** The node's WebSocket (fleetcode-node only; see docs/design/remote-nodes.md) */
         get: operations["connectNode"];
         put?: never;
         post?: never;
@@ -2203,7 +2203,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Latest version of each artifact the task produced (.fleet-code/out) */
+        /** Latest version of each artifact the task produced (.fleetcode/out) */
         get: {
             parameters: {
                 query?: never;
@@ -2501,7 +2501,7 @@ export interface components {
             task_id: number;
             /** Format: int64 */
             run_id?: number | null;
-            /** @description Relative to .fleet-code/out */
+            /** @description Relative to .fleetcode/out */
             path: string;
             /** @enum {string} */
             kind: "mermaid" | "dbml" | "d2" | "plantuml" | "svg" | "markdown" | "sql" | "json";
@@ -4668,7 +4668,7 @@ export interface components {
         };
     };
     parameters: {
-        XRequestedWith: "fleet-code";
+        XRequestedWith: "fleetcode";
         Limit: number;
         TaskID: number;
         IdeaID: number;
@@ -4764,7 +4764,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Owner saved; logged in (sets the fleet_code_session cookie) */
+            /** @description Owner saved; logged in (sets the fleetcode_session cookie) */
             200: {
                 headers: {
                     "Set-Cookie"?: string;
@@ -4865,7 +4865,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Logged in; sets the fleet_code_session cookie */
+            /** @description Logged in; sets the fleetcode_session cookie */
             200: {
                 headers: {
                     "Set-Cookie"?: string;
@@ -4899,7 +4899,7 @@ export interface operations {
         };
         responses: {
             /**
-             * @description Logged in; sets the fleet_code_session cookie and also returns the session as `token`.
+             * @description Logged in; sets the fleetcode_session cookie and also returns the session as `token`.
              *     Telegram Web embeds the Mini App in a cross-site iframe where the SameSite=Lax cookie
              *     is not sent: keep `token` in memory (never in storage) and send it as
              *     `Authorization: Bearer <token>`; open the WebSocket with a ticket (`POST /api/v1/ws/ticket`).
@@ -7941,7 +7941,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description POSIX shell script that installs fleet-code-node and runs its setup */
+            /** @description POSIX shell script that installs fleetcode-node and runs its setup */
             200: {
                 headers: {
                     [name: string]: unknown;

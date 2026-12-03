@@ -9,7 +9,7 @@ export interface EmitterOptions {
 }
 
 // Emitter writes every event to stdout as one JSON line and appends it to
-// <workspace>/.fleet-code/events.jsonl so the backend can replay what it missed.
+// <workspace>/.fleetcode/events.jsonl so the backend can replay what it missed.
 export class Emitter {
   private seq: number;
   private readonly logPath: string | null;
@@ -62,7 +62,7 @@ export class Emitter {
 
 function prepareLog(workspace: string): string | null {
   try {
-    const dir = join(workspace, ".fleet-code");
+    const dir = join(workspace, ".fleetcode");
     mkdirSync(dir, { recursive: true });
     excludeFromGit(workspace);
     return join(dir, "events.jsonl");
@@ -77,8 +77,8 @@ function excludeFromGit(workspace: string): void {
   mkdirSync(infoDir, { recursive: true });
   const file = join(infoDir, "exclude");
   const current = existsSync(file) ? readFileSync(file, "utf8") : "";
-  if (current.split("\n").some((l) => l.trim() === ".fleet-code/")) return;
-  writeFileSync(file, current + (current === "" || current.endsWith("\n") ? "" : "\n") + ".fleet-code/\n");
+  if (current.split("\n").some((l) => l.trim() === ".fleetcode/")) return;
+  writeFileSync(file, current + (current === "" || current.endsWith("\n") ? "" : "\n") + ".fleetcode/\n");
 }
 
 // Seq continues across runs of the same task so (run, seq) stays monotonic in the log file.

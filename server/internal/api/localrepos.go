@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/andrewsl105/fleet-code/server/internal/localrepos"
-	"github.com/andrewsl105/fleet-code/server/internal/projects"
+	"github.com/andrewsl105/fleetcode/server/internal/localrepos"
+	"github.com/andrewsl105/fleetcode/server/internal/projects"
 )
 
 // errLocalModeOnly: local repositories exist only in local mode
@@ -26,7 +26,7 @@ func (s *Server) localRepos(next http.HandlerFunc) http.HandlerFunc {
 }
 
 // sessionOrControl accepts the browser session, or the CLI's control token
-// (`fleet-code add`, and the repository the CLI was started in).
+// (`fleetcode add`, and the repository the CLI was started in).
 func (s *Server) sessionOrControl(next http.HandlerFunc) http.HandlerFunc {
 	withSession := s.requireSession(next)
 	return func(w http.ResponseWriter, r *http.Request) {

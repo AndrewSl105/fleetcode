@@ -66,7 +66,7 @@ function project(id: string, name: string, repositories: Repository[], extra: Pa
 type Db = {
   projects: Project[]
   nodes: HostNode[]
-  /** Computers waiting in fleet-code-node setup, by code. */
+  /** Computers waiting in fleetcode-node setup, by code. */
   pairings: Map<string, { hostname: string; platform: string; agents: Agent[]; ip: string }>
   tasks: Task[]
   events: Map<number, ApiEvent[]>
@@ -303,7 +303,7 @@ export function seed() {
       [repo(1, 'vatary', 'andrewsl105/vatary-server', true), repo(2, 'vatary', 'andrewsl105/vatary-web', false)],
       { services: ['postgres', 'redis'], env: { NODE_ENV: 'test' }, instructions: 'Use pnpm. Run the tests before committing.', max_turns: 80 },
     ),
-    project('fleet-code', 'Fleet Code', [repo(3, 'fleet-code', 'andrewsl105/fleet-code-server', true, 'main')], { model: 'claude-opus-5-5' }),
+    project('fleetcode', 'Fleet Code', [repo(3, 'fleetcode', 'andrewsl105/fleetcode-server', true, 'main')], { model: 'claude-opus-5-5' }),
     project('bioma', 'Bioma', [repo(4, 'bioma', 'andrewsl105/bioma', true)]),
   ]
 
@@ -332,11 +332,11 @@ export function seed() {
   startRun(t2.id, 'initial', t2.prompt, ago(60 * 26))
   addEvent(t2.id, 'error', { code: 'limit_exceeded', message: 'Reached max_turns (80).' }, true, ago(60 * 25))
   addEvent(t2.id, 'run_finished', { run_id: 2, exit_code: 4 }, false, ago(60 * 25))
-  makeTask({ project_id: 'fleet-code', title: 'Document the runner protocol', status: 'completed', created_at: ago(60 * 50), updated_at: ago(60 * 48), finished_at: ago(60 * 48), cost_usd_total: 0.62, pr_number: 7, pr_url: 'https://github.com/andrewsl105/fleet-code-server/pull/7' })
+  makeTask({ project_id: 'fleetcode', title: 'Document the runner protocol', status: 'completed', created_at: ago(60 * 50), updated_at: ago(60 * 48), finished_at: ago(60 * 48), cost_usd_total: 0.62, pr_number: 7, pr_url: 'https://github.com/andrewsl105/fleetcode-server/pull/7' })
   makeTask({ project_id: 'vatary', title: 'Remove the legacy importer', status: 'cancelled', created_at: ago(60 * 72), updated_at: ago(60 * 71), cost_usd_total: 0.2 })
 
   // A task waiting for an answer.
-  const t5 = makeTask({ project_id: 'fleet-code', title: 'Retry webhook deliveries with backoff', status: 'queued', created_at: ago(25), source: 'telegram' })
+  const t5 = makeTask({ project_id: 'fleetcode', title: 'Retry webhook deliveries with backoff', status: 'queued', created_at: ago(25), source: 'telegram' })
   addEvent(
     t5.id,
     'created',

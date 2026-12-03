@@ -11,14 +11,14 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/andrewsl105/fleet-code/server/internal/api"
-	"github.com/andrewsl105/fleet-code/server/internal/auth"
-	"github.com/andrewsl105/fleet-code/server/internal/config"
-	"github.com/andrewsl105/fleet-code/server/internal/events"
-	"github.com/andrewsl105/fleet-code/server/internal/projects"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
-	"github.com/andrewsl105/fleet-code/server/internal/testutil"
-	"github.com/andrewsl105/fleet-code/server/internal/webui"
+	"github.com/andrewsl105/fleetcode/server/internal/api"
+	"github.com/andrewsl105/fleetcode/server/internal/auth"
+	"github.com/andrewsl105/fleetcode/server/internal/config"
+	"github.com/andrewsl105/fleetcode/server/internal/events"
+	"github.com/andrewsl105/fleetcode/server/internal/projects"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/testutil"
+	"github.com/andrewsl105/fleetcode/server/internal/webui"
 )
 
 func localSetup(t *testing.T) (*httptest.Server, *api.Local) {
@@ -128,7 +128,7 @@ func TestLocalControlEndpoints(t *testing.T) {
 			req.Header.Set("Authorization", "Bearer "+token)
 		}
 		if csrf {
-			req.Header.Set("X-Requested-With", "fleet-code")
+			req.Header.Set("X-Requested-With", "fleetcode")
 		}
 		resp, err := http.DefaultClient.Do(req)
 		if err != nil {

@@ -12,7 +12,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/andrewsl105/fleet-code/server/internal/api"
+	"github.com/andrewsl105/fleetcode/server/internal/api"
 	"io"
 	"net/http"
 	"net/url"

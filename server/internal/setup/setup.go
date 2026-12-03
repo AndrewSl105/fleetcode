@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 // codeAlphabet leaves out 0/O and 1/I/L so the code survives being retyped.

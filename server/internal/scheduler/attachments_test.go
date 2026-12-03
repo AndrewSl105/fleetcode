@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/andrewsl105/fleet-code/server/internal/scheduler"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/scheduler"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 func TestAttachmentBlock(t *testing.T) {

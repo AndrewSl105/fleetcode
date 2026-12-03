@@ -8,8 +8,8 @@ import { MOCK_AGENTS } from './db'
 // Mock passwords are kept in clear and any 6-digit code except 000000 is a
 // valid TOTP code, like the mock login.
 
-const KEY = 'fleet-code.mock.team'
-const OWNER_PASSWORD = 'fleet-code'
+const KEY = 'fleetcode.mock.team'
+const OWNER_PASSWORD = 'fleetcode'
 
 type MockUser = TeamUser & { password: string }
 type MockInvite = Invite & { token: string }
@@ -70,7 +70,7 @@ function audit(actor: number | null, action: string, target_type = '', target_id
 
 // ---- the session's user ----
 
-const SESSION_KEY = 'fleet-code.mock.session'
+const SESSION_KEY = 'fleetcode.mock.session'
 
 /** The user of the mock session ("web:<id>"), in team mode. */
 export function currentUser(): MockUser | undefined {

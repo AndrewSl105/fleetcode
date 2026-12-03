@@ -9,10 +9,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/andrewsl105/fleet-code/server/internal/autofix"
-	"github.com/andrewsl105/fleet-code/server/internal/config"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/autofix"
+	"github.com/andrewsl105/fleetcode/server/internal/config"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
 )
 
 var ErrInvalid = errors.New("invalid input")
@@ -27,7 +27,7 @@ var (
 	reservedEnv = map[string]bool{
 		"CLAUDE_CODE_OAUTH_TOKEN": true, "ANTHROPIC_API_KEY": true, "OPENAI_API_KEY": true, "CODEX_API_KEY": true,
 		"CODEX_HOME": true, "CURSOR_API_KEY": true, "DATABASE_URL": true, "REDIS_URL": true,
-		"FLEET_CODE_RUNNER_FAKE": true, "FLEET_CODE_WORKSPACE": true, "HOME": true, "PATH": true,
+		"FLEETCODE_RUNNER_FAKE": true, "FLEETCODE_WORKSPACE": true, "HOME": true, "PATH": true,
 	}
 )
 

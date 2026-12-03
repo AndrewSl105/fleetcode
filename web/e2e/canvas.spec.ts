@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => localStorage.clear())
   await page.goto('/')
-  await page.getByLabel('Password').fill('fleet-code')
+  await page.getByLabel('Password').fill('fleetcode')
   await page.getByLabel('Authenticator code').fill('123456')
   await expect(page.getByRole('heading', { name: 'Tasks' })).toBeVisible()
 })
@@ -63,9 +63,9 @@ test('run a task on a computer and follow it on the canvas', async ({ page }) =>
 })
 
 test('add this computer with one click while its setup waits', async ({ page }) => {
-  // fleet-code-node setup answers on the loopback port with its pairing code
+  // fleetcode-node setup answers on the loopback port with its pairing code
   // (mock mode serves it when this flag is set).
-  await page.evaluate(() => localStorage.setItem('fleet-code.mock.localSetup', '1'))
+  await page.evaluate(() => localStorage.setItem('fleetcode.mock.localSetup', '1'))
   await page.getByRole('link', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'Add computer' }).click()
   await expect(page.getByText('curl -fsSL')).toContainText('/api/v1/node/install | sh')

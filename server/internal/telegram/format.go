@@ -8,8 +8,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/andrewsl105/fleet-code/server/internal/costs"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/costs"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 const maxMessage = 4000

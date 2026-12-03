@@ -11,11 +11,11 @@ import (
 
 	"github.com/mymmrac/telego"
 
-	"github.com/andrewsl105/fleet-code/server/internal/events"
-	"github.com/andrewsl105/fleet-code/server/internal/projects"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
-	"github.com/andrewsl105/fleet-code/server/internal/testutil"
+	"github.com/andrewsl105/fleetcode/server/internal/events"
+	"github.com/andrewsl105/fleetcode/server/internal/projects"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/testutil"
 )
 
 type sent struct {
@@ -138,7 +138,7 @@ func TestBotFlow(t *testing.T) {
 	}
 
 	// /bind in a topic, then plain text there creates a durable draft.
-	b.HandleUpdate(ctx, msg(-100, 5, "/bind@fleet_code_bot demo"))
+	b.HandleUpdate(ctx, msg(-100, 5, "/bind@fleetcode_bot demo"))
 	b.HandleUpdate(ctx, msg(-100, 5, "Add CSV export <b>now</b>"))
 	var draftID int64
 	eventually(t, "draft card", func() bool {
@@ -265,7 +265,7 @@ func itoa(n int64) string { return strconv.FormatInt(n, 10) }
 func TestParseCommand(t *testing.T) {
 	cases := []struct{ in, cmd, args string }{
 		{"/new vatary Add export", "new", "vatary Add export"},
-		{"/tasks@fleet_code_bot", "tasks", ""},
+		{"/tasks@fleetcode_bot", "tasks", ""},
 		{"/MSG 12 hi there", "msg", "12 hi there"},
 		{"/new\nmulti line", "new", "multi line"},
 	}

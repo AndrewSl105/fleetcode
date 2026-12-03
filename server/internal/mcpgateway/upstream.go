@@ -10,7 +10,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 // StdioSpec is a stdio MCP server to run as a sidecar container.
@@ -65,7 +65,7 @@ func (u *upstream) Close() {
 	}
 }
 
-var clientImpl = &mcp.Implementation{Name: "fleet-code-gateway", Version: "1"}
+var clientImpl = &mcp.Implementation{Name: "fleetcode-gateway", Version: "1"}
 
 // connect opens a client session to the server with its secrets.
 func (g *Gateway) connect(ctx context.Context, m *store.MCPServer, secrets map[string]string, taskID int64, project string) (*upstream, error) {

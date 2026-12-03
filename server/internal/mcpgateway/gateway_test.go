@@ -12,10 +12,10 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/andrewsl105/fleet-code/server/internal/mcpgateway"
-	"github.com/andrewsl105/fleet-code/server/internal/secretbox"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/testutil"
+	"github.com/andrewsl105/fleetcode/server/internal/mcpgateway"
+	"github.com/andrewsl105/fleetcode/server/internal/secretbox"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/testutil"
 )
 
 const upstreamSecret = "lin_api_supersecret_value_1234"

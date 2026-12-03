@@ -12,19 +12,19 @@ import (
 
 	"github.com/pquerna/otp/totp"
 
-	"github.com/andrewsl105/fleet-code/server/internal/api"
-	"github.com/andrewsl105/fleet-code/server/internal/auth"
-	"github.com/andrewsl105/fleet-code/server/internal/config"
-	"github.com/andrewsl105/fleet-code/server/internal/events"
-	"github.com/andrewsl105/fleet-code/server/internal/hosts"
-	"github.com/andrewsl105/fleet-code/server/internal/nodes"
-	"github.com/andrewsl105/fleet-code/server/internal/projects"
-	"github.com/andrewsl105/fleet-code/server/internal/schedules"
-	"github.com/andrewsl105/fleet-code/server/internal/secretbox"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
-	"github.com/andrewsl105/fleet-code/server/internal/team"
-	"github.com/andrewsl105/fleet-code/server/internal/testutil"
+	"github.com/andrewsl105/fleetcode/server/internal/api"
+	"github.com/andrewsl105/fleetcode/server/internal/auth"
+	"github.com/andrewsl105/fleetcode/server/internal/config"
+	"github.com/andrewsl105/fleetcode/server/internal/events"
+	"github.com/andrewsl105/fleetcode/server/internal/hosts"
+	"github.com/andrewsl105/fleetcode/server/internal/nodes"
+	"github.com/andrewsl105/fleetcode/server/internal/projects"
+	"github.com/andrewsl105/fleetcode/server/internal/schedules"
+	"github.com/andrewsl105/fleetcode/server/internal/secretbox"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/team"
+	"github.com/andrewsl105/fleetcode/server/internal/testutil"
 )
 
 type teamEnv struct {

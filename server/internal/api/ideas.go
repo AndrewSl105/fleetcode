@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/andrewsl105/fleet-code/server/internal/attachments"
-	"github.com/andrewsl105/fleet-code/server/internal/ideas"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/attachments"
+	"github.com/andrewsl105/fleetcode/server/internal/ideas"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 // ideasErr maps the board's own errors, then falls back to writeErr.

@@ -12,7 +12,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 type Metrics struct {
@@ -37,49 +37,49 @@ func New(st *store.Store) *Metrics {
 	m := &Metrics{
 		reg: prometheus.NewRegistry(),
 		runDuration: prometheus.NewHistogramVec(prometheus.HistogramOpts{
-			Name:    "fleet_code_run_duration_seconds",
+			Name:    "fleetcode_run_duration_seconds",
 			Help:    "Wall time of runner containers.",
 			Buckets: []float64{30, 60, 120, 300, 600, 1200, 1800, 3600, 7200},
 		}, []string{"project"}),
 		runnerExits: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "fleet_code_runner_exits_total", Help: "Runner exits by exit code.",
+			Name: "fleetcode_runner_exits_total", Help: "Runner exits by exit code.",
 		}, []string{"code"}),
 		telegramErrs: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "fleet_code_telegram_api_errors_total", Help: "Failed Telegram API calls.",
+			Name: "fleetcode_telegram_api_errors_total", Help: "Failed Telegram API calls.",
 		}, []string{"op"}),
 		githubErrs: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "fleet_code_github_api_errors_total", Help: "Failed GitHub API calls.",
+			Name: "fleetcode_github_api_errors_total", Help: "Failed GitHub API calls.",
 		}, []string{"op"}),
 		autofixRuns: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "fleet_code_autofix_attempts_total", Help: "CI auto-fix attempts started.",
+			Name: "fleetcode_autofix_attempts_total", Help: "CI auto-fix attempts started.",
 		}, []string{"project"}),
 		autofixEnds: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "fleet_code_autofix_outcomes_total", Help: "CI auto-fix loops that ended, by outcome (green, needs_you, cancelled).",
+			Name: "fleetcode_autofix_outcomes_total", Help: "CI auto-fix loops that ended, by outcome (green, needs_you, cancelled).",
 		}, []string{"project", "outcome"}),
 		mcpCalls: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "fleet_code_mcp_gateway_calls_total", Help: "MCP gateway tool calls by server and outcome (ok, error, denied, limit).",
+			Name: "fleetcode_mcp_gateway_calls_total", Help: "MCP gateway tool calls by server and outcome (ok, error, denied, limit).",
 		}, []string{"server", "outcome"}),
 		mcpDuration: prometheus.NewHistogramVec(prometheus.HistogramOpts{
-			Name: "fleet_code_mcp_gateway_call_seconds", Help: "Upstream time of MCP gateway tool calls.",
+			Name: "fleetcode_mcp_gateway_call_seconds", Help: "Upstream time of MCP gateway tool calls.",
 			Buckets: []float64{0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60},
 		}, []string{"server"}),
 		egressBlocks: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "fleet_code_egress_blocked_total", Help: "Hosts the egress proxy refused (once per host and run), by project.",
+			Name: "fleetcode_egress_blocked_total", Help: "Hosts the egress proxy refused (once per host and run), by project.",
 		}, []string{"project"}),
 		budgetHeld: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "fleet_code_budget_held_total", Help: "Queued tasks a monthly budget held (waiting: budget), by project and scope (global, project, schedule).",
+			Name: "fleetcode_budget_held_total", Help: "Queued tasks a monthly budget held (waiting: budget), by project and scope (global, project, schedule).",
 		}, []string{"project", "scope"}),
 		budgetAlerts: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "fleet_code_budget_alerts_total", Help: "Monthly budget notices sent, by scope and level (80, 100).",
+			Name: "fleetcode_budget_alerts_total", Help: "Monthly budget notices sent, by scope and level (80, 100).",
 		}, []string{"scope", "level"}),
 		budgetOvers: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "fleet_code_budget_overrides_total", Help: "Tasks the owner started despite a monthly budget, by project.",
+			Name: "fleetcode_budget_overrides_total", Help: "Tasks the owner started despite a monthly budget, by project.",
 		}, []string{"project"}),
 		firings: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "fleet_code_schedule_firings_total", Help: "Schedule firings, by outcome (started, queued, skipped, missed, failed).",
+			Name: "fleetcode_schedule_firings_total", Help: "Schedule firings, by outcome (started, queued, skipped, missed, failed).",
 		}, []string{"outcome"}),
 		loopEnds: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Name: "fleet_code_loops_total", Help: "Loops that ended, by project and final state (passed, max_iterations, budget, no_changes, stopped).",
+			Name: "fleetcode_loops_total", Help: "Loops that ended, by project and final state (passed, max_iterations, budget, no_changes, stopped).",
 		}, []string{"project", "state"}),
 	}
 	m.reg.MustRegister(m.runDuration, m.runnerExits, m.telegramErrs, m.githubErrs, m.autofixRuns, m.autofixEnds,
@@ -135,9 +135,9 @@ func (m *Metrics) LoopEnded(project, state string) { m.loopEnds.WithLabelValues(
 type dbCollector struct{ st *store.Store }
 
 var (
-	tasksDesc = prometheus.NewDesc("fleet_code_tasks", "Tasks by status.", []string{"status"}, nil)
-	queueDesc = prometheus.NewDesc("fleet_code_queue_length", "Tasks waiting for a slot.", nil, nil)
-	costDesc  = prometheus.NewDesc("fleet_code_cost_usd_total", "Total agent cost by project (estimates included).", []string{"project"}, nil)
+	tasksDesc = prometheus.NewDesc("fleetcode_tasks", "Tasks by status.", []string{"status"}, nil)
+	queueDesc = prometheus.NewDesc("fleetcode_queue_length", "Tasks waiting for a slot.", nil, nil)
+	costDesc  = prometheus.NewDesc("fleetcode_cost_usd_total", "Total agent cost by project (estimates included).", []string{"project"}, nil)
 )
 
 func (c *dbCollector) Describe(ch chan<- *prometheus.Desc) {

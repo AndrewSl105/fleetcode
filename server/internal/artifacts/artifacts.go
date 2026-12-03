@@ -1,4 +1,4 @@
-// Package artifacts turns the files a run left in .fleet-code/out/ into
+// Package artifacts turns the files a run left in .fleetcode/out/ into
 // task artifacts (docs/SPEC-server.md "Outputs"). Pure: the host reads the
 // files (hosts.Host.CollectOutputs), this package validates them against
 // manifest.json, the store saves them.
@@ -14,7 +14,7 @@ import (
 )
 
 // Dir is the output directory, relative to the workspace.
-const Dir = ".fleet-code/out"
+const Dir = ".fleetcode/out"
 
 // Manifest is the file the agent writes next to its artifacts.
 const Manifest = "manifest.json"

@@ -17,7 +17,7 @@ const WRITE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
 const READ_TOOLS = new Set(["Read", "Grep", "Glob", "NotebookRead"]);
 
 export interface PolicyOptions {
-  // Artifacts mode: file tools may only write under .fleet-code/out/.
+  // Artifacts mode: file tools may only write under .fleetcode/out/.
   artifactsOnly?: boolean;
   // Pipeline build subtasks: file tools may only write paths matching these
   // repository-relative globs (absent or empty: no restriction).
@@ -62,9 +62,9 @@ const environReason = "Reading process environments (/proc/*/environ) is not all
 const githubReason = (p: string) =>
   `Changes under .github/ are not allowed (${p}). CI configuration is managed by the repository owner; describe the change you would make in your summary instead.`;
 
-// In artifacts mode the deliverables are files under .fleet-code/out/; the
+// In artifacts mode the deliverables are files under .fleetcode/out/; the
 // repository stays untouched (the server discards any change anyway).
-export const OUT_DIR = ".fleet-code/out";
+export const OUT_DIR = ".fleetcode/out";
 const artifactsReason = (p: string) =>
   `This task produces diagrams, not code changes: write deliverables only under ${OUT_DIR}/ (${p} is outside it). Do not modify repository files.`;
 

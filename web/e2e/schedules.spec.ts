@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function login(page: Page) {
-  await page.getByLabel('Password').fill('fleet-code')
+  await page.getByLabel('Password').fill('fleetcode')
   await page.getByLabel('Authenticator code').fill('123456')
   await expect(page.getByRole('heading', { name: 'Tasks' })).toBeVisible()
 }

@@ -3,8 +3,8 @@ package api
 import (
 	"net/http"
 
-	"github.com/andrewsl105/fleet-code/server/internal/projects"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/projects"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 // GET /api/v1/settings/ci-autofix: the global CI auto-fix default. Only these

@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrewsl105/fleet-code/server/internal/scheduler"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/scheduler"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
 // pushPublisher pushes to the test remote like githubapp.Publisher (plain
@@ -144,7 +144,7 @@ func TestRestoreClaudeForksAndForcePushes(t *testing.T) {
 	}
 	pub.mu.Unlock()
 	after := git(t, e.bare, "rev-parse", "refs/heads/"+branch)
-	if out := git(t, e.bare, "show", after+":FLEET_CODE_FAKE.md"); !strings.HasPrefix(out, "# bonjour") {
+	if out := git(t, e.bare, "show", after+":FLEETCODE_FAKE.md"); !strings.HasPrefix(out, "# bonjour") {
 		t.Fatalf("remote file: %q", out)
 	}
 	// The old commit is gone from the branch, and no checkpoint commit is in it.

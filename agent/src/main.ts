@@ -29,8 +29,8 @@ async function loadSession(agent: AgentKind): Promise<Session> {
 }
 
 async function main(): Promise<number> {
-  const workspace = process.env.FLEET_CODE_WORKSPACE ?? "/workspace";
-  const fake = process.env.FLEET_CODE_RUNNER_FAKE === "1";
+  const workspace = process.env.FLEETCODE_WORKSPACE ?? "/workspace";
+  const fake = process.env.FLEETCODE_RUNNER_FAKE === "1";
   const emitter = new Emitter({ workspace });
   const control = new Control(process.stdin);
 
@@ -115,7 +115,7 @@ async function finish(
     case "limit": {
       let committed = null;
       try {
-        // Artifacts mode delivers .fleet-code/out/ only; the repository is never committed.
+        // Artifacts mode delivers .fleetcode/out/ only; the repository is never committed.
         if (cmd.output !== "artifacts") {
           // A loop iteration needs to see whether it changed files: no empty commits there.
           const allowEmpty = cmd.commit.allow_empty === true && outcome.kind === "done" && !cmd.check;

@@ -10,8 +10,8 @@ import (
 
 	"github.com/mymmrac/telego"
 
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/team"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/team"
 )
 
 // Team mode (docs/SPEC-server.md "Telegram per user"): the bot accepts

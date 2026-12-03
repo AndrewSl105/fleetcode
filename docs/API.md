@@ -5,8 +5,8 @@ Everything a client (the web app / Telegram Mini App) needs. The machine-readabl
 ## Conventions
 
 - Base path `/api/v1`. JSON request and response bodies (`Content-Type: application/json`). Unknown request fields are rejected. `POST /tasks` and `POST /tasks/{id}/message` also accept `multipart/form-data` to attach files (see [Attachments](#attachments)).
-- **Auth**: a session cookie `fleet_code_session` (`HttpOnly`, `Secure`, `SameSite=Lax`, 30-day sliding expiry). Every endpoint except `auth/login`, `auth/telegram`, `auth/logout` and `setup/*` requires it; without it you get `401 unauthorized`. **Telegram sessions** may instead send `Authorization: Bearer <token>` (the `token` from `auth/telegram`), because Telegram Web embeds the Mini App in a cross-site iframe where a `SameSite=Lax` cookie is never sent. Browser (`web`) sessions are cookie-only.
-- **CSRF**: every non-GET request must send `X-Requested-With: fleet-code`, otherwise `403 csrf`.
+- **Auth**: a session cookie `fleetcode_session` (`HttpOnly`, `Secure`, `SameSite=Lax`, 30-day sliding expiry). Every endpoint except `auth/login`, `auth/telegram`, `auth/logout` and `setup/*` requires it; without it you get `401 unauthorized`. **Telegram sessions** may instead send `Authorization: Bearer <token>` (the `token` from `auth/telegram`), because Telegram Web embeds the Mini App in a cross-site iframe where a `SameSite=Lax` cookie is never sent. Browser (`web`) sessions are cookie-only.
+- **CSRF**: every non-GET request must send `X-Requested-With: fleetcode`, otherwise `403 csrf`.
 - **Errors**: `{"error": {"code": "<machine code>", "message": "<human text>"}}`.
 
   | HTTP | code | when |
@@ -285,7 +285,7 @@ working tree are never touched by delivery.
 |---|---|
 | `GET /local/repos/suggestions` | `{items: [{name, path, branch, dirty, last_commit, added}], start}`: git work trees under `~/code`, `~/Projects`, `~/projects`, `~/dev`, `~/src`, `~/repos`, `~/Documents/GitHub`, `~/work` and the CLI's start directory (`start`, when it is a repository), 3 levels deep, skipping `node_modules`, hidden folders and symlink loops. At most 200 within 2 s, newest commit first, cached 60 s. `dirty` = uncommitted changes to tracked files |
 | `GET /local/fs?path=` | folder browser: `{path, parent, home, is_git, entries: [{name, path, is_git}]}`, subfolders only. `path` defaults to the home directory; its real path must stay inside it (`403 outside_home`) |
-| `POST /local/repos` `{path, project_id?}` | adds a work tree (top level, not bare, has a commit, not inside the data directory; else `400 invalid`) as a repository, in a new project named after the folder or in `project_id`. Idempotent: `200` with `created: false` when already added, `201` otherwise; body `{project, repository, created}`. Also takes the CLI's control token (`fleet-code add`) |
+| `POST /local/repos` `{path, project_id?}` | adds a work tree (top level, not bare, has a commit, not inside the data directory; else `400 invalid`) as a repository, in a new project named after the folder or in `project_id`. Idempotent: `200` with `created: false` when already added, `201` otherwise; body `{project, repository, created}`. Also takes the CLI's control token (`fleetcode add`) |
 | `POST /projects/{id}/repositories` `{source: "local", path}` | the same, into project `id`; returns the repository |
 | `GET /local/repos/{repoId}/status` | `{repository_id, path, missing, branch, detached, dirty}` for the project page; `missing` offers "Locate…" |
 | `POST /local/repos/{repoId}/locate` `{path}` | the folder moved: points the repository at it; deliveries waiting for it (`pushing`, reason `repository folder not found: …`) resume |
@@ -301,7 +301,7 @@ working tree are never touched by delivery.
 | `POST /local/github/token` `{token}` | stores a pasted fine-grained PAT after `GET /user` accepts it |
 | `DELETE /local/github` | forgets the token |
 
-The token lives in the OS keychain (service `fleet-code`, a 0600 file when there is none) and is used only by the server process; runners never get it. Without webhooks, the PRs of `pr_open` tasks are polled every 60 s (conditional requests with ETags, backing off to 15 min on errors) and fed into the same code as `POST /webhooks/github`: CI status, CI auto-fix, PR merged or closed.
+The token lives in the OS keychain (service `fleetcode`, a 0600 file when there is none) and is used only by the server process; runners never get it. Without webhooks, the PRs of `pr_open` tasks are polled every 60 s (conditional requests with ETags, backing off to 15 min on errors) and fed into the same code as `POST /webhooks/github`: CI status, CI auto-fix, PR merged or closed.
 
 `GET /auth/local?code=…&next=/projects/<id>` (the CLI's one-time link) lands on `next` when it is an app path.
 
@@ -338,7 +338,7 @@ The gateway itself (`/api/mcp-gateway/mcp/<server>`, `/api/mcp-gateway/egress/bl
 
 ## Computers (nodes)
 
-A **node** is a computer that runs tasks next to the server, with its own Docker and its own agent credentials (`fleet-code-node`, see docs/design/remote-nodes.md). Everything else (auth, history, the task list, GitHub) stays on the server.
+A **node** is a computer that runs tasks next to the server, with its own Docker and its own agent credentials (`fleetcode-node`, see docs/design/remote-nodes.md). Everything else (auth, history, the task list, GitHub) stays on the server.
 
 ```json
 {"id": "macbook", "name": "MacBook Pro", "max_concurrent": 2, "agents": ["claude", "codex"],
@@ -355,11 +355,11 @@ A **node** is a computer that runs tasks next to the server, with its own Docker
 | `DELETE /nodes/{id}` | `409 conflict` while unfinished tasks run on it; projects that used it go back to the server |
 | `GET /node/connect` | the node's WebSocket, `Authorization: Bearer <token>`; not for clients |
 
-**Pairing** (what `fleet-code-node setup` uses instead of a copied token):
+**Pairing** (what `fleetcode-node setup` uses instead of a copied token):
 
 | | |
 |---|---|
-| `GET /node/install` | the install script: `curl -fsSL <server>/api/v1/node/install | sh` downloads `fleet-code-node` (`NODE_DOWNLOAD_URL`) and runs its setup. No session |
+| `GET /node/install` | the install script: `curl -fsSL <server>/api/v1/node/install | sh` downloads `fleetcode-node` (`NODE_DOWNLOAD_URL`) and runs its setup. No session |
 | `POST /node/pair` `{hostname, platform, agents}` | the computer asks for a code → `201 {code, poll_id, expires_in, approve_url}`. No session; 5 waiting codes per IP, 20 in total (`429 rate_limited`); a code lives 10 minutes |
 | `GET /node/pair/{poll_id}` | the computer waits: `{"status":"pending"}`, then once `{"status":"approved", node_id, name, token, runner_image}`; afterwards `404` |
 | `GET /nodes/pair/{code}` | owner: the waiting computer `{code, hostname, platform, agents, ip, expires_at}`, shown before connecting it |
@@ -474,7 +474,7 @@ Off by default (SPEC-server "Teams"). In local mode every endpoint below answers
 
 ## Artifacts and pipelines
 
-`GET /tasks/{id}/artifacts` → `{items: TaskArtifact[]}`: the latest version of each file the task's runs left in `.fleet-code/out/` (listed in `manifest.json`, or any `.md .mmd .json .sql .dbml .d2 .puml .svg`; ≤ 50 files, ≤ 1 MiB each). Output `artifacts` tasks never push: they end `completed` with reason "n artifacts". The timeline gets an `artifacts_collected` event `{count, added, warnings}`.
+`GET /tasks/{id}/artifacts` → `{items: TaskArtifact[]}`: the latest version of each file the task's runs left in `.fleetcode/out/` (listed in `manifest.json`, or any `.md .mmd .json .sql .dbml .d2 .puml .svg`; ≤ 50 files, ≤ 1 MiB each). Output `artifacts` tasks never push: they end `completed` with reason "n artifacts". The timeline gets an `artifacts_collected` event `{count, added, warnings}`.
 
 Pipelines (SPEC-server "Pipelines"): `GET /pipeline-templates` → `{items, plan_schema}`; `POST /pipelines {template, project_id, repository_id?, title?, prompt, budget_usd?, max_parallel?, stages?: {<key>: {provider?, model?, node?}}}` → `201 Pipeline`; `GET /pipelines?project=` (without stages); `GET /pipelines/{id}` (with stages and `cost_usd`); `POST /pipelines/{id}/{action}` with `approve`, `plan {plan}` (edit while `awaiting_approval`; `400 invalid_plan` with `errors[]`), `redesign {note}`, `retry {stage_id, note?}`, `skip {stage_id}`, `cancel`, `budget {budget_usd}`; `409` when the pipeline or stage is not in a state that allows it. A stage's task has `pipeline_id`, `stage_id`, `base_ref`, `push_branch` and `model`; output `branch` (stage tasks only) pushes without a PR and ends `branch_ready`.
 

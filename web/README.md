@@ -8,7 +8,7 @@ Web frontend of [Fleet Code](../README.md): a Telegram Mini App on the phone and
 
 ```sh
 npm ci
-cp .env.example .env.local   # set FLEET_CODE_BACKEND_URL
+cp .env.example .env.local   # set FLEETCODE_BACKEND_URL
 npm run dev                  # http://localhost:5173, proxies /api, /api/v1/ws, /healthz
 ```
 
@@ -18,7 +18,7 @@ npm run dev                  # http://localhost:5173, proxies /api, /api/v1/ws, 
 npm run dev:mock
 ```
 
-MSW serves the whole API from memory and a fake WebSocket streams events for the running task. Sign in with password `fleet-code` and any 6-digit code except `000000`. Add `?tg=1` (and `&dark=1`) to the URL to fake the Telegram WebApp; Telegram's native buttons are not drawn in that mode.
+MSW serves the whole API from memory and a fake WebSocket streams events for the running task. Sign in with password `fleetcode` and any 6-digit code except `000000`. Add `?tg=1` (and `&dark=1`) to the URL to fake the Telegram WebApp; Telegram's native buttons are not drawn in that mode.
 
 ### Scripts
 
@@ -35,7 +35,7 @@ Build-time variables: `VITE_APP_VERSION` (git sha, set by the release workflow) 
 
 ### Against the real backend
 
-Start the dev stack (`make dev` at the repository root: server with the fake agent, no GitHub App, no Telegram); `npm run dev` proxies `/api` and `/api/v1/ws` to `http://localhost:8080` (`FLEET_CODE_BACKEND_URL` in `.env.local` changes it). Log in with the password and a code for the TOTP secret you put in its `deploy/.env.dev`.
+Start the dev stack (`make dev` at the repository root: server with the fake agent, no GitHub App, no Telegram); `npm run dev` proxies `/api` and `/api/v1/ws` to `http://localhost:8080` (`FLEETCODE_BACKEND_URL` in `.env.local` changes it). Log in with the password and a code for the TOTP secret you put in its `deploy/.env.dev`.
 
 ```sh
 E2E_PASSWORD=… E2E_TOTP_SECRET=… npm run e2e:real
@@ -58,4 +58,4 @@ E2E_PASSWORD=… E2E_TOTP_SECRET=… npm run e2e:real
 
 ## Deployment
 
-The `web` service of `deploy/docker-compose.deploy.yml` (image `ghcr.io/andrewsl105/fleet-code-web`), behind Caddy on the same domain as the server; see the [server setup](../README.md#-install-three-paths). The image is Nginx serving `dist/` with an SPA fallback, `no-cache` for `index.html`, one-year immutable caching for hashed assets, gzip, and security headers (CSP with `connect-src 'self' wss://<host>` and `frame-ancestors` for the Telegram Web origins, no `X-Frame-Options`). See `nginx/`.
+The `web` service of `deploy/docker-compose.deploy.yml` (image `ghcr.io/andrewsl105/fleetcode-web`), behind Caddy on the same domain as the server; see the [server setup](../README.md#-install-three-paths). The image is Nginx serving `dist/` with an SPA fallback, `no-cache` for `index.html`, one-year immutable caching for hashed assets, gzip, and security headers (CSP with `connect-src 'self' wss://<host>` and `frame-ancestors` for the Telegram Web origins, no `X-Frame-Options`). See `nginx/`.

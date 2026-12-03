@@ -1,7 +1,7 @@
 #!/bin/sh
-# Fleet Code installer: sets up /srv/fleet-code and starts the stack.
+# Fleet Code installer: sets up /srv/fleetcode and starts the stack.
 #
-#   curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleet-code/main/deploy/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleetcode/main/deploy/install.sh | sh
 #
 # Safe to re-run for updates: it refreshes the compose file and Caddyfile,
 # adds missing .env keys (never changes existing ones), pulls and restarts.
@@ -16,17 +16,17 @@
 #   --agents LIST      comma-separated: claude,codex,cursor (default: from the keys given)
 #   --yes              no questions; install Docker if it is missing
 #   --skip-dns-check   do not check that the domain points at this server
-#   --dir PATH         install directory (default /srv/fleet-code; the
+#   --dir PATH         install directory (default /srv/fleetcode; the
 #                      workspaces and attachments bind mounts expect the default)
 #   --ref REF          git ref to download deploy files from (default main)
 set -eu
 
-REPO_RAW="https://raw.githubusercontent.com/AndrewSl105/fleet-code"
-REF="${FLEET_CODE_REF:-main}"
-DIR="${FLEET_CODE_DIR:-/srv/fleet-code}"
-DOMAIN="${FLEET_CODE_DOMAIN:-}"
-AGENTS="${FLEET_CODE_AGENTS:-}"
-YES="${FLEET_CODE_YES:-}"
+REPO_RAW="https://raw.githubusercontent.com/AndrewSl105/fleetcode"
+REF="${FLEETCODE_REF:-main}"
+DIR="${FLEETCODE_DIR:-/srv/fleetcode}"
+DOMAIN="${FLEETCODE_DOMAIN:-}"
+AGENTS="${FLEETCODE_AGENTS:-}"
+YES="${FLEETCODE_YES:-}"
 SSLIP=""
 DNS_CHECK=1
 # Runner and server containers run as this uid (docker-compose.deploy.yml).
@@ -99,8 +99,8 @@ need_root() {
 	say "Fleet Code needs root for Docker and $DIR; re-running with sudo."
 	skip_dns=""
 	[ -n "$DNS_CHECK" ] || skip_dns="--skip-dns-check"
-	exec sudo FLEET_CODE_REF="$REF" FLEET_CODE_DIR="$DIR" FLEET_CODE_DOMAIN="$DOMAIN" \
-		FLEET_CODE_AGENTS="$AGENTS" FLEET_CODE_YES="$YES" \
+	exec sudo FLEETCODE_REF="$REF" FLEETCODE_DIR="$DIR" FLEETCODE_DOMAIN="$DOMAIN" \
+		FLEETCODE_AGENTS="$AGENTS" FLEETCODE_YES="$YES" \
 		CLAUDE_CODE_OAUTH_TOKEN="${CLAUDE_CODE_OAUTH_TOKEN:-}" ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}" \
 		OPENAI_API_KEY="${OPENAI_API_KEY:-}" CURSOR_API_KEY="${CURSOR_API_KEY:-}" \
 		sh "$tmp" ${SSLIP:+--sslip} $skip_dns
@@ -227,7 +227,7 @@ render_env() {
 	while IFS= read -r line; do
 		key=${line%%=*}
 		case "$line" in
-		FLEET_CODE_DOMAIN=*) env_line "$key" "$DOMAIN" ;;
+		FLEETCODE_DOMAIN=*) env_line "$key" "$DOMAIN" ;;
 		PUBLIC_BASE_URL=* | WEB_APP_URL=*) env_line "$key" "https://$DOMAIN" ;;
 		PG_PASSWORD=*) env_line "$key" "$gen_pg" ;;
 		SESSION_SECRET=*) env_line "$key" "$gen_session" ;;
@@ -299,7 +299,7 @@ print_next() {
 		say ""
 		say "(The first HTTPS request can take a minute while Caddy gets the certificate.)"
 	else
-		say "Fleet Code is running: https://$(env_value FLEET_CODE_DOMAIN)"
+		say "Fleet Code is running: https://$(env_value FLEETCODE_DOMAIN)"
 	fi
 }
 
@@ -319,7 +319,7 @@ main() {
 	download
 	if [ -e "$DIR/.env" ]; then
 		# Values only appended when keys are missing; reuse what is there.
-		DOMAIN=$(env_value FLEET_CODE_DOMAIN)
+		DOMAIN=$(env_value FLEETCODE_DOMAIN)
 		DEFAULT_AGENT=$(env_value DEFAULT_AGENT)
 	fi
 	write_env
@@ -327,5 +327,5 @@ main() {
 	print_next
 }
 
-# FLEET_CODE_INSTALL_LIB=1 sources the functions without running (tests).
-[ -n "${FLEET_CODE_INSTALL_LIB:-}" ] || main
+# FLEETCODE_INSTALL_LIB=1 sources the functions without running (tests).
+[ -n "${FLEETCODE_INSTALL_LIB:-}" ] || main

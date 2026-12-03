@@ -12,11 +12,11 @@ import (
 
 	"github.com/moby/moby/client"
 
-	"github.com/andrewsl105/fleet-code/server/internal/config"
-	"github.com/andrewsl105/fleet-code/server/internal/localrepos"
-	"github.com/andrewsl105/fleet-code/server/internal/pgembed"
-	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
-	"github.com/andrewsl105/fleet-code/server/internal/secrets"
+	"github.com/andrewsl105/fleetcode/server/internal/config"
+	"github.com/andrewsl105/fleetcode/server/internal/localrepos"
+	"github.com/andrewsl105/fleetcode/server/internal/pgembed"
+	"github.com/andrewsl105/fleetcode/server/internal/runnermgr"
+	"github.com/andrewsl105/fleetcode/server/internal/secrets"
 )
 
 type check struct {
@@ -69,7 +69,7 @@ func runDoctor(args []string) error {
 	if dockerOK {
 		m := &runnermgr.Manager{Docker: dc}
 		err := m.HasImage(ctx, cfg.RunnerImage)
-		add(check{name: "Agent image", ok: err == nil, info: cfg.RunnerImage, fix: "`fleet-code start` pulls it, or: docker pull " + cfg.RunnerImage})
+		add(check{name: "Agent image", ok: err == nil, info: cfg.RunnerImage, fix: "`fleetcode start` pulls it, or: docker pull " + cfg.RunnerImage})
 	}
 
 	// Postgres
@@ -79,7 +79,7 @@ func runDoctor(args []string) error {
 	case db.NeedsDownload():
 		add(check{name: "Postgres", ok: true, info: "not downloaded yet (first start downloads ~25 MB)"})
 	case pgErr != nil:
-		add(check{name: "Postgres", ok: isRunning(p), info: pgErr.Error(), fix: "stop the other instance (`fleet-code stop`)"})
+		add(check{name: "Postgres", ok: isRunning(p), info: pgErr.Error(), fix: "stop the other instance (`fleetcode stop`)"})
 	default:
 		add(check{name: "Postgres", ok: true, info: "binaries cached in " + p.DB()})
 	}
@@ -98,7 +98,7 @@ func runDoctor(args []string) error {
 		found, _ := lr.Suggestions(ctx)
 		info := fmt.Sprintf("%d git repositories found in your code folders", len(found))
 		if len(found) == 0 {
-			info = "none found in ~/code, ~/Projects, ~/dev, ~/src, ~/repos… (pick any folder in the web app, or `fleet-code add <path>`)"
+			info = "none found in ~/code, ~/Projects, ~/dev, ~/src, ~/repos… (pick any folder in the web app, or `fleetcode add <path>`)"
 		}
 		add(check{name: "Local repos", ok: true, info: info})
 	}

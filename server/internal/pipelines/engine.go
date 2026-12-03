@@ -296,7 +296,7 @@ func IntegrateInstructions(id int64, order []string, check string) string {
 // ReviewInstructions: review the integrated diff against the plan.
 const ReviewInstructions = `You are the review stage. Use the reviewer subagent and the team's skills if present.
 Check the diff against plan.json (each subtask's done_when) and the request. Fix small issues yourself.
-Write .fleet-code/out/review.md with your notes (list it in .fleet-code/out/manifest.json). The pull request is opened for you.`
+Write .fleetcode/out/review.md with your notes (list it in .fleetcode/out/manifest.json). The pull request is opened for you.`
 
 // PRBody is the single PR's body: the plan summary, a checklist per
 // subtask, the review notes and the diagrams.

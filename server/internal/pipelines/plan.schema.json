@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://fleet-code/pipelines/plan.schema.json",
+  "$id": "https://fleetcode/pipelines/plan.schema.json",
   "title": "Pipeline plan (plan.json)",
   "type": "object",
   "additionalProperties": false,

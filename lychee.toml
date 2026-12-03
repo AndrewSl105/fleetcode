@@ -8,12 +8,12 @@ exclude_loopback = true
 exclude_private = true
 
 exclude = [
-  # npmjs.com answers bots with 403; the fleet-code package is not published yet.
+  # npmjs.com answers bots with 403; the fleetcode package is not published yet.
   '^https://(www\.)?npmjs\.com/',
   # GitHub Pages is not enabled until pages.yml has run once.
-  '^https://andrewsl105\.github\.io/fleet-code',
+  '^https://andrewsl105\.github\.io/fleetcode',
   # The installer lives on main; a branch that changes it would check the old copy.
-  '^https://raw\.githubusercontent\.com/AndrewSl105/fleet-code/',
+  '^https://raw\.githubusercontent\.com/AndrewSl105/fleetcode/',
   # Placeholders, local and in-container hosts.
   '^https?://([a-z0-9-]+\.)*example\.(com|org|net)',
   '^https?://host\.docker\.internal',

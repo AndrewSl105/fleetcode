@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/brand/fleet-code-mark.svg" alt="Fleet Code mark: three white sails on a wave in a navy tile" width="96"></p>
+<p align="center"><img src="docs/brand/fleetcode-mark.svg" alt="Fleet Code mark: three white sails on a wave in a navy tile" width="96"></p>
 
 <h1 align="center">⛵ Fleet Code</h1>
 
@@ -31,7 +31,7 @@
 ---
 
 <p align="center">
-  <a href="https://andrewsl105.github.io/fleet-code/"><img src="https://img.shields.io/badge/WEBSITE-andrewsl105.github.io%2Ffleet--code-2F5A9E?style=for-the-badge&labelColor=1B2F5B" alt="Website"></a>
+  <a href="https://andrewsl105.github.io/fleetcode/"><img src="https://img.shields.io/badge/WEBSITE-andrewsl105.github.io%2Ffleet--code-2F5A9E?style=for-the-badge&labelColor=1B2F5B" alt="Website"></a>
   <a href="docs/LOCAL.md"><img src="https://img.shields.io/badge/TRY%20IT-npx%20fleet--code-2F5A9E?style=for-the-badge&labelColor=1B2F5B" alt="Try it: npx fleet-code"></a>
   <a href="docs/brand/STYLE.md"><img src="https://img.shields.io/badge/STYLE%20GUIDE-Harbor-364057?style=for-the-badge&labelColor=1B2F5B" alt="Style guide: Harbor"></a>
 </p>
@@ -39,7 +39,7 @@
 > [!IMPORTANT]
 > ❗ **Try it now, no server:** `npx fleet-code`. It starts on your computer in about a minute and opens the browser, already logged in. You need Docker and one agent login or key.
 >
-> ❗ **Website:** [andrewsl105.github.io/fleet-code](https://andrewsl105.github.io/fleet-code/) has the three install commands, each with a copy button.
+> ❗ **Website:** [andrewsl105.github.io/fleetcode](https://andrewsl105.github.io/fleetcode/) has the three install commands, each with a copy button.
 >
 > ❗ **Best experience:** put it on a small server so it runs 24/7 and you can answer agents from your phone and Telegram. See [Install](#-install-three-paths).
 
@@ -78,12 +78,12 @@ npx fleet-code add ../api   # add another local repository
 | To run it | Command |
 |---|---|
 | On your computer (**fastest way to try it**) | `npx fleet-code` |
-| On a Linux server, 24/7, with phone and Telegram | `curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleet-code/main/deploy/install.sh \| sh` |
+| On a Linux server, 24/7, with phone and Telegram | `curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleetcode/main/deploy/install.sh \| sh` |
 | Self-hosted with Docker Compose | `docker compose -f deploy/docker-compose.deploy.yml up -d` |
 | From source: the dev stack plus Vite | `make dev` (stop with `make dev-down`) |
 | Only the web app, on a mock API | `cd web && npm run dev:mock` |
 
-The local CLI has its own commands: `fleet-code start | add [path] | open | status | stop | doctor | service install | logs -f | version`. `doctor` checks Docker, disk, image, database, credentials, keychain and port. Data locations and how to uninstall are in [docs/LOCAL.md](docs/LOCAL.md).
+The local CLI has its own commands: `fleetcode start | add [path] | open | status | stop | doctor | service install | logs -f | version`. `doctor` checks Docker, disk, image, database, credentials, keychain and port. Data locations and how to uninstall are in [docs/LOCAL.md](docs/LOCAL.md).
 
 ## ✨ Highlights
 
@@ -97,7 +97,7 @@ The local CLI has its own commands: `fleet-code start | add [path] | open | stat
 ### Orchestration
 
 - **Queue and concurrency limits.** Tasks wait in a queue and start when their host has a free slot. The server runs up to `MAX_CONCURRENT_TASKS` at once (default 2), and each computer you add has its own limit (1–32). If a schedule's last task is still running, the next firing is either skipped or queued.
-- **Where each task runs.** A task runs on the server or on a computer you add in Settings → Computers. That computer runs `fleet-code-node`, uses its own Docker and agent keys, and only makes outbound connections. Choose per project or per task. ([details](docs/DEPLOY.md#11-run-tasks-on-your-own-computer-optional))
+- **Where each task runs.** A task runs on the server or on a computer you add in Settings → Computers. That computer runs `fleetcode-node`, uses its own Docker and agent keys, and only makes outbound connections. Choose per project or per task. ([details](docs/DEPLOY.md#11-run-tasks-on-your-own-computer-optional))
 - **Budgets and costs.** Every run records its tokens and cost. Claude reports its own cost (marked API-equivalent on a subscription). Codex and Cursor costs are estimated from an editable price table (`≈$0.84`). The Costs screen totals them by project, agent, person and day, with a CSV export. You can set monthly caps per project, per schedule, per person or overall. A notice appears at 80%. At 100%, new runs are held and running ones finish, with a one-tap "Start anyway".
 - **CI auto-fix.** Off until you turn it on, globally or per project. Then a failing check on a Fleet Code PR starts a minimal fix from the trimmed CI logs, up to a few attempts and within a budget. A fix that touches CI config or tests waits for your OK. The loop either ends as "✓ CI green" or hands the task back to you with the reason.
 - **MCP integrations through the gateway.** Add MCP servers per project or globally: Linear, Sentry, a database, or any npm/pip package or Docker image. The agent reaches them through Fleet Code's gateway. The gateway holds the credentials (encrypted at rest), enforces tool lists and call limits, and logs every call.
@@ -152,7 +152,7 @@ Fleet Code runs for one owner: you.
 1. **On your computer: `npx fleet-code`.** Works with repos on your disk and gives you a branch back. Connect GitHub to push and open PRs. Needs Docker and an agent login. Stops when the computer sleeps. ([docs/LOCAL.md](docs/LOCAL.md))
 2. **On a server in one command.** A 24/7 server, phone (PWA) and Telegram access, your own GitHub App, pull requests and CI. Run the installer again to update: it keeps your `.env`, adds new settings, pulls the new images and restarts. ([docs/DEPLOY.md](docs/DEPLOY.md#quick-setup))
    ```sh
-   curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleet-code/main/deploy/install.sh | sh
+   curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleetcode/main/deploy/install.sh | sh
    ```
 3. **Self-hosted, your way.** Use [`deploy/docker-compose.deploy.yml`](deploy/docker-compose.deploy.yml), [`deploy/cloud-init.yaml`](deploy/cloud-init.yaml) for Hetzner or DigitalOcean, or the fully [manual setup](docs/DEPLOY.md#manual-setup) if you want to control every piece.
 
@@ -176,7 +176,7 @@ Fleet Code runs for one owner: you.
 | CI status | polled | server: GitHub webhooks; local: polled |
 
 > [!NOTE]
-> **Coming from Jungle Monkey?** `npx fleet-code` keeps using your existing data folder, database, `JM_DATA_DIR` and the keys in your keychain, and older checkpoints still restore. Let running tasks and pipelines finish before you update, then run `fleet-code service install` once to replace the old login item. On computers you added, run `fleet-code-node setup` again: it keeps the node's folder and replaces its old login item, and you can remove the old, offline entry in Settings → Computers. Older task branches keep their `jm/` names.
+> **Coming from Jungle Monkey?** `npx fleet-code` keeps using your existing data folder, database, `JM_DATA_DIR` and the keys in your keychain, and older checkpoints still restore. Let running tasks and pipelines finish before you update, then run `fleetcode service install` once to replace the old login item. On computers you added, run `fleetcode-node setup` again: it keeps the node's folder and replaces its old login item, and you can remove the old, offline entry in Settings → Computers. Older task branches keep their `jm/` names.
 >
 > **Running a server installed under the old `fleetpocket` names?** The install folder, `.env` variables, Postgres role, volumes and images are renamed. Move it over once by hand: [DEPLOY.md, "Moving a server to the Fleet Code names"](docs/DEPLOY.md#moving-a-server-to-the-fleet-code-names).
 
@@ -212,7 +212,7 @@ A monorepo with three parts that change together, plus one contract:
 
 | Part | What it is | Spec |
 |---|---|---|
-| [`server/`](server) | Go service: REST + WebSocket API, Telegram bot, scheduler, Docker through a docker-socket-proxy, GitHub App, MCP gateway, egress proxy. Also builds the local CLI (`cmd/fleet-code-local`) and `fleet-code-node` | [SPEC-server](docs/SPEC-server.md) |
+| [`server/`](server) | Go service: REST + WebSocket API, Telegram bot, scheduler, Docker through a docker-socket-proxy, GitHub App, MCP gateway, egress proxy. Also builds the local CLI (`cmd/fleetcode-local`) and `fleetcode-node` | [SPEC-server](docs/SPEC-server.md) |
 | [`agent/`](agent) | TypeScript runner inside each task container (Claude Agent SDK, Codex SDK, Cursor SDK). It talks to the server over stdin/stdout | [PROTOCOL](docs/PROTOCOL.md) |
 | [`web/`](web) | React + Vite web client, PWA and Telegram Mini App, mobile first at 375 px | [SPEC-web](docs/SPEC-web.md) |
 | [`docs/openapi.yaml`](docs/openapi.yaml) | The API contract; `web/src/api/schema.ts` is generated from it | [API](docs/API.md) |
@@ -220,11 +220,11 @@ A monorepo with three parts that change together, plus one contract:
 | Command | What it does |
 |---|---|
 | `make dev` / `make dev-down` | dev stack (server, Postgres, docker-proxy, fake agent) plus Vite |
-| `make test` | Go tests (needs `FLEET_CODE_TEST_DATABASE_URL`, e.g. `make test-db`), agent and web tests |
+| `make test` | Go tests (needs `FLEETCODE_TEST_DATABASE_URL`, e.g. `make test-db`), agent and web tests |
 | `make lint` | `go vet` + `golangci-lint`, agent typecheck, web API check, typecheck and lint |
 | `make gen-api` | regenerate `web/src/api/schema.ts` after changing `docs/openapi.yaml` |
 | `make e2e` / `make e2e-real` | Playwright on the mock API / against the running dev stack |
-| `make build` | `fleet-code-server`, `fleet-code-agent`, `fleet-code-web` images |
+| `make build` | `fleetcode-server`, `fleetcode-agent`, `fleetcode-web` images |
 
 Where the code differs from a spec, [docs/DECISIONS.md](docs/DECISIONS.md) records it with one line of reasoning.
 

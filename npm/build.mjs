@@ -1,5 +1,5 @@
 // Builds the npm packages into npm/dist: one platform package per target with
-// the binary from <bins>/fleet-code-<key>[.exe], and the main package with
+// the binary from <bins>/fleetcode-<key>[.exe], and the main package with
 // checksums.txt, all at the same version.
 //
 //   node npm/build.mjs <version> <bins dir>
@@ -21,20 +21,20 @@ const platforms = JSON.parse(readFileSync(join(here, 'platforms.json'), 'utf8'))
 const sums = [];
 for (const p of platforms) {
   const exe = p.os === 'win32' ? '.exe' : '';
-  const asset = `fleet-code-${p.key}${exe}`;
+  const asset = `fleetcode-${p.key}${exe}`;
   const body = readFileSync(join(bins, asset));
   sums.push(`${createHash('sha256').update(body).digest('hex')}  ${asset}`);
   const dir = join(out, p.key);
   mkdirSync(join(dir, 'bin'), { recursive: true });
-  const bin = join(dir, 'bin', `fleet-code${exe}`);
+  const bin = join(dir, 'bin', `fleetcode${exe}`);
   writeFileSync(bin, body);
   chmodSync(bin, 0o755);
   writeFileSync(join(dir, 'package.json'), JSON.stringify({
     name: `@fleet-code/${p.key}`,
     version: v,
-    description: `Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor (fleet-code binary for ${p.key})`,
+    description: `Self-hosted orchestrator for coding agents: Claude Code, Codex, Cursor (fleetcode binary for ${p.key})`,
     license: 'MIT',
-    repository: { type: 'git', url: 'git+https://github.com/AndrewSl105/fleet-code.git', directory: 'npm' },
+    repository: { type: 'git', url: 'git+https://github.com/AndrewSl105/fleetcode.git', directory: 'npm' },
     os: [p.os],
     cpu: [p.cpu],
     files: ['bin/'],

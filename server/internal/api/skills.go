@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/andrewsl105/fleet-code/server/internal/skills"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/skills"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 // maxSkillUpload bounds an imported SKILL.md or zip.

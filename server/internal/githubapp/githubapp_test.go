@@ -21,14 +21,14 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/andrewsl105/fleet-code/server/internal/events"
-	"github.com/andrewsl105/fleet-code/server/internal/hosts"
-	"github.com/andrewsl105/fleet-code/server/internal/projects"
-	"github.com/andrewsl105/fleet-code/server/internal/scheduler"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
-	"github.com/andrewsl105/fleet-code/server/internal/testutil"
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/events"
+	"github.com/andrewsl105/fleetcode/server/internal/hosts"
+	"github.com/andrewsl105/fleetcode/server/internal/projects"
+	"github.com/andrewsl105/fleetcode/server/internal/scheduler"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/testutil"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
 // fakeGitHub records requests and answers the few endpoints we use.
@@ -198,7 +198,7 @@ func TestPublisherCreatesThenComments(t *testing.T) {
 		t.Fatal(err)
 	}
 	commit(t, ws.Path(7), "a.txt", "a\n")
-	p := &Publisher{App: app, TaskURL: func(id int64) string { return "https://fleet-code.example.com/tasks/7" }}
+	p := &Publisher{App: app, TaskURL: func(id int64) string { return "https://fleetcode.example.com/tasks/7" }}
 	host := &hosts.Local{Workspace: ws}
 	task := &store.Task{ID: 7, Title: "Do X", Prompt: "Do X\nplease"}
 	res, err := p.Publish(ctx, scheduler.PublishInput{Host: host, Task: task, Repo: repo, Branch: "agent/7-x", Summary: "Did X", CostUSD: 0.5, Turns: 3})

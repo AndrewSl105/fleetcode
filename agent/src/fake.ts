@@ -8,9 +8,9 @@ import type { Emitter } from "./emitter.ts";
 import type { RunCommand } from "./protocol.ts";
 import type { Session } from "./session.ts";
 
-export const FAKE_FILE = "FLEET_CODE_FAKE.md";
+export const FAKE_FILE = "FLEETCODE_FAKE.md";
 
-// fakeSession is a scripted session used by tests (FLEET_CODE_RUNNER_FAKE=1):
+// fakeSession is a scripted session used by tests (FLEETCODE_RUNNER_FAKE=1):
 // started, a few tool events, one question, wait for the answer, write a file.
 // The caller commits and emits done.
 export const fakeSession: Session = async ({ cmd, workspace, emitter, control, checkpointer }) => {

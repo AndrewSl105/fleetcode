@@ -6,7 +6,7 @@ COPY go.mod go.sum ./
 RUN go mod download
 COPY cmd ./cmd
 COPY internal ./internal
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/fleet-code ./cmd/fleet-code
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/fleetcode ./cmd/fleetcode
 
 FROM debian:bookworm-slim
 ARG TARGETARCH
@@ -17,11 +17,11 @@ RUN apt-get update \
  && curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${arch}.tar.gz" \
     | tar -xz -C /usr/local/bin gitleaks \
  && apt-get purge -y curl && apt-get autoremove -y && rm -rf /var/lib/apt/lists/* \
- && useradd -u 1000 -m -s /usr/sbin/nologin fleet-code \
- && mkdir -p /srv/fleet-code/workspaces && chown 1000:1000 /srv/fleet-code/workspaces
-COPY --from=build /out/fleet-code /usr/local/bin/fleet-code
+ && useradd -u 1000 -m -s /usr/sbin/nologin fleetcode \
+ && mkdir -p /srv/fleetcode/workspaces && chown 1000:1000 /srv/fleetcode/workspaces
+COPY --from=build /out/fleetcode /usr/local/bin/fleetcode
 USER 1000:1000
-ENV HTTP_ADDR=:8080 WORKSPACES_DIR=/srv/fleet-code/workspaces
+ENV HTTP_ADDR=:8080 WORKSPACES_DIR=/srv/fleetcode/workspaces
 EXPOSE 8080
-ENTRYPOINT ["fleet-code"]
+ENTRYPOINT ["fleetcode"]
 CMD ["serve"]

@@ -10,9 +10,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/andrewsl105/fleet-code/server/internal/artifacts"
-	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/artifacts"
+	"github.com/andrewsl105/fleetcode/server/internal/runnermgr"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
 // Conn is the node connection a Remote talks over (a WebSocket in

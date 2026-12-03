@@ -9,11 +9,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/andrewsl105/fleet-code/server/internal/egress"
-	"github.com/andrewsl105/fleet-code/server/internal/hosts"
-	"github.com/andrewsl105/fleet-code/server/internal/mcpgateway"
-	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/egress"
+	"github.com/andrewsl105/fleetcode/server/internal/hosts"
+	"github.com/andrewsl105/fleetcode/server/internal/mcpgateway"
+	"github.com/andrewsl105/fleetcode/server/internal/runnermgr"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 // EventIntegrations lists what a run gets: its MCP servers and egress mode.

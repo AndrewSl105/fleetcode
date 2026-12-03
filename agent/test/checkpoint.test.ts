@@ -81,11 +81,11 @@ test("Codex and Cursor file changes reach the checkpointer (tool_result), and us
   assert.equal(events.length, 1, "unchanged tree: no second checkpoint");
 });
 
-test("excluded paths (.fleet-code/) never enter a checkpoint", () => {
+test("excluded paths (.fleetcode/) never enter a checkpoint", () => {
   const { dir, git } = repo();
-  execFileSync("mkdir", ["-p", join(dir, ".fleet-code")]);
-  writeFileSync(join(dir, ".git/info/exclude"), ".fleet-code/\n");
-  writeFileSync(join(dir, ".fleet-code/events.jsonl"), "{}\n");
+  execFileSync("mkdir", ["-p", join(dir, ".fleetcode")]);
+  writeFileSync(join(dir, ".git/info/exclude"), ".fleetcode/\n");
+  writeFileSync(join(dir, ".fleetcode/events.jsonl"), "{}\n");
   writeFileSync(join(dir, "b.txt"), "b\n");
   const { cp, events } = checkpointer(dir);
   cp.observe({ type: "tool_result", tool: "Write", ok: true });
@@ -132,7 +132,7 @@ test("run command: checkpoints and resume_session_ref are optional", () => {
 
 function start(workspace: string) {
   const child = spawn(process.execPath, ["--experimental-strip-types", "--no-warnings", MAIN], {
-    env: { ...process.env, FLEET_CODE_RUNNER_FAKE: "1", FLEET_CODE_WORKSPACE: workspace },
+    env: { ...process.env, FLEETCODE_RUNNER_FAKE: "1", FLEETCODE_WORKSPACE: workspace },
     stdio: ["pipe", "pipe", "inherit"],
   });
   const events: any[] = [];
@@ -151,7 +151,7 @@ const runCmd = {
   task_id: 7,
   prompt: "Say hello",
   limits: { max_turns: 10, max_budget_usd: 1, max_duration_sec: 60, question_timeout_sec: 30 },
-  commit: { message: "agent: say hello", author_name: "fleet-code[bot]", author_email: "fleet-code@example.com" },
+  commit: { message: "agent: say hello", author_name: "fleetcode[bot]", author_email: "fleetcode@example.com" },
 };
 
 test("fake run with checkpoints: one at the question, one after the write; none without the setting", async () => {

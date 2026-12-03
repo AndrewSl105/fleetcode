@@ -1,4 +1,4 @@
-// Command fleet-code runs Fleet Code on your own computer (local mode):
+// Command fleetcode runs Fleet Code on your own computer (local mode):
 // the server, an embedded Postgres and the web app in one binary, talking to
 // your Docker. `npx fleet-code` runs it.
 package main
@@ -9,12 +9,12 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/andrewsl105/fleet-code/server/internal/config"
+	"github.com/andrewsl105/fleetcode/server/internal/config"
 )
 
 const usage = `Fleet Code: AI coding agents on your computer.
 
-usage: fleet-code [command] [flags]
+usage: fleetcode [command] [flags]
 
 commands:
   start             start everything and open the browser (default); inside a
@@ -71,7 +71,7 @@ func main() {
 	case "logs":
 		err = runLogs(args)
 	case "version", "--version", "-v":
-		fmt.Println("fleet-code", config.Version)
+		fmt.Println("fleetcode", config.Version)
 	case "help", "-h", "--help":
 		fmt.Print(usage)
 	default:

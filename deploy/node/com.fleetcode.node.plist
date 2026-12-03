@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  launchd agent: starts fleet-code-node at login and restarts it if it exits.
+  launchd agent: starts fleetcode-node at login and restarts it if it exits.
   Replace SERVER_URL and USER_HOME, copy to ~/Library/LaunchAgents/ and load:
-    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.fleet-code.node.plist
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.fleetcode.node.plist
   Secrets are not in this file: the node reads them from the Keychain
-  (service "fleet-code-node", see `fleet-code-node help`).
+  (service "fleetcode-node", see `fleetcode-node help`).
 -->
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>com.fleet-code.node</string>
+  <string>com.fleetcode.node</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/usr/local/bin/fleet-code-node</string>
+    <string>/usr/local/bin/fleetcode-node</string>
     <string>run</string>
     <string>--server</string>
     <string>SERVER_URL</string>
@@ -31,8 +31,8 @@
   <key>ThrottleInterval</key>
   <integer>10</integer>
   <key>StandardOutPath</key>
-  <string>USER_HOME/Library/Logs/fleet-code-node.log</string>
+  <string>USER_HOME/Library/Logs/fleetcode-node.log</string>
   <key>StandardErrorPath</key>
-  <string>USER_HOME/Library/Logs/fleet-code-node.log</string>
+  <string>USER_HOME/Library/Logs/fleetcode-node.log</string>
 </dict>
 </plist>

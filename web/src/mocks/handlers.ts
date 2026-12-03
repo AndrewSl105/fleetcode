@@ -14,8 +14,8 @@ import { mockLoop, scheduleHandlers } from './schedules'
 import { ideaHandlers, ideasEnabled, ideaState, linkIdeaTask } from './ideas'
 import { applyTeamToNewTask, hasKeyFor, refuseTaskAction, refuseWrite, sessionExtras, teamHandlers } from './team'
 
-const SESSION_KEY = 'fleet-code.mock.session'
-const PASSWORD = 'fleet-code'
+const SESSION_KEY = 'fleetcode.mock.session'
+const PASSWORD = 'fleetcode'
 let failures = 0
 
 function session(): string | null {
@@ -45,7 +45,7 @@ function authed() {
 }
 
 function csrf(request: Request) {
-  return request.headers.get('X-Requested-With') === 'fleet-code' ? null : err(403, 'csrf', 'Missing X-Requested-With')
+  return request.headers.get('X-Requested-With') === 'fleetcode' ? null : err(403, 'csrf', 'Missing X-Requested-With')
 }
 
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
@@ -133,7 +133,7 @@ function pushEvent(taskId: number, event: ApiEvent) {
 }
 function mockLocalSetup(): boolean {
   try {
-    return localStorage.getItem('fleet-code.mock.localSetup') === '1'
+    return localStorage.getItem('fleetcode.mock.localSetup') === '1'
   } catch {
     return false
   }
@@ -331,7 +331,7 @@ export const handlers = [
     const denied = guard(request)
     if (denied) return denied
     await delay(300)
-    const names = ['vatary-server', 'vatary-web', 'fleet-code-server', 'fleet-code-web', 'bioma', 'leadflow', 'streambox-nextjs']
+    const names = ['vatary-server', 'vatary-web', 'fleetcode-server', 'fleetcode-web', 'bioma', 'leadflow', 'streambox-nextjs']
     return HttpResponse.json({
       items: names.map((n, i) => ({ full_name: `andrewsl105/${n}`, default_branch: i % 2 ? 'main' : 'dev', private: i % 3 !== 0, installation_id: 123 })),
     })
@@ -617,8 +617,8 @@ export const handlers = [
     pushNode(n)
     return HttpResponse.json(n)
   }),
-  // A fleet-code-node setup waiting on this computer (mock: only when
-  // localStorage "fleet-code.mock.localSetup" is set, e.g. by an e2e test).
+  // A fleetcode-node setup waiting on this computer (mock: only when
+  // localStorage "fleetcode.mock.localSetup" is set, e.g. by an e2e test).
   http.get('http://127.0.0.1:47641/pairing', () => {
     if (!mockLocalSetup() || !db.pairings.has('KQ7-4MX')) return HttpResponse.error()
     return HttpResponse.json({ code: 'KQ7-4MX', hostname: 'Studio Mac', platform: 'darwin/arm64' })

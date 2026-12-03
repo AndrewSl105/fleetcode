@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/andrewsl105/fleet-code/server/internal/schedules"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/schedules"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 // GET /api/v1/schedules

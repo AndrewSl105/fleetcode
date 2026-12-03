@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
 )
 
 // answerIteration answers the fake runner's question of loop iteration n.
@@ -33,7 +33,7 @@ func (e *env) answerIteration(id int64, n int, text string) {
 }
 
 // The check fails in iteration 1 (the fake agent writes its prompt to
-// FLEET_CODE_FAKE.md; only iteration 2's prompt names it) and passes in
+// FLEETCODE_FAKE.md; only iteration 2's prompt names it) and passes in
 // iteration 2: two runs, one push at the end, an iteration checkpoint each.
 func TestLoopUntilCheckPasses(t *testing.T) {
 	e := newEnv(t, time.Minute, nil)
@@ -42,7 +42,7 @@ func TestLoopUntilCheckPasses(t *testing.T) {
 		t.Fatal(err)
 	}
 	v, err := e.svc.Create(ctx, tasks.CreateInput{ProjectID: "demo", Prompt: "Make the check pass", Source: "api",
-		Loop: &store.LoopConfig{CheckCommand: "echo checking; grep -q 'Loop iteration 2' FLEET_CODE_FAKE.md || { echo 'FAIL: not yet'; exit 1; }", MaxIterations: 3}})
+		Loop: &store.LoopConfig{CheckCommand: "echo checking; grep -q 'Loop iteration 2' FLEETCODE_FAKE.md || { echo 'FAIL: not yet'; exit 1; }", MaxIterations: 3}})
 	if err != nil {
 		t.Fatal(err)
 	}

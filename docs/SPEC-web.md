@@ -6,7 +6,7 @@
 
 Build **Fleet Code web**: the web frontend for Fleet Code, used both as a **Telegram Mini App** (primary, on a phone) and as a normal website in a desktop browser. It is a single-page app served as static files; all data and actions go through the Fleet Code REST API and WebSocket.
 
-**How to use this document.** Put it in the new repo `fleet-code-web` as `docs/SPEC.md`, copy `docs/API.md` and `docs/openapi.yaml` from the `fleet-code-server` repo into `docs/backend/`, and tell Claude Code: "Read docs/SPEC.md and implement Fleet Code web phase by phase as described in section 9. Stop after each phase and report."
+**How to use this document.** Put it in the new repo `fleetcode-web` as `docs/SPEC.md`, copy `docs/API.md` and `docs/openapi.yaml` from the `fleetcode-server` repo into `docs/backend/`, and tell Claude Code: "Read docs/SPEC.md and implement Fleet Code web phase by phase as described in section 9. Stop after each phase and report."
 
 **What Fleet Code is.** A single-user Go service that runs Claude Code sessions in isolated containers against my GitHub repos and opens PRs. A task moves through `queued → preparing → running ⇄ waiting_input → (paused) → pushing → pr_open → completed`, or ends `failed` / `cancelled`. While it runs, it emits a stream of events (Claude's text, tool use, questions, cost, commits). The backend spec is the source of truth for every endpoint, field and state name; this client must not invent any.
 
@@ -67,7 +67,7 @@ The same build runs in both modes; it detects the mode at startup. Inside Telegr
 
 **Both modes**
 
-- Session is an `HttpOnly` cookie set by the backend; the client never stores tokens in `localStorage`. All requests use `credentials: 'include'` and send `X-Requested-With: fleet-code` on state-changing calls (the backend requires it).
+- Session is an `HttpOnly` cookie set by the backend; the client never stores tokens in `localStorage`. All requests use `credentials: 'include'` and send `X-Requested-With: fleetcode` on state-changing calls (the backend requires it).
 - One `AuthGate` component wraps the router and renders splash, login, denied, or the app.
 - The client is served on the same domain as the API (`/` → client, `/api` → backend), so no CORS configuration is needed in production. For local development, Vite proxies `/api` and `/api/v1/ws` to a backend URL from `.env.local`.
 
@@ -193,7 +193,7 @@ REST loads state; one WebSocket keeps it live; TanStack Query is the single cach
 **API client (****`src/api/`****)**
 
 - `npm run gen:api` runs `openapi-typescript` on `docs/backend/openapi.yaml` → `src/api/schema.ts`. Commit the generated file; CI fails if it is stale.
-- One `openapi-fetch` client with `baseUrl: '/'`, `credentials: 'include'`, the `X-Requested-With: fleet-code` header, and a middleware that turns `{error:{code,message}}` into a typed `ApiError` and triggers re-auth on `401` (section 3).
+- One `openapi-fetch` client with `baseUrl: '/'`, `credentials: 'include'`, the `X-Requested-With: fleetcode` header, and a middleware that turns `{error:{code,message}}` into a typed `ApiError` and triggers re-auth on `401` (section 3).
 - One hook per use case in `src/api/hooks.ts`: `useTasks(filter)`, `useTask(id)`, `useTaskEvents(id)` (infinite, `after_id` cursor), `useCreateTask()`, `useAnswer()`, `useSendMessage()`, `useProjects()`, and so on. Query keys live in one `keys.ts`.
 - Mutations: answer and message are optimistic (show immediately, roll back on error with a toast).
 
@@ -249,7 +249,7 @@ Design mobile-first for a 360–430 px wide phone inside Telegram, then scale up
 
 **Visual design: "Harbor"**
 
-Light, round and quiet: a cool light gray ground, white surfaces and one navy accent. The brand image is the fleet: three sailboats riding layered waves in a round porthole, the navy flagship in front, on the landing page and the login screen. The mark is three sails on a wave in a navy tile (`docs/brand/fleet-code-mark.svg`). Tokens and `fm-*` utilities live in `src/index.css`; the full guide is `docs/brand/STYLE.md` (landing page and app share it).
+Light, round and quiet: a cool light gray ground, white surfaces and one navy accent. The brand image is the fleet: three sailboats riding layered waves in a round porthole, the navy flagship in front, on the landing page and the login screen. The mark is three sails on a wave in a navy tile (`docs/brand/fleetcode-mark.svg`). Tokens and `fm-*` utilities live in `src/index.css`; the full guide is `docs/brand/STYLE.md` (landing page and app share it).
 
 - Light only, no dark theme and no theme setting; the Mini App ignores Telegram's dark scheme and paints its chrome with the background. Palette: ground `#ECEFF4` (background, theme-color), panel `#FFFFFF` (raised surfaces), panel-2 `#F3F5F9` (hover, wells, terminal bodies), line `#D5DBE5` (hairlines, decorative only), navy `#1B2F5B` (the accent fill, always with white text, 13.1:1), navy-text `#1B2F5B` (accent text and links, 11.4:1), navy-2 `#2F5A9E` (lighter navy: focus rings, the running dot, the asking edge, 5.9:1), bone `#141B2D` (text, 14.9:1), bone-2 `#364057` (secondary body, 9.0:1), muted `#566078` (secondary text, 5.5:1), danger `#A3372A` (failed, destructive, 5.8:1), ask-bg `#E6ECF7` (the surface of whatever waits on the user). One navy focal point per view.
 - Type: Gloock for page titles only (one weight, `text-wrap: balance`); Figtree 400/600 for text, labels, nav and buttons; JetBrains Mono 400/600 only for product data (task numbers, paths, commands, logs, costs, counters, diffs). Sentence case everywhere, no letter-spaced capitals, nothing below 13 px. Self-hosted via `@fontsource/*`, Latin subsets.
@@ -278,7 +278,7 @@ The client ships as a small Nginx image with static files, deployed next to Flee
 **Repo layout**
 
 ```
-fleet-code-web/
+fleetcode-web/
 ├── src/
 │   ├── api/            # generated schema, client, hooks, query keys
 │   ├── realtime/       # WebSocket connection and subscriptions
@@ -294,7 +294,7 @@ fleet-code-web/
 └── .github/workflows/  # ci.yml, release.yml
 ```
 
-**Dockerfile.** Multi-stage: `node` stage runs `npm ci && npm run build`; final stage `nginx:alpine` copies `dist/` and `nginx/default.conf`. Image `ghcr.io/andrewsl105/fleet-code-web:<sha>` and `:latest`.
+**Dockerfile.** Multi-stage: `node` stage runs `npm ci && npm run build`; final stage `nginx:alpine` copies `dist/` and `nginx/default.conf`. Image `ghcr.io/andrewsl105/fleetcode-web:<sha>` and `:latest`.
 
 **Nginx config**
 
@@ -303,11 +303,11 @@ fleet-code-web/
 - gzip and brotli (if available) for JS, CSS, SVG.
 - Security headers. Do **not** send `X-Frame-Options: DENY`: Telegram Web and Telegram Desktop load Mini Apps in an iframe. Use `Content-Security-Policy` with `frame-ancestors 'self' https://web.telegram.org https://*.telegram.org` (verify the current Telegram domains), `script-src 'self' https://telegram.org`, `connect-src 'self' wss:`, plus `Referrer-Policy` and `X-Content-Type-Options`.
 
-**Routing on the server.** The reverse proxy on the domain sends `/api/*`, `/webhooks/*` and `/healthz` to the `fleet-code` container and everything else to `fleet-code-web`, with WebSocket upgrade enabled for `/api/v1/ws`. Add the client service to the same compose file and `proxy` network as Fleet Code:
+**Routing on the server.** The reverse proxy on the domain sends `/api/*`, `/webhooks/*` and `/healthz` to the `fleetcode` container and everything else to `fleetcode-web`, with WebSocket upgrade enabled for `/api/v1/ws`. Add the client service to the same compose file and `proxy` network as Fleet Code:
 
 ```yaml
-  fleet-code-web:
-    image: ghcr.io/andrewsl105/fleet-code-web:${CLIENT_TAG:-latest}
+  fleetcode-web:
+    image: ghcr.io/andrewsl105/fleetcode-web:${CLIENT_TAG:-latest}
     restart: unless-stopped
     networks: [proxy]
 ```
@@ -315,7 +315,7 @@ fleet-code-web/
 **Workflows**
 
 - `ci.yml` on pull requests: typecheck, lint, unit tests, check that `src/api/schema.ts` matches the OpenAPI file, build, bundle-size check against section 7.
-- `release.yml`, run by hand from `main` (manual only, see DECISIONS): build and push the image, SSH to the server, `docker compose pull fleet-code-web && docker compose up -d fleet-code-web`.
+- `release.yml`, run by hand from `main` (manual only, see DECISIONS): build and push the image, SSH to the server, `docker compose pull fleetcode-web && docker compose up -d fleetcode-web`.
 
 **Config.** Build-time variables only: `VITE_APP_VERSION` (git sha) and `VITE_DEBUG`. No API URL is needed in production because everything is same-origin.
 

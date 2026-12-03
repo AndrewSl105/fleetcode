@@ -6,7 +6,7 @@ import { defineConfig, devices } from '@playwright/test'
 //   at the repository root, fake agent). Vite proxies /api to it. Needs E2E_PASSWORD and
 //   E2E_TOTP_SECRET; the backend's CORS_ORIGINS must include the Vite origin (WebSocket).
 // - E2E_BASE_URL=<url>: e2e/real against a deployed instance (client and API on one
-//   origin, e.g. https://fleet-code.example.com); no dev server is started.
+//   origin, e.g. https://fleetcode.example.com); no dev server is started.
 const deployed = process.env.E2E_BASE_URL
 const backend = process.env.E2E_BACKEND ?? deployed
 const PORT = Number(process.env.E2E_PORT ?? (backend ? 5173 : 5175))
@@ -25,7 +25,7 @@ export default defineConfig({
     ? undefined
     : {
         command: backend
-          ? `FLEET_CODE_BACKEND_URL=${backend} VITE_MOCK=0 npx vite --port ${PORT} --strictPort`
+          ? `FLEETCODE_BACKEND_URL=${backend} VITE_MOCK=0 npx vite --port ${PORT} --strictPort`
           : `VITE_MOCK=1 npx vite --port ${PORT} --strictPort`,
         port: PORT,
         reuseExistingServer: !process.env.CI,

@@ -26,7 +26,7 @@ import (
 	"github.com/moby/moby/client"
 	"golang.org/x/term"
 
-	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
+	"github.com/andrewsl105/fleetcode/server/internal/runnermgr"
 )
 
 // LocalPairPort is where `setup` tells a browser on this computer which code
@@ -34,13 +34,13 @@ import (
 // server's own origin may read it (CORS).
 const LocalPairPort = 47641
 
-const keychainService = "fleet-code-node"
+const keychainService = "fleetcode-node"
 
 // setup walks through everything a computer needs and ends with the node
 // running at login: Docker, agent keys (Keychain), pairing, the agent image.
 func setup(args []string) error {
 	fs := flag.NewFlagSet("setup", flag.ExitOnError)
-	server := fs.String("server", os.Getenv("FLEET_CODE_SERVER"), "Fleet Code server URL")
+	server := fs.String("server", os.Getenv("FLEETCODE_SERVER"), "Fleet Code server URL")
 	_ = fs.Parse(args)
 	srv := strings.TrimRight(*server, "/")
 	if srv == "" {
@@ -83,7 +83,7 @@ func setup(args []string) error {
 	if err != nil {
 		return err
 	}
-	secrets["FLEET_CODE_NODE_TOKEN"] = res.Token
+	secrets["FLEETCODE_NODE_TOKEN"] = res.Token
 	if err := saveSecrets(secrets); err != nil {
 		return err
 	}
@@ -118,10 +118,10 @@ func setup(args []string) error {
 		}
 		ui.ok("Running now and at every login")
 		home, _ := os.UserHomeDir()
-		ui.note("Logs: " + filepath.Join(home, "Library", "Logs", "fleet-code-node.log"))
+		ui.note("Logs: " + filepath.Join(home, "Library", "Logs", "fleetcode-node.log"))
 	} else {
 		ui.note("Run the node with these variables set (keep them out of files others can read):")
-		fmt.Printf("\n  FLEET_CODE_NODE_TOKEN=%s %s run --server %s\n\n", res.Token, exe(), srv)
+		fmt.Printf("\n  FLEETCODE_NODE_TOKEN=%s %s run --server %s\n\n", res.Token, exe(), srv)
 	}
 	ui.title("Done. " + res.Name + " shows as online in Settings → Computers.")
 	return nil
@@ -409,7 +409,7 @@ func apiCall(ctx context.Context, method, u string, body []byte, out any) error 
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("X-Requested-With", "fleet-code")
+	req.Header.Set("X-Requested-With", "fleetcode")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return err
@@ -483,10 +483,10 @@ func nonNilStrings(s []string) []string {
 
 var plistTmpl = template.Must(template.New("plist").Parse(`<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Written by fleet-code-node setup. Secrets are in the Keychain, not here. -->
+<!-- Written by fleetcode-node setup. Secrets are in the Keychain, not here. -->
 <plist version="1.0">
 <dict>
-  <key>Label</key><string>com.fleet-code.node</string>
+  <key>Label</key><string>com.fleetcode.node</string>
   <key>ProgramArguments</key>
   <array><string>{{.Exe}}</string><string>run</string><string>--server</string><string>{{.Server}}</string></array>
   <key>EnvironmentVariables</key>
@@ -515,7 +515,7 @@ func installLaunchAgent(srv string) error {
 	if err := os.MkdirAll(filepath.Join(home, "Library", "Logs"), 0o755); err != nil {
 		return err
 	}
-	path := filepath.Join(dir, "com.fleet-code.node.plist")
+	path := filepath.Join(dir, "com.fleetcode.node.plist")
 	var b bytes.Buffer
 	esc := func(s string) string {
 		var x bytes.Buffer
@@ -523,7 +523,7 @@ func installLaunchAgent(srv string) error {
 		return x.String()
 	}
 	if err := plistTmpl.Execute(&b, map[string]string{
-		"Exe": esc(exe()), "Server": esc(srv), "Log": esc(filepath.Join(home, "Library", "Logs", "fleet-code-node.log")),
+		"Exe": esc(exe()), "Server": esc(srv), "Log": esc(filepath.Join(home, "Library", "Logs", "fleetcode-node.log")),
 	}); err != nil {
 		return err
 	}
@@ -533,7 +533,7 @@ func installLaunchAgent(srv string) error {
 	domain := fmt.Sprintf("gui/%d", os.Getuid())
 	// Replace a running copy (setup run again, or a new version), and the
 	// agent from before the rename to Fleet Code, so one node runs, not two.
-	_ = exec.Command("launchctl", "bootout", domain+"/com.fleet-code.node").Run()
+	_ = exec.Command("launchctl", "bootout", domain+"/com.fleetcode.node").Run()
 	_ = exec.Command("launchctl", "bootout", domain+"/"+legacyLabel).Run()
 	_ = os.Remove(filepath.Join(dir, legacyLabel+".plist"))
 	if out, err := exec.Command("launchctl", "bootstrap", domain, path).CombinedOutput(); err != nil {
@@ -545,7 +545,7 @@ func installLaunchAgent(srv string) error {
 func exe() string {
 	p, err := os.Executable()
 	if err != nil {
-		return "fleet-code-node"
+		return "fleetcode-node"
 	}
 	if r, err := filepath.EvalSymlinks(p); err == nil {
 		return r

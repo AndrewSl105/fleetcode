@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Local mode in the mock (src/mocks/localdb.ts): `fleet-code.mock.mode=local`
+// Local mode in the mock (src/mocks/localdb.ts): `fleetcode.mock.mode=local`
 // pretends to be `npx fleet-code` with no folders added yet, a fake home
 // directory (~/code/shop-api is "this folder") and the CLI's login already done.
 
@@ -8,7 +8,7 @@ async function localMode(page: Page, mode: 'local' | 'local-demo' = 'local', pat
   await page.goto('/')
   await page.evaluate((m) => {
     localStorage.clear()
-    localStorage.setItem('fleet-code.mock.mode', m)
+    localStorage.setItem('fleetcode.mock.mode', m)
   }, mode)
   await page.goto(path)
 }

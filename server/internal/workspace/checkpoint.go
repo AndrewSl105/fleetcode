@@ -61,7 +61,7 @@ func (m *Manager) CheckpointDiff(ctx context.Context, taskID int64, ref, sha str
 // taken on (its parent) and puts the checkpoint's tree in the index and the
 // working tree, uncommitted: the next run's commit records it, so the
 // checkpoint commit never becomes part of the branch. Untracked files are
-// removed; ignored ones (.fleet-code/, dependencies) stay.
+// removed; ignored ones (.fleetcode/, dependencies) stay.
 func (m *Manager) RestoreCheckpoint(ctx context.Context, taskID int64, ref, sha string) error {
 	if err := m.checkpointCommit(ctx, taskID, ref, sha); err != nil {
 		return err

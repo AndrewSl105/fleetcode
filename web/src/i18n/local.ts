@@ -32,7 +32,7 @@ export const lc = {
   folder: {
     suggestions: 'Repositories on this computer',
     thisFolder: 'This folder',
-    thisFolderHint: 'where you started fleet-code',
+    thisFolderHint: 'where you started fleetcode',
     noSuggestions: 'No repositories found in the usual folders. Browse to one below.',
     browse: 'Browse folders',
     browser: 'Folder browser',

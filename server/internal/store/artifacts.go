@@ -8,7 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/andrewsl105/fleet-code/server/internal/artifacts"
+	"github.com/andrewsl105/fleetcode/server/internal/artifacts"
 )
 
 // TaskArtifact is one version of a collected artifact.

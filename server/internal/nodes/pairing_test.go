@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/andrewsl105/fleet-code/server/internal/events"
-	"github.com/andrewsl105/fleet-code/server/internal/hosts"
-	"github.com/andrewsl105/fleet-code/server/internal/testutil"
+	"github.com/andrewsl105/fleetcode/server/internal/events"
+	"github.com/andrewsl105/fleetcode/server/internal/hosts"
+	"github.com/andrewsl105/fleetcode/server/internal/testutil"
 )
 
 func TestSlugAndCode(t *testing.T) {
@@ -95,7 +95,7 @@ func TestInstallScript(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"SERVER='https://fp.example.com'", "fleet-code-node-$target", "setup --server \"$SERVER\" </dev/tty"} {
+	for _, want := range []string{"SERVER='https://fp.example.com'", "fleetcode-node-$target", "setup --server \"$SERVER\" </dev/tty"} {
 		if !strings.Contains(string(b), want) {
 			t.Errorf("script lacks %q", want)
 		}

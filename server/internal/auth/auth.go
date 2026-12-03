@@ -18,11 +18,11 @@ import (
 	"github.com/pquerna/otp/totp"
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 const (
-	CookieName = "fleet_code_session"
+	CookieName = "fleetcode_session"
 	SessionTTL = 30 * 24 * time.Hour
 )
 

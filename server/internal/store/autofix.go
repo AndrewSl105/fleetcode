@@ -8,7 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/andrewsl105/fleet-code/server/internal/autofix"
+	"github.com/andrewsl105/fleetcode/server/internal/autofix"
 )
 
 // SettingCIAutoFix is the settings key of the global CI auto-fix default

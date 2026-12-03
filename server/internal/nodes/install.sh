@@ -1,8 +1,8 @@
 #!/bin/sh
 # Fleet Code: add this computer to {{.Server}}
 # Usage: curl -fsSL {{.Server}}/api/v1/node/install | sh
-# Installs fleet-code-node into ~/.fleet-code/bin (no sudo) and runs
-# `fleet-code-node setup`, which checks Docker, connects your agents and
+# Installs fleetcode-node into ~/.fleetcode/bin (no sudo) and runs
+# `fleetcode-node setup`, which checks Docker, connects your agents and
 # pairs the computer with your Fleet Code.
 set -eu
 
@@ -20,15 +20,15 @@ case "$(uname -s)/$(uname -m)" in
     ;;
 esac
 
-dir="$HOME/.fleet-code/bin"
+dir="$HOME/.fleetcode/bin"
 mkdir -p "$dir"
-echo "Downloading fleet-code-node ($target)…"
-curl -fsSL "$DOWNLOAD/fleet-code-node-$target" -o "$dir/fleet-code-node.download"
-chmod +x "$dir/fleet-code-node.download"
-mv -f "$dir/fleet-code-node.download" "$dir/fleet-code-node"
+echo "Downloading fleetcode-node ($target)…"
+curl -fsSL "$DOWNLOAD/fleetcode-node-$target" -o "$dir/fleetcode-node.download"
+chmod +x "$dir/fleetcode-node.download"
+mv -f "$dir/fleetcode-node.download" "$dir/fleetcode-node"
 
 # The setup asks questions: read them from the terminal, not from this pipe.
 if [ -r /dev/tty ]; then
-  exec "$dir/fleet-code-node" setup --server "$SERVER" </dev/tty
+  exec "$dir/fleetcode-node" setup --server "$SERVER" </dev/tty
 fi
-exec "$dir/fleet-code-node" setup --server "$SERVER"
+exec "$dir/fleetcode-node" setup --server "$SERVER"

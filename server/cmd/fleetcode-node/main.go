@@ -1,4 +1,4 @@
-// Command fleet-code-node runs Fleet Code tasks on this computer for a
+// Command fleetcode-node runs Fleet Code tasks on this computer for a
 // Fleet Code server (docs/design/remote-nodes.md). It only makes outbound
 // connections: a WebSocket to the server and the local Docker socket.
 package main
@@ -18,16 +18,16 @@ import (
 	"sync"
 	"syscall"
 
-	"github.com/andrewsl105/fleet-code/server/internal/hosts"
-	"github.com/andrewsl105/fleet-code/server/internal/nodeagent"
-	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/hosts"
+	"github.com/andrewsl105/fleetcode/server/internal/nodeagent"
+	"github.com/andrewsl105/fleetcode/server/internal/runnermgr"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
 // version is set at build time (-ldflags "-X main.version=…").
 var version = "dev"
 
-const usage = `usage: fleet-code-node <command> [flags]
+const usage = `usage: fleetcode-node <command> [flags]
 
 commands:
   setup      set this computer up: Docker, agent keys, pairing, start at login
@@ -36,16 +36,16 @@ commands:
   version    print the version
 
 run / doctor flags:
-  --server URL   the Fleet Code server (FLEET_CODE_SERVER), e.g. https://fleet-code.example.com
+  --server URL   the Fleet Code server (FLEETCODE_SERVER), e.g. https://fleetcode.example.com
 
 Secrets are read from the environment, or on macOS from the Keychain
-(service "fleet-code-node", account = the variable name):
-  FLEET_CODE_NODE_TOKEN   the node token from Settings → Computers (required)
+(service "fleetcode-node", account = the variable name):
+  FLEETCODE_NODE_TOKEN   the node token from Settings → Computers (required)
   CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY, OPENAI_API_KEY, CURSOR_API_KEY
 Store one with:
-  security add-generic-password -U -s fleet-code-node -a FLEET_CODE_NODE_TOKEN -w
+  security add-generic-password -U -s fleetcode-node -a FLEETCODE_NODE_TOKEN -w
 
-Other settings: FLEET_CODE_NODE_DIR (workspaces), DOCKER_HOST,
+Other settings: FLEETCODE_NODE_DIR (workspaces), DOCKER_HOST,
 RUNNER_IMAGE_OVERRIDE, SIDECAR_MEMORY, SECRETS_SCAN=off.
 `
 
@@ -80,17 +80,17 @@ func main() {
 
 func run(args []string, doctor bool) error {
 	fs := flag.NewFlagSet("run", flag.ExitOnError)
-	server := fs.String("server", os.Getenv("FLEET_CODE_SERVER"), "Fleet Code server URL")
+	server := fs.String("server", os.Getenv("FLEETCODE_SERVER"), "Fleet Code server URL")
 	_ = fs.Parse(args)
 	if *server == "" {
-		return errors.New("set --server or FLEET_CODE_SERVER")
+		return errors.New("set --server or FLEETCODE_SERVER")
 	}
-	token := secret("FLEET_CODE_NODE_TOKEN")
+	token := secret("FLEETCODE_NODE_TOKEN")
 	if token == "" {
-		return errors.New("no node token: set FLEET_CODE_NODE_TOKEN or store it in the Keychain (see fleet-code-node help)")
+		return errors.New("no node token: set FLEETCODE_NODE_TOKEN or store it in the Keychain (see fleetcode-node help)")
 	}
 
-	dir := os.Getenv("FLEET_CODE_NODE_DIR")
+	dir := os.Getenv("FLEETCODE_NODE_DIR")
 	if dir == "" {
 		dir = defaultDir()
 	}
@@ -149,7 +149,7 @@ func run(args []string, doctor bool) error {
 	if err := local.Ping(ctx); err != nil {
 		return fmt.Errorf("docker is not reachable (start Docker Desktop or OrbStack, or set DOCKER_HOST): %w", err)
 	}
-	slog.Info("fleet-code-node", "version", version, "server", *server, "dir", dir, "agents", agents, "gitleaks", local.Scanner != nil)
+	slog.Info("fleetcode-node", "version", version, "server", *server, "dir", dir, "agents", agents, "gitleaks", local.Scanner != nil)
 	a := &nodeagent.Agent{
 		Server: *server, Token: token, Version: version, Local: nodeagent.LocalHost{Local: local}, Agents: agents,
 		KeepAwake: keepAwake(),
@@ -168,7 +168,7 @@ func checkup(ctx context.Context, l *hosts.Local, agents []string) error {
 		}
 	}
 	report("docker", l.Ping(ctx), "start Docker Desktop or OrbStack, or set DOCKER_HOST")
-	img := envOr("RUNNER_IMAGE_OVERRIDE", "ghcr.io/andrewsl105/fleet-code-agent:latest")
+	img := envOr("RUNNER_IMAGE_OVERRIDE", "ghcr.io/andrewsl105/fleetcode-agent:latest")
 	report("runner image "+img, l.HasImage(ctx, img), "docker pull "+img)
 	var credErr error
 	if len(agents) == 0 {
@@ -212,10 +212,10 @@ func secret(name string) string {
 	if runtime.GOOS != "darwin" {
 		return ""
 	}
-	out, err := exec.Command("security", "find-generic-password", "-s", "fleet-code-node", "-a", name, "-w").Output()
+	out, err := exec.Command("security", "find-generic-password", "-s", "fleetcode-node", "-a", name, "-w").Output()
 	if err != nil {
 		// A node set up before the rename to Fleet Code.
-		legacy := strings.Replace(name, "FLEET_CODE_", "FLEETPOCKET_", 1)
+		legacy := strings.Replace(name, "FLEETCODE_", "FLEETPOCKET_", 1)
 		if out, err = exec.Command("security", "find-generic-password", "-s", "fleetpocket-node", "-a", legacy, "-w").Output(); err != nil {
 			return ""
 		}
@@ -233,10 +233,10 @@ func defaultDir() string {
 		base := filepath.Join(home, "Library", "Application Support")
 		cur, legacy = filepath.Join(base, "FleetCode"), filepath.Join(base, "Fleetpocket")
 	case x != "":
-		cur, legacy = filepath.Join(x, "fleet-code"), filepath.Join(x, "fleetpocket")
+		cur, legacy = filepath.Join(x, "fleetcode"), filepath.Join(x, "fleetpocket")
 	default:
 		base := filepath.Join(home, ".local", "share")
-		cur, legacy = filepath.Join(base, "fleet-code"), filepath.Join(base, "fleetpocket")
+		cur, legacy = filepath.Join(base, "fleetcode"), filepath.Join(base, "fleetpocket")
 	}
 	if _, err := os.Stat(cur); err != nil {
 		if st, err := os.Stat(legacy); err == nil && st.IsDir() {

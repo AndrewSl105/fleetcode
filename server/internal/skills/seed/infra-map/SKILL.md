@@ -5,7 +5,7 @@ description: Draw a Mermaid flowchart of services, networks, volumes, ports and 
 # Infrastructure map
 
 1. Read docker-compose files (all overrides), Kubernetes manifests / Helm templates and Terraform modules.
-2. Write `.fleet-code/out/infra.mmd` as a `flowchart LR`:
+2. Write `.fleetcode/out/infra.mmd` as a `flowchart LR`:
    - one node per service / deployment / managed resource (label: name and image or resource type);
    - `subgraph` per network, namespace or VPC;
    - volumes and persistent disks as cylinder nodes (`[( )]`);
@@ -17,8 +17,8 @@ description: Draw a Mermaid flowchart of services, networks, volumes, ports and 
 
 ## Rules
 
-- Stay read-only on the repository: write only under `.fleet-code/out/`. Do not edit, create or delete repository files.
-- Cite sources: list every file (and, for databases, every table) a diagram was built from in `sources` in `.fleet-code/out/manifest.json`.
+- Stay read-only on the repository: write only under `.fleetcode/out/`. Do not edit, create or delete repository files.
+- Cite sources: list every file (and, for databases, every table) a diagram was built from in `sources` in `.fleetcode/out/manifest.json`.
 - Keep diagrams readable: at most 40 nodes per diagram. If there are more, split into several files (e.g. by schema, domain or service) and add an index entry per file to the manifest.
 - Every diagram is a Mermaid file `<name>.mmd`. Extra sources use the same basename (`.dbml`, `.d2`, `.puml`, `.sql`).
 - Manifest format: `{"artifacts":[{"file":"er.mmd","title":"…","summary":"…","kind":"mermaid","confidence":"exact|derived","sources":["…"]}]}`.

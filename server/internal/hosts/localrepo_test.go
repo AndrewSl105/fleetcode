@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
 // Local repositories live on the server's disk: a node refuses every call

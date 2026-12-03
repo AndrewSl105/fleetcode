@@ -430,7 +430,7 @@ export function useCreateNode() {
   })
 }
 
-/** The computer waiting with a pairing code (fleet-code-node setup). */
+/** The computer waiting with a pairing code (fleetcode-node setup). */
 export function usePendingPairing(code: string) {
   return useQuery({
     queryKey: ['pairing', code],

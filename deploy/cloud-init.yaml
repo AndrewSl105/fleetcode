@@ -2,14 +2,14 @@
 # User data for a fresh Ubuntu 24.04 VPS (Hetzner, DigitalOcean, …): installs
 # Docker and Fleet Code without questions. Fill in the domain (or replace
 # `--domain …` with `--sslip`) and one agent key, then get the setup link with
-#   ssh root@<server> tail -n 5 /var/log/fleet-code-install.log
+#   ssh root@<server> tail -n 5 /var/log/fleetcode-install.log
 #
 # User data stays readable through the provider's metadata service and
 # console. If that matters, leave the keys empty here, use --agents, and add
-# the key to /srv/fleet-code/.env after boot (then: docker compose -f
-# /srv/fleet-code/docker-compose.deploy.yml up -d).
+# the key to /srv/fleetcode/.env after boot (then: docker compose -f
+# /srv/fleetcode/docker-compose.deploy.yml up -d).
 write_files:
-  - path: /root/fleet-code-install.env
+  - path: /root/fleetcode-install.env
     permissions: "0600"
     content: |
       CLAUDE_CODE_OAUTH_TOKEN=
@@ -18,7 +18,7 @@ write_files:
       CURSOR_API_KEY=
 runcmd:
   - >-
-    set -a && . /root/fleet-code-install.env && set +a &&
-    curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleet-code/main/deploy/install.sh |
-    sh -s -- --yes --domain fleet-code.example.com > /var/log/fleet-code-install.log 2>&1;
-    rm -f /root/fleet-code-install.env
+    set -a && . /root/fleetcode-install.env && set +a &&
+    curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleetcode/main/deploy/install.sh |
+    sh -s -- --yes --domain fleetcode.example.com > /var/log/fleetcode-install.log 2>&1;
+    rm -f /root/fleetcode-install.env

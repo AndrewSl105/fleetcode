@@ -21,11 +21,11 @@ import (
 	"github.com/moby/moby/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/andrewsl105/fleet-code/server/internal/mcpgateway"
-	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
-	"github.com/andrewsl105/fleet-code/server/internal/secretbox"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/mcpgateway"
+	"github.com/andrewsl105/fleetcode/server/internal/runnermgr"
+	"github.com/andrewsl105/fleetcode/server/internal/secretbox"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
 )
 
 const mcpSecret = "sk_live_upstream_secret_9f8e7d6c5b4a"
@@ -196,9 +196,9 @@ func proxyBinary(t *testing.T, e *env) string {
 	if arch == "" {
 		t.Skipf("docker architecture %s", info.Info.Architecture)
 	}
-	out := filepath.Join(t.TempDir(), "fleet-code")
+	out := filepath.Join(t.TempDir(), "fleetcode")
 	_, file, _, _ := runtime.Caller(0)
-	cmd := exec.Command("go", "build", "-o", out, "./cmd/fleet-code")
+	cmd := exec.Command("go", "build", "-o", out, "./cmd/fleetcode")
 	cmd.Dir = filepath.Join(filepath.Dir(file), "..", "..")
 	cmd.Env = append(os.Environ(), "GOOS=linux", "GOARCH="+arch, "CGO_ENABLED=0")
 	if b, err := cmd.CombinedOutput(); err != nil {
@@ -214,8 +214,8 @@ func TestEgressAllowlist(t *testing.T) {
 	withGateway(t, e)
 	bin := proxyBinary(t, e)
 	e.sched.Cfg.EgressProxyImage = runnerImage()
-	e.sched.EgressBinary = "/opt/fc/fleet-code"
-	e.sched.EgressBinds = []string{bin + ":/opt/fc/fleet-code:ro"}
+	e.sched.EgressBinary = "/opt/fc/fleetcode"
+	e.sched.EgressBinds = []string{bin + ":/opt/fc/fleetcode:ro"}
 	ctx := context.Background()
 
 	var mu sync.Mutex

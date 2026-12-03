@@ -9,7 +9,7 @@ import (
 
 	"github.com/mymmrac/telego"
 
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 // Telegram delivers an album (media group) as one message per photo, with

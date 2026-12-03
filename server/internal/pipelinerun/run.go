@@ -16,11 +16,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/andrewsl105/fleet-code/server/internal/attachments"
-	"github.com/andrewsl105/fleet-code/server/internal/hosts"
-	"github.com/andrewsl105/fleet-code/server/internal/pipelines"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/attachments"
+	"github.com/andrewsl105/fleetcode/server/internal/hosts"
+	"github.com/andrewsl105/fleetcode/server/internal/pipelines"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
 )
 
 // Tasks is the part of tasks.Service the driver uses.
@@ -212,7 +212,7 @@ func (d *Driver) checkPlan(ctx context.Context, p *store.Pipeline, st *store.Pip
 	var raw json.RawMessage
 	i := slices.IndexFunc(arts, func(a *store.TaskArtifact) bool { return a.Path == "plan.json" })
 	if i < 0 {
-		errs = []string{"plan.json was not written to .fleet-code/out/"}
+		errs = []string{"plan.json was not written to .fleetcode/out/"}
 	} else if plan, err := pipelines.ParsePlan([]byte(arts[i].Content)); err != nil {
 		errs = []string{err.Error()}
 	} else {
@@ -233,7 +233,7 @@ func (d *Driver) checkPlan(ctx context.Context, p *store.Pipeline, st *store.Pip
 		if err := d.Store.SetPipelinePlan(ctx, p.ID, nil, 1); err != nil {
 			return err
 		}
-		_, err := d.Tasks.Message(ctx, t.ID, msg+"\nFix .fleet-code/out/plan.json so it follows the contract.", nil)
+		_, err := d.Tasks.Message(ctx, t.ID, msg+"\nFix .fleetcode/out/plan.json so it follows the contract.", nil)
 		return err
 	}
 	return d.Store.SetStageStatus(ctx, st.ID, pipelines.StageFailed, &msg, nil)

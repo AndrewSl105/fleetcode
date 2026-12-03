@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
 // Scan limits (SPEC-server "Repository sources").

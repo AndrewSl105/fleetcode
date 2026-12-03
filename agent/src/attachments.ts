@@ -1,8 +1,8 @@
 // Images attached to the task are mounted read-only here by Fleet Code
-// (only when the task has any). FLEET_CODE_ATTACHMENTS overrides it in tests.
+// (only when the task has any). FLEETCODE_ATTACHMENTS overrides it in tests.
 import { existsSync } from "node:fs";
 
-export const ATTACHMENTS_DIR = process.env.FLEET_CODE_ATTACHMENTS ?? "/attachments";
+export const ATTACHMENTS_DIR = process.env.FLEETCODE_ATTACHMENTS ?? "/attachments";
 
 export function hasAttachments(): boolean {
   return existsSync(ATTACHMENTS_DIR);

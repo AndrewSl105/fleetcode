@@ -1,11 +1,11 @@
 # Go
 /bin/
 /dist/
-/fleet-code
+/fleetcode
 *.test
 *.out
 coverage.*
 
 # Local state
-.fleet-code/
+.fleetcode/
 workspaces/

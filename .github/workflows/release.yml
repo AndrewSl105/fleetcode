@@ -9,7 +9,7 @@ name: release
 # (jobs fc-*): binaries for every target in npm/platforms.json with the web app
 # embedded, the agent image tagged with the same version, a GitHub Release
 # with the binaries and checksums.txt, then npm publish (platform packages
-# first, fleet-code last). The deploy jobs do not run for tags.
+# first, fleetcode last). The deploy jobs do not run for tags.
 # Nothing runs on push or on tag push.
 
 on:
@@ -25,9 +25,9 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  SERVER_IMAGE: ghcr.io/andrewsl105/fleet-code-server
-  AGENT_IMAGE: ghcr.io/andrewsl105/fleet-code-agent
-  WEB_IMAGE: ghcr.io/andrewsl105/fleet-code-web
+  SERVER_IMAGE: ghcr.io/andrewsl105/fleetcode-server
+  AGENT_IMAGE: ghcr.io/andrewsl105/fleetcode-agent
+  WEB_IMAGE: ghcr.io/andrewsl105/fleetcode-web
 
 jobs:
   changes:
@@ -109,7 +109,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=web
 
   node:
-    # fleet-code-node for the owner's computers, attached to the "node-latest"
+    # fleetcode-node for the owner's computers, attached to the "node-latest"
     # release (nodes are installed by hand, never deployed by this workflow).
     needs: changes
     if: needs.changes.outputs.server == 'true'
@@ -127,15 +127,15 @@ jobs:
             os=${target%/*}; arch=${target#*/}
             CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath \
               -ldflags "-s -w -X main.version=${GITHUB_SHA::7}" \
-              -o "../dist/fleet-code-node-$os-$arch" ./cmd/fleet-code-node
+              -o "../dist/fleetcode-node-$os-$arch" ./cmd/fleetcode-node
           done
       - uses: softprops/action-gh-release@v3
         with:
           tag_name: node-latest
-          name: fleet-code-node (latest)
+          name: fleetcode-node (latest)
           prerelease: true
           make_latest: false
-          files: dist/fleet-code-node-*
+          files: dist/fleetcode-node-*
 
   deploy:
     needs: [changes, images]
@@ -158,7 +158,7 @@ jobs:
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           source: deploy/docker-compose.deploy.yml,deploy/Caddyfile
-          target: /srv/fleet-code
+          target: /srv/fleetcode
           strip_components: 1
       - name: Pull and start
         uses: appleboy/ssh-action@v1.2.5
@@ -173,10 +173,10 @@ jobs:
           # ssh-action v1.2.5 removed script_stop; `set -e` stops on the first failure.
           script: |
             set -e
-            cd /srv/fleet-code
+            cd /srv/fleetcode
             compose="docker compose -f docker-compose.deploy.yml"
             # The server starts agents from the local image and never pulls it.
-            docker pull ghcr.io/andrewsl105/fleet-code-agent:latest
+            docker pull ghcr.io/andrewsl105/fleetcode-agent:latest
             if [ "$PULL_SERVER" = true ]; then $compose pull server; fi
             if [ "$PULL_WEB" = true ]; then $compose pull web; fi
             $compose up -d
@@ -205,12 +205,12 @@ jobs:
       # Every target in npm/platforms.json, CGO off, the web app embedded,
       # config.Version = the tag (it picks the agent image tag).
       - name: Binaries
-        run: make fleet-code-all FC_VERSION="$GITHUB_REF_NAME"
+        run: make fleetcode-all FC_VERSION="$GITHUB_REF_NAME"
       - name: Every platform in npm/platforms.json was built
         run: |
           for key in $(jq -r '.[].key' npm/platforms.json); do
             ext=; [ "${key%%-*}" = win32 ] && ext=.exe
-            test -s "bin/fleet-code-$key$ext"
+            test -s "bin/fleetcode-$key$ext"
           done
       - name: npm packages
         run: node npm/build.mjs "$GITHUB_REF_NAME" bin
@@ -218,13 +218,13 @@ jobs:
         with:
           name: fc-release
           path: |
-            bin/fleet-code-*
+            bin/fleetcode-*
             bin/checksums.txt
             npm/dist/
           if-no-files-found: error
 
   fc-agent-image:
-    # The binary pulls fleet-code-agent:<tag> (config.RunnerImageFor).
+    # The binary pulls fleetcode-agent:<tag> (config.RunnerImageFor).
     if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     steps:
@@ -254,7 +254,7 @@ jobs:
       - uses: softprops/action-gh-release@v3
         with:
           files: |
-            bin/fleet-code-*
+            bin/fleetcode-*
             bin/checksums.txt
 
   fc-npm-publish:

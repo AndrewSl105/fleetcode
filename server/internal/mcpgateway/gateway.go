@@ -19,9 +19,9 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/andrewsl105/fleet-code/server/internal/events"
-	"github.com/andrewsl105/fleet-code/server/internal/secretbox"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/events"
+	"github.com/andrewsl105/fleetcode/server/internal/secretbox"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 // PathPrefix is where the server mounts the gateway. It is under /api/ so
@@ -151,7 +151,7 @@ func (g *Gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	rest := strings.TrimPrefix(r.URL.Path, PathPrefix)
 	run, err := g.authenticate(r)
 	if err != nil {
-		w.Header().Set("WWW-Authenticate", `Bearer realm="fleet-code-gateway"`)
+		w.Header().Set("WWW-Authenticate", `Bearer realm="fleetcode-gateway"`)
 		httpError(w, http.StatusUnauthorized, "invalid or expired gateway token")
 		return
 	}
@@ -252,7 +252,7 @@ func (g *Gateway) expose(ctx context.Context, run *store.RunGateway, m *store.MC
 		rs.mu.Unlock()
 		return e
 	}
-	e.srv = mcp.NewServer(&mcp.Implementation{Name: "fleet-code/" + m.Name, Version: "1"}, nil)
+	e.srv = mcp.NewServer(&mcp.Implementation{Name: "fleetcode/" + m.Name, Version: "1"}, nil)
 	for _, t := range tools {
 		if !ToolAllowed(m, t) {
 			continue

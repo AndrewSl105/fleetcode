@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/andrewsl105/fleet-code/server/internal/costs"
-	"github.com/andrewsl105/fleet-code/server/internal/scheduler"
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/costs"
+	"github.com/andrewsl105/fleetcode/server/internal/scheduler"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
 // Publisher implements scheduler.Publisher: validate, push, open or update the PR.

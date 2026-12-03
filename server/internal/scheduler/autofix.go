@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/andrewsl105/fleet-code/server/internal/autofix"
-	"github.com/andrewsl105/fleet-code/server/internal/hosts"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/autofix"
+	"github.com/andrewsl105/fleetcode/server/internal/hosts"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
 )
 
 // The diff-guard question of a CI auto-fix attempt (docs/SPEC-server.md "CI

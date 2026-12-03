@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 func failed() *Check { return &Check{Command: "npm test", ExitCode: 1, Output: "FAIL x"} }

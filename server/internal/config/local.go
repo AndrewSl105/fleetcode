@@ -14,7 +14,7 @@ import (
 )
 
 // Modes: "server" is the self-hosted deployment (env vars, GitHub App,
-// webhooks); "local" is one user's laptop (`fleet-code`), where every
+// webhooks); "local" is one user's laptop (`fleetcode`), where every
 // setting has a computed default and lives in the data directory.
 const (
 	ModeServer = "server"
@@ -81,7 +81,7 @@ func dataDirs(goos string, getenv func(string) string, home func() (string, erro
 		}
 	case "linux", "freebsd", "openbsd", "netbsd":
 		if d := getenv("XDG_DATA_HOME"); d != "" {
-			return filepath.Join(d, "fleet-code"), filepath.Join(d, "jungle-monkey"), nil
+			return filepath.Join(d, "fleetcode"), filepath.Join(d, "jungle-monkey"), nil
 		}
 	}
 	h, err := home()
@@ -97,7 +97,7 @@ func dataDirs(goos string, getenv func(string) string, home func() (string, erro
 		return filepath.Join(d, "FleetCode"), filepath.Join(d, "JungleMonkey"), nil
 	}
 	d := filepath.Join(h, ".local", "share")
-	return filepath.Join(d, "fleet-code"), filepath.Join(d, "jungle-monkey"), nil
+	return filepath.Join(d, "fleetcode"), filepath.Join(d, "jungle-monkey"), nil
 }
 
 // LocalPaths are the folders inside the data directory.
@@ -108,7 +108,7 @@ func (p LocalPaths) Workspaces() string  { return filepath.Join(p.Root, "workspa
 func (p LocalPaths) Attachments() string { return filepath.Join(p.Root, "attachments") }
 func (p LocalPaths) Logs() string        { return filepath.Join(p.Root, "logs") }
 func (p LocalPaths) StateFile() string   { return filepath.Join(p.Root, "config.json") }
-func (p LocalPaths) PIDFile() string     { return filepath.Join(p.Root, "fleet-code.pid") }
+func (p LocalPaths) PIDFile() string     { return filepath.Join(p.Root, "fleetcode.pid") }
 
 // Ensure creates the data directory and its folders (owner-only).
 func (p LocalPaths) Ensure() error {
@@ -201,7 +201,7 @@ func (c *Config) applyLocal(dataDir string, st *LocalState) {
 
 // LocalRunnerUser is the uid:gid runner containers run as in local mode. On
 // Linux a bind-mounted workspace keeps its owner, so the runner runs as the
-// user who owns it (the one running fleet-code); Docker Desktop (macOS,
+// user who owns it (the one running fleetcode); Docker Desktop (macOS,
 // Windows) ignores ownership on bind mounts and keeps the image's runner
 // user. The agent image's HOME is writable by any uid.
 func LocalRunnerUser(goos string, uid, gid int) string {
@@ -221,17 +221,17 @@ func RunnerImageFor(version string) string {
 	if version != "" && version != "dev" {
 		tag = version
 	}
-	return "ghcr.io/andrewsl105/fleet-code-agent:" + tag
+	return "ghcr.io/andrewsl105/fleetcode-agent:" + tag
 }
 
 // ServerImageFor is the server image matching this binary; local mode runs
-// its egress proxy sidecar from it (`fleet-code egress-proxy`).
+// its egress proxy sidecar from it (`fleetcode egress-proxy`).
 func ServerImageFor(version string) string {
 	tag := "latest"
 	if version != "" && version != "dev" {
 		tag = version
 	}
-	return "ghcr.io/andrewsl105/fleet-code-server:" + tag
+	return "ghcr.io/andrewsl105/fleetcode-server:" + tag
 }
 
 // loadLocal applies local mode on top of the environment.

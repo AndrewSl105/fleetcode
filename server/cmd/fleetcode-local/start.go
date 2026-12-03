@@ -12,15 +12,15 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/andrewsl105/fleet-code/server/internal/api"
-	"github.com/andrewsl105/fleet-code/server/internal/app"
-	"github.com/andrewsl105/fleet-code/server/internal/config"
-	"github.com/andrewsl105/fleet-code/server/internal/pgembed"
-	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
-	"github.com/andrewsl105/fleet-code/server/internal/secretbox"
-	"github.com/andrewsl105/fleet-code/server/internal/secrets"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/webui"
+	"github.com/andrewsl105/fleetcode/server/internal/api"
+	"github.com/andrewsl105/fleetcode/server/internal/app"
+	"github.com/andrewsl105/fleetcode/server/internal/config"
+	"github.com/andrewsl105/fleetcode/server/internal/pgembed"
+	"github.com/andrewsl105/fleetcode/server/internal/runnermgr"
+	"github.com/andrewsl105/fleetcode/server/internal/secretbox"
+	"github.com/andrewsl105/fleetcode/server/internal/secrets"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/webui"
 )
 
 const dockerMissing = `✕ Docker is not running.
@@ -70,7 +70,7 @@ func runStart(args []string) error {
 	cfg.HTTPAddr = fmt.Sprintf("127.0.0.1:%d", st.Port)
 	cfg.PublicBaseURL = fmt.Sprintf("http://127.0.0.1:%d", st.Port)
 
-	logf, err := os.OpenFile(filepath.Join(p.Logs(), "fleet-code.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+	logf, err := os.OpenFile(filepath.Join(p.Logs(), "fleetcode.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
 	if err != nil {
 		return err
 	}
@@ -99,7 +99,7 @@ func runStart(args []string) error {
 	}
 	docker := &runnermgr.Manager{Docker: dc}
 
-	// 2. Credentials: agent keys from the keychain (or env), as fleet-code-node does.
+	// 2. Credentials: agent keys from the keychain (or env), as fleetcode-node does.
 	sec := secrets.New(cfg.DataDir)
 	fillAgentKeys(cfg, sec)
 	if err := ensureSecretsKey(cfg, sec); err != nil {
@@ -115,7 +115,7 @@ func runStart(args []string) error {
 	s = startStep(label)
 	db.Progress = s.progress
 	if err := s.finish(db.Start()); err != nil {
-		return fmt.Errorf("database: %w (details in %s)", err, filepath.Join(p.Logs(), "fleet-code.log"))
+		return fmt.Errorf("database: %w (details in %s)", err, filepath.Join(p.Logs(), "fleetcode.log"))
 	}
 	defer func() { _ = db.Stop() }()
 	cfg.DatabaseURL = db.URL()
@@ -182,7 +182,7 @@ func runStart(args []string) error {
 		if !f.noOpen && openBrowser(u) == nil {
 			fmt.Fprintln(os.Stderr, dim("  Opened your browser. Ctrl-C stops Fleet Code."))
 		} else {
-			fmt.Fprintf(os.Stderr, "  Log in: %s %s\n", u, dim("(valid 60 s; `fleet-code open` makes a new one)"))
+			fmt.Fprintf(os.Stderr, "  Log in: %s %s\n", u, dim("(valid 60 s; `fleetcode open` makes a new one)"))
 		}
 	}
 	opts.Stopping = func(ctx context.Context, _ *store.Store) {
@@ -205,7 +205,7 @@ func runStart(args []string) error {
 }
 
 // fillAgentKeys takes agent credentials the environment did not set from the
-// keychain (ours or fleet-code-node's) or the fallback file.
+// keychain (ours or fleetcode-node's) or the fallback file.
 func fillAgentKeys(cfg *config.Config, sec *secrets.Store) {
 	for _, k := range []struct {
 		dst  *string

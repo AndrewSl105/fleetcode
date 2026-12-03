@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-const serviceLabel = "dev.fleet-code.server"
+const serviceLabel = "dev.fleetcode.server"
 
 // legacyLabel, legacyTask and legacyUnit are the names Jungle Monkey used
 // before the rename; install and uninstall remove them so a login item does
@@ -20,12 +20,12 @@ const (
 	legacyUnit  = "jungle-monkey.service"
 )
 
-// runService starts fleet-code at login: a launchd user agent on macOS, a
+// runService starts fleetcode at login: a launchd user agent on macOS, a
 // systemd --user unit on Linux, a Task Scheduler logon task on Windows. The
-// service runs `start --no-open`; `fleet-code open` opens the UI.
+// service runs `start --no-open`; `fleetcode open` opens the UI.
 func runService(args []string) error {
 	if len(args) == 0 || (args[0] != "install" && args[0] != "uninstall") {
-		return fmt.Errorf("usage: fleet-code service install|uninstall")
+		return fmt.Errorf("usage: fleetcode service install|uninstall")
 	}
 	f, _, err := parseFlags("service", args[1:])
 	if err != nil {
@@ -88,13 +88,13 @@ func runService(args []string) error {
 		tr := `"` + strings.Join(startArgs, `" "`) + `"`
 		return report(exec.Command("schtasks", "/Create", "/F", "/SC", "ONLOGON", "/TN", "FleetCode", "/TR", tr).Run(), "Task Scheduler: FleetCode")
 	default:
-		unit := filepath.Join(home, ".config", "systemd", "user", "fleet-code.service")
+		unit := filepath.Join(home, ".config", "systemd", "user", "fleetcode.service")
 		if old := filepath.Join(home, ".config", "systemd", "user", legacyUnit); fileExists(old) {
 			_ = exec.Command("systemctl", "--user", "disable", "--now", legacyUnit).Run()
 			_ = removeIfExists(old)
 		}
 		if !install {
-			_ = exec.Command("systemctl", "--user", "disable", "--now", "fleet-code.service").Run()
+			_ = exec.Command("systemctl", "--user", "disable", "--now", "fleetcode.service").Run()
 			return removeIfExists(unit)
 		}
 		quoted := make([]string, len(startArgs))
@@ -117,7 +117,7 @@ WantedBy=default.target
 			return err
 		}
 		_ = exec.Command("systemctl", "--user", "daemon-reload").Run()
-		return report(exec.Command("systemctl", "--user", "enable", "--now", "fleet-code.service").Run(), unit)
+		return report(exec.Command("systemctl", "--user", "enable", "--now", "fleetcode.service").Run(), unit)
 	}
 }
 
@@ -145,7 +145,7 @@ func report(err error, where string) error {
 	if err != nil {
 		return fmt.Errorf("installed %s but could not start it: %w", where, err)
 	}
-	fmt.Printf("%s Fleet Code now starts at login (%s). Open it with `fleet-code open`.\n", green("✓"), where)
+	fmt.Printf("%s Fleet Code now starts at login (%s). Open it with `fleetcode open`.\n", green("✓"), where)
 	return nil
 }
 

@@ -434,14 +434,14 @@ func TestLocalRepoMissing(t *testing.T) {
 
 func TestGitHubFullName(t *testing.T) {
 	for in, want := range map[string]string{
-		"https://github.com/AndrewSl105/fleet-code.git": "AndrewSl105/fleet-code",
-		"https://github.com/o/r":                        "o/r",
-		"git@github.com:o/r.git":                        "o/r",
-		"ssh://git@github.com/o/r.git":                  "o/r",
-		"https://gitlab.com/o/r.git":                    "",
-		"/home/me/repo":                                 "",
-		"https://github.com/o":                          "",
-		"":                                              "",
+		"https://github.com/AndrewSl105/fleetcode.git": "AndrewSl105/fleetcode",
+		"https://github.com/o/r":                       "o/r",
+		"git@github.com:o/r.git":                       "o/r",
+		"ssh://git@github.com/o/r.git":                 "o/r",
+		"https://gitlab.com/o/r.git":                   "",
+		"/home/me/repo":                                "",
+		"https://github.com/o":                         "",
+		"":                                             "",
 	} {
 		if got := GitHubFullName(in); got != want {
 			t.Errorf("%q: %q, want %q", in, got, want)

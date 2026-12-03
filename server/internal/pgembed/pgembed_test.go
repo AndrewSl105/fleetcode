@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 func TestClearStaleLock(t *testing.T) {
@@ -37,13 +37,13 @@ func TestClearStaleLock(t *testing.T) {
 }
 
 // TestStartStop downloads Postgres (~25 MB) on the first run, so it only runs
-// with FLEET_CODE_TEST_EMBEDDED_PG=1.
+// with FLEETCODE_TEST_EMBEDDED_PG=1.
 func TestStartStop(t *testing.T) {
-	if os.Getenv("FLEET_CODE_TEST_EMBEDDED_PG") == "" {
-		t.Skip("FLEET_CODE_TEST_EMBEDDED_PG not set")
+	if os.Getenv("FLEETCODE_TEST_EMBEDDED_PG") == "" {
+		t.Skip("FLEETCODE_TEST_EMBEDDED_PG not set")
 	}
 	dir := t.TempDir()
-	if c := os.Getenv("FLEET_CODE_TEST_EMBEDDED_PG_CACHE"); c != "" {
+	if c := os.Getenv("FLEETCODE_TEST_EMBEDDED_PG_CACHE"); c != "" {
 		// Reuse downloaded binaries between runs.
 		_ = os.MkdirAll(filepath.Join(dir, "cache"), 0o700)
 		entries, _ := os.ReadDir(c)

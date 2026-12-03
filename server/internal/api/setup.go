@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/andrewsl105/fleet-code/server/internal/auth"
-	"github.com/andrewsl105/fleet-code/server/internal/setup"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/auth"
+	"github.com/andrewsl105/fleetcode/server/internal/setup"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 const minOwnerPassword = 12

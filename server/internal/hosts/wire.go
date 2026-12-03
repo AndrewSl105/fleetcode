@@ -3,11 +3,11 @@ package hosts
 import (
 	"encoding/json"
 
-	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/runnermgr"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
-// Wire protocol between the server and fleet-code-node: one JSON object per
+// Wire protocol between the server and fleetcode-node: one JSON object per
 // WebSocket text message (docs/design/remote-nodes.md, section 3.4).
 
 // Message ops.

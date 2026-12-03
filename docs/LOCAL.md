@@ -18,19 +18,19 @@ from the phone, use the server installer or a self-hosted setup
 ([DEPLOY.md](DEPLOY.md)):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleet-code/main/deploy/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/AndrewSl105/fleetcode/main/deploy/install.sh | sh
 ```
 
 ## Your repositories
 
 Local mode works on folders on your disk; GitHub is optional.
 
-1. **Pick a folder.** Run `fleet-code` inside a git repository and it is
+1. **Pick a folder.** Run `fleetcode` inside a git repository and it is
    added and opened right away. Otherwise the web app suggests the
    repositories it finds in `~/code`, `~/Projects`, `~/projects`, `~/dev`,
    `~/src`, `~/repos`, `~/Documents/GitHub` and `~/work` (3 levels deep), has
    a folder browser limited to your home directory, and
-   `fleet-code add [path]` adds one from the terminal. Each folder gets a
+   `fleetcode add [path]` adds one from the terminal. Each folder gets a
    project named after it.
 2. **Describe a change.** The agent works in a copy of the repository
    (`git clone --local --no-hardlinks` into the data directory). The original
@@ -65,8 +65,8 @@ Connect GitHub to push and open PRs, from the onboarding or Settings → GitHub:
 - **Paste a token**: a fine-grained personal access token with Contents and
   Pull requests read/write (and Checks read for CI status).
 
-The token is kept in the OS keychain (service `fleet-code`, a 0600 file
-without one), used only by the fleet-code process, never given to the
+The token is kept in the OS keychain (service `fleetcode`, a 0600 file
+without one), used only by the fleetcode process, never given to the
 agent's container. Without webhooks, open PRs are checked every minute
 (conditional requests; backing off when GitHub fails).
 
@@ -74,7 +74,7 @@ agent's container. Without webhooks, open PRs are checked every minute
 
 | Command | |
 |---|---|
-| `fleet-code` / `start` | start everything, print the URL, open the browser; inside a git repository, add it and open its project. `--no-open`, `--port N` (remembered), `--data-dir DIR`, `--verbose`. Ctrl-C stops cleanly. |
+| `fleetcode` / `start` | start everything, print the URL, open the browser; inside a git repository, add it and open its project. `--no-open`, `--port N` (remembered), `--data-dir DIR`, `--verbose`. Ctrl-C stops cleanly. |
 | `add [path]` | add a folder (default: the current one; any folder inside a git repository adds its top level) as a local repository of the running instance, in a new project named after it. Idempotent |
 | `open` | open the web app with a fresh one-time login link (60 s, single use) |
 | `status` | running?, URL, version, task counts, Docker and Postgres state (exit 3 when not running) |
@@ -94,7 +94,7 @@ is `true` in `config.json`.
 | OS | Data directory |
 |---|---|
 | macOS | `~/Library/Application Support/FleetCode` |
-| Linux | `$XDG_DATA_HOME/fleet-code` (default `~/.local/share/fleet-code`) |
+| Linux | `$XDG_DATA_HOME/fleetcode` (default `~/.local/share/fleetcode`) |
 | Windows | `%LOCALAPPDATA%\FleetCode` |
 
 Override with `--data-dir` or `FC_DATA_DIR`. An install from before the rename keeps its old folder (`JungleMonkey` on macOS and Windows, `jungle-monkey` on Linux) as long as no Fleet Code folder exists, and `JM_DATA_DIR` is still read. Inside:
@@ -102,13 +102,13 @@ Override with `--data-dir` or `FC_DATA_DIR`. An install from before the rename k
 - `config.json`: port, generated secrets (session, database password, CLI control token), defaults. Mode 0600.
 - `db/`: Postgres 17 (`data/`, downloaded binaries in `cache/`).
 - `workspaces/`, `attachments/`: task checkouts and attached images.
-- `logs/fleet-code.log`: server and Postgres log.
+- `logs/fleetcode.log`: server and Postgres log.
 - `secrets.json`: only when there is no OS keychain (headless Linux), mode 0600; `doctor` says so.
 - `bin/<version>/`: the binary, when the npm launcher had to download it.
 
 Secrets (GitHub token, agent keys, and `SECRETS_KEY`, generated on the first
 start to encrypt MCP server credentials in the database) live in the OS keychain under the service
-`fleet-code`; keys stored by `fleet-code-node` (service `fleet-code-node`)
+`fleetcode`; keys stored by `fleetcode-node` (service `fleetcode-node`)
 are read too. Environment variables (`ANTHROPIC_API_KEY`, …) win over both.
 
 ## Security
@@ -116,7 +116,7 @@ are read too. Environment variables (`ANTHROPIC_API_KEY`, …) win over both.
 - Listens on `127.0.0.1` only, on a remembered port (4815 when free). Runners reach the MCP gateway through Docker Desktop's `host.docker.internal`; on Linux, where containers cannot reach the host's loopback, MCP servers need `MCP_GATEWAY_URL` (docs/OPERATIONS.md).
 - No password: the CLI opens a one-time link that sets a `SameSite=Strict`, HttpOnly session cookie.
 - Requests whose `Host` is not `127.0.0.1:<port>` or `localhost:<port>` are rejected (DNS rebinding); the CSRF header check and "no CORS" stay.
-- Agent containers keep every server-mode property: no GitHub token, no Docker socket, no host network. Only the fleet-code process (yours) talks to Docker.
+- Agent containers keep every server-mode property: no GitHub token, no Docker socket, no host network. Only the fleetcode process (yours) talks to Docker.
 
 ## Remote access (phone)
 
@@ -134,17 +134,17 @@ not built yet (DECISIONS.md). Until then use the server install for phone access
 
 ## Backup, uninstall, moving to a server
 
-- **Backup**: `fleet-code stop`, then copy the data directory.
-- **Uninstall**: `fleet-code stop`; `fleet-code service uninstall`; delete the data directory;
-  remove the keychain entries of service `fleet-code` (and `jungle-monkey` on an install from before the rename; Keychain Access on
-  macOS, Credential Manager on Windows, `secret-tool clear service fleet-code`
-  on Linux); `docker image rm ghcr.io/andrewsl105/fleet-code-agent:<version>`;
-  `npm uninstall -g fleet-code` if you installed it globally (`npx` keeps
+- **Backup**: `fleetcode stop`, then copy the data directory.
+- **Uninstall**: `fleetcode stop`; `fleetcode service uninstall`; delete the data directory;
+  remove the keychain entries of service `fleetcode` (and `jungle-monkey` on an install from before the rename; Keychain Access on
+  macOS, Credential Manager on Windows, `secret-tool clear service fleetcode`
+  on Linux); `docker image rm ghcr.io/andrewsl105/fleetcode-agent:<version>`;
+  `npm uninstall -g fleetcode` if you installed it globally (`npx` keeps
   only a cache). Your repositories keep the `fc/...` branches you did not
   merge or discard: `git branch --list 'fc/*'`.
 - **Move to a server**: install the server (docs/DEPLOY.md). To keep history,
-  dump the local database while fleet-code runs:
-  `pg_dump -h 127.0.0.1 -p <port> -U fleet_code fleet_code` (the Postgres
+  dump the local database while fleetcode runs:
+  `pg_dump -h 127.0.0.1 -p <port> -U fleetcode fleetcode` (the Postgres
   port changes per start; find it with `ps` on `postgres -p`, password is
   `db_password` in `config.json`; a database created before the rename to
   Fleet Code has no `<data dir>/db/role` file and uses `fleetpocket` for both
@@ -157,9 +157,9 @@ not built yet (DECISIONS.md). Until then use the server install for phone access
 1. **GitHub Pages**: Settings → Pages → Source: **GitHub Actions**
    (`.github/workflows/pages.yml` deploys `index.html` and `docs/brand/`;
    it runs by hand: Actions → pages → Run workflow).
-2. **npm org**: create the npm organization `fleet-code` (scope
-   `@fleet-code`, for the platform packages) and make sure the package
-   name `fleet-code` is yours.
+2. **npm org**: create the npm organization `fleetcode` (scope
+   `@fleetcode`, for the platform packages) and make sure the package
+   name `fleetcode` is yours.
 3. **Publishing**: either configure npm trusted publishing for the six
    packages (workflow `release.yml`, this repository) and set the repository
    variable `NPM_TRUSTED_PUBLISHING=true`, or add an `NPM_TOKEN` secret
@@ -168,14 +168,14 @@ not built yet (DECISIONS.md). Until then use the server install for phone access
    (Settings → Developer settings → OAuth Apps; the callback URL is unused by
    the device flow, no client secret is needed). Put its client id in
    `server/internal/config` `DefaultGitHubClientID`, or build with
-   `-ldflags "-X github.com/andrewsl105/fleet-code/server/internal/config.DefaultGitHubClientID=<id>"`;
+   `-ldflags "-X github.com/andrewsl105/fleetcode/server/internal/config.DefaultGitHubClientID=<id>"`;
    `FC_GITHUB_CLIENT_ID` overrides it at run time. Without it, "Sign in with
    GitHub" is hidden and the `gh` and token options remain.
 5. **Release**: create and push a `vX.Y.Z` tag, then Actions → release →
    Run workflow, Use workflow from that tag (a tag push alone runs nothing).
    `release.yml` builds the binaries for
    every target in `npm/platforms.json`, pushes
-   `ghcr.io/andrewsl105/fleet-code-agent:vX.Y.Z`, creates the GitHub Release
+   `ghcr.io/andrewsl105/fleetcode-agent:vX.Y.Z`, creates the GitHub Release
    with the binaries and `checksums.txt`, and publishes the platform packages,
-   then `fleet-code`. The PR job `npm-smoke` (`npm/smoke.sh`) is the same
+   then `fleetcode`. The PR job `npm-smoke` (`npm/smoke.sh`) is the same
    flow as a dry run.

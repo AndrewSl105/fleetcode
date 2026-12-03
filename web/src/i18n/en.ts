@@ -35,7 +35,7 @@ export const en = {
   },
   computers: {
     title: 'Computers',
-    hint: 'Run tasks on your own machines. Each one connects to this server with fleet-code-node and uses its own Docker and agent keys.',
+    hint: 'Run tasks on your own machines. Each one connects to this server with fleetcode-node and uses its own Docker and agent keys.',
     add: 'Add computer',
     id: 'Id',
     idHint: 'Lowercase letters, digits and dashes, e.g. macbook',

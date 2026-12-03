@@ -1,5 +1,5 @@
-// Package app wires the service together: the fleet-code server (server
-// mode) and the fleet-code CLI (local mode) both run Serve.
+// Package app wires the service together: the fleetcode server (server
+// mode) and the fleetcode CLI (local mode) both run Serve.
 package app
 
 import (
@@ -15,36 +15,36 @@ import (
 
 	"github.com/mymmrac/telego"
 
-	"github.com/andrewsl105/fleet-code/server/internal/api"
-	"github.com/andrewsl105/fleet-code/server/internal/attachments"
-	"github.com/andrewsl105/fleet-code/server/internal/auth"
-	"github.com/andrewsl105/fleet-code/server/internal/cifix"
-	"github.com/andrewsl105/fleet-code/server/internal/config"
-	"github.com/andrewsl105/fleet-code/server/internal/events"
-	"github.com/andrewsl105/fleet-code/server/internal/githubapp"
-	"github.com/andrewsl105/fleet-code/server/internal/hosts"
-	"github.com/andrewsl105/fleet-code/server/internal/ideas"
-	"github.com/andrewsl105/fleet-code/server/internal/localrepos"
-	"github.com/andrewsl105/fleet-code/server/internal/maintenance"
-	"github.com/andrewsl105/fleet-code/server/internal/mcpgateway"
-	"github.com/andrewsl105/fleet-code/server/internal/metrics"
-	"github.com/andrewsl105/fleet-code/server/internal/nodes"
-	"github.com/andrewsl105/fleet-code/server/internal/pipelinerun"
-	"github.com/andrewsl105/fleet-code/server/internal/projects"
-	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
-	"github.com/andrewsl105/fleet-code/server/internal/scheduler"
-	"github.com/andrewsl105/fleet-code/server/internal/schedules"
-	"github.com/andrewsl105/fleet-code/server/internal/secretbox"
-	"github.com/andrewsl105/fleet-code/server/internal/setup"
-	"github.com/andrewsl105/fleet-code/server/internal/skills"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
-	"github.com/andrewsl105/fleet-code/server/internal/team"
-	"github.com/andrewsl105/fleet-code/server/internal/telegram"
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/api"
+	"github.com/andrewsl105/fleetcode/server/internal/attachments"
+	"github.com/andrewsl105/fleetcode/server/internal/auth"
+	"github.com/andrewsl105/fleetcode/server/internal/cifix"
+	"github.com/andrewsl105/fleetcode/server/internal/config"
+	"github.com/andrewsl105/fleetcode/server/internal/events"
+	"github.com/andrewsl105/fleetcode/server/internal/githubapp"
+	"github.com/andrewsl105/fleetcode/server/internal/hosts"
+	"github.com/andrewsl105/fleetcode/server/internal/ideas"
+	"github.com/andrewsl105/fleetcode/server/internal/localrepos"
+	"github.com/andrewsl105/fleetcode/server/internal/maintenance"
+	"github.com/andrewsl105/fleetcode/server/internal/mcpgateway"
+	"github.com/andrewsl105/fleetcode/server/internal/metrics"
+	"github.com/andrewsl105/fleetcode/server/internal/nodes"
+	"github.com/andrewsl105/fleetcode/server/internal/pipelinerun"
+	"github.com/andrewsl105/fleetcode/server/internal/projects"
+	"github.com/andrewsl105/fleetcode/server/internal/runnermgr"
+	"github.com/andrewsl105/fleetcode/server/internal/scheduler"
+	"github.com/andrewsl105/fleetcode/server/internal/schedules"
+	"github.com/andrewsl105/fleetcode/server/internal/secretbox"
+	"github.com/andrewsl105/fleetcode/server/internal/setup"
+	"github.com/andrewsl105/fleetcode/server/internal/skills"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/team"
+	"github.com/andrewsl105/fleetcode/server/internal/telegram"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
-// Options are what the fleet-code CLI adds in local mode; server mode
+// Options are what the fleetcode CLI adds in local mode; server mode
 // passes the zero value.
 type Options struct {
 	// UI is the embedded web app (nil: nginx serves it).

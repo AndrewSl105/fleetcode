@@ -14,17 +14,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/andrewsl105/fleet-code/server/internal/attachments"
-	"github.com/andrewsl105/fleet-code/server/internal/config"
-	"github.com/andrewsl105/fleet-code/server/internal/events"
-	"github.com/andrewsl105/fleet-code/server/internal/hosts"
-	"github.com/andrewsl105/fleet-code/server/internal/projects"
-	"github.com/andrewsl105/fleet-code/server/internal/runnermgr"
-	"github.com/andrewsl105/fleet-code/server/internal/scheduler"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
-	"github.com/andrewsl105/fleet-code/server/internal/tasks"
-	"github.com/andrewsl105/fleet-code/server/internal/testutil"
-	"github.com/andrewsl105/fleet-code/server/internal/workspace"
+	"github.com/andrewsl105/fleetcode/server/internal/attachments"
+	"github.com/andrewsl105/fleetcode/server/internal/config"
+	"github.com/andrewsl105/fleetcode/server/internal/events"
+	"github.com/andrewsl105/fleetcode/server/internal/hosts"
+	"github.com/andrewsl105/fleetcode/server/internal/projects"
+	"github.com/andrewsl105/fleetcode/server/internal/runnermgr"
+	"github.com/andrewsl105/fleetcode/server/internal/scheduler"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/tasks"
+	"github.com/andrewsl105/fleetcode/server/internal/testutil"
+	"github.com/andrewsl105/fleetcode/server/internal/workspace"
 )
 
 // env is a running scheduler against real Docker with the fake runner.
@@ -43,10 +43,10 @@ type env struct {
 }
 
 func runnerImage() string {
-	if img := os.Getenv("FLEET_CODE_TEST_RUNNER_IMAGE"); img != "" {
+	if img := os.Getenv("FLEETCODE_TEST_RUNNER_IMAGE"); img != "" {
 		return img
 	}
-	return "fleet-code-agent:dev"
+	return "fleetcode-agent:dev"
 }
 
 func newEnv(t *testing.T, questionTimeout time.Duration, services []string) *env {
@@ -198,10 +198,10 @@ func TestFakeRunQueuedToCommit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(string(out), "fleet-code[bot]|Say hello|") || !strings.Contains(string(out), fmt.Sprintf("agent/%d-say-hello", v.ID)) {
+	if !strings.HasPrefix(string(out), "fleetcode[bot]|Say hello|") || !strings.Contains(string(out), fmt.Sprintf("agent/%d-say-hello", v.ID)) {
 		t.Fatalf("commit: %s", out)
 	}
-	if b, _ := os.ReadFile(filepath.Join(wsDir, "FLEET_CODE_FAKE.md")); !strings.HasPrefix(string(b), "# hello") {
+	if b, _ := os.ReadFile(filepath.Join(wsDir, "FLEETCODE_FAKE.md")); !strings.HasPrefix(string(b), "# hello") {
 		t.Fatalf("file: %q", b)
 	}
 
@@ -235,7 +235,7 @@ func TestFakeRunQueuedToCommit(t *testing.T) {
 	// Runner, sidecar and network are gone; the state volume stays until cleanup.
 	ids, _ := e.docker.TaskIDsWithResources(ctx)
 	if ids[v.ID] {
-		out, _ := exec.Command("sh", "-c", "docker ps -a --filter label=fleet-code.task_id --format '{{.Names}} {{.Status}}'; docker network ls --filter label=fleet-code.task_id --format '{{.Name}}'").CombinedOutput()
+		out, _ := exec.Command("sh", "-c", "docker ps -a --filter label=fleetcode.task_id --format '{{.Names}} {{.Status}}'; docker network ls --filter label=fleetcode.task_id --format '{{.Name}}'").CombinedOutput()
 		t.Fatalf("task resources left behind:\n%s", out)
 	}
 }
@@ -260,7 +260,7 @@ func TestFakeRunPauseAndResume(t *testing.T) {
 	if run.Kind != tasks.RunResume || !strings.Contains(run.Input, "hi") {
 		t.Fatalf("resume run: %+v", run)
 	}
-	b, _ := os.ReadFile(filepath.Join(e.ws.Path(v.ID), "FLEET_CODE_FAKE.md"))
+	b, _ := os.ReadFile(filepath.Join(e.ws.Path(v.ID), "FLEETCODE_FAKE.md"))
 	if !strings.HasPrefix(string(b), "# hi") {
 		t.Fatalf("file %q", b)
 	}
@@ -485,7 +485,7 @@ func TestReconcile(t *testing.T) {
 	_, _ = e.docker.EnsureVolume(ctx, done.ID, "demo")
 	_ = e.st.MarkRunStarting(ctx, dr.ID)
 	r, err := e.docker.StartRunner(ctx, runnermgr.RunnerSpec{TaskID: done.ID, RunID: dr.ID, Project: "demo", Image: runnerImage(),
-		Workspace: e.ws.Path(done.ID), Env: map[string]string{"FLEET_CODE_RUNNER_FAKE": "1"}, Memory: "512m", CPUs: 1,
+		Workspace: e.ws.Path(done.ID), Env: map[string]string{"FLEETCODE_RUNNER_FAKE": "1"}, Memory: "512m", CPUs: 1,
 		User: fmt.Sprintf("%d:%d", os.Getuid(), os.Getgid())})
 	if err != nil {
 		t.Fatal(err)
@@ -496,7 +496,7 @@ func TestReconcile(t *testing.T) {
 	}
 	_ = r.Send(runnermgr.NewRun(runnermgr.RunCommand{TaskID: fmt.Sprint(done.ID), Prompt: "Say hello",
 		Limits: runnermgr.Limits{MaxTurns: 5, MaxBudgetUSD: 1, MaxDurationSec: 60, QuestionTimeoutSec: 30},
-		Commit: runnermgr.CommitInfo{Message: "Say hello", AuthorName: "fleet-code[bot]", AuthorEmail: "a@b"}}))
+		Commit: runnermgr.CommitInfo{Message: "Say hello", AuthorName: "fleetcode[bot]", AuthorEmail: "a@b"}}))
 	_ = r.Send(runnermgr.NewAnswer("q1", "hello"))
 	if code, _ := e.docker.Wait(ctx, r.ContainerID); code != 0 {
 		t.Fatalf("runner exit %d", code)

@@ -20,14 +20,14 @@ const SEED: Array<[string, string, string, SkillFile[], boolean]> = [
   [
     'db-schema',
     'Draw the database schema as a Mermaid ER diagram and DBML, from the live database when DATABASE_URL is set, otherwise from migrations and ORM models.',
-    '# Database schema diagram\n\n## With a database (`DATABASE_URL` is set)\n\n1. Read the tables, columns, keys and indexes from `information_schema`.\n2. Write `.fleet-code/out/schema.mmd` (Mermaid `erDiagram`) and `schema.dbml`.\n',
+    '# Database schema diagram\n\n## With a database (`DATABASE_URL` is set)\n\n1. Read the tables, columns, keys and indexes from `information_schema`.\n2. Write `.fleetcode/out/schema.mmd` (Mermaid `erDiagram`) and `schema.dbml`.\n',
     [],
     false,
   ],
   [
     'infra-map',
     'Draw a Mermaid flowchart of services, networks, volumes, ports and external dependencies from docker-compose, Kubernetes and Terraform files.',
-    '# Infrastructure map\n\n1. Read docker-compose files (all overrides), Kubernetes manifests / Helm templates and Terraform modules.\n2. Write `.fleet-code/out/infra.mmd` as a `flowchart LR`.\n',
+    '# Infrastructure map\n\n1. Read docker-compose files (all overrides), Kubernetes manifests / Helm templates and Terraform modules.\n2. Write `.fleetcode/out/infra.mmd` as a `flowchart LR`.\n',
     [],
     false,
   ],
@@ -41,14 +41,14 @@ const SEED: Array<[string, string, string, SkillFile[], boolean]> = [
   [
     'sequence-flow',
     'Draw a Mermaid sequence diagram for one endpoint, command or job named in the task, following the real call path through the code.',
-    '# Sequence flow\n\n1. Take the endpoint, CLI command or background job from the task prompt.\n2. Follow the real call path and write `.fleet-code/out/sequence.mmd`.\n',
+    '# Sequence flow\n\n1. Take the endpoint, CLI command or background job from the task prompt.\n2. Follow the real call path and write `.fleetcode/out/sequence.mmd`.\n',
     [],
     false,
   ],
   [
     'system-design-c4',
     "Draw the system's architecture as C4 Context and Container diagrams (plus Component for the main service) in Mermaid, derived from the code and deployment files.",
-    '# System design (C4)\n\n1. Find what the system is made of: entrypoints, deployment files, environment variables, clients.\n2. Write `.fleet-code/out/c4-context.mmd` and `c4-container.mmd`.\n',
+    '# System design (C4)\n\n1. Find what the system is made of: entrypoints, deployment files, environment variables, clients.\n2. Write `.fleetcode/out/c4-context.mmd` and `c4-container.mmd`.\n',
     [],
     false,
   ],

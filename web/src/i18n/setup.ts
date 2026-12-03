@@ -31,7 +31,7 @@ export const st = {
     state: 'The GitHub link expired or belongs to another session. Try again.',
     configured: 'A GitHub App is already configured.',
     conversion: 'GitHub did not confirm the new App (the link is valid for one hour). Try again.',
-    key: 'The server could not save the App key. Check that /srv/fleet-code/secrets/github-app.pem exists and belongs to uid 1000.',
+    key: 'The server could not save the App key. Check that /srv/fleetcode/secrets/github-app.pem exists and belongs to uid 1000.',
     save: 'The server could not save the App. Check the server log.',
   },
   repoIntro: 'Add the repositories Fleet Code may work on to a project, then start your first task.',

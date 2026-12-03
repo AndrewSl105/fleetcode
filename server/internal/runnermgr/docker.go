@@ -25,10 +25,10 @@ import (
 
 // Labels on every object Fleet Code creates.
 const (
-	LabelTaskID  = "fleet-code.task_id"
-	LabelProject = "fleet-code.project"
-	LabelRunID   = "fleet-code.run_id"
-	LabelKind    = "fleet-code.kind"
+	LabelTaskID  = "fleetcode.task_id"
+	LabelProject = "fleetcode.project"
+	LabelRunID   = "fleetcode.run_id"
+	LabelKind    = "fleetcode.kind"
 	KindRunner   = "runner"
 	KindSidecar  = "sidecar"
 	KindNetwork  = "network"
@@ -38,11 +38,11 @@ const (
 	KindMCP = "mcp"
 )
 
-func NetworkName(taskID int64) string { return fmt.Sprintf("fleet-code-task-%d", taskID) }
-func VolumeName(taskID int64) string  { return fmt.Sprintf("fleet-code-claude-%d", taskID) }
-func RunnerName(taskID int64) string  { return fmt.Sprintf("fleet-code-agent-%d", taskID) }
+func NetworkName(taskID int64) string { return fmt.Sprintf("fleetcode-task-%d", taskID) }
+func VolumeName(taskID int64) string  { return fmt.Sprintf("fleetcode-claude-%d", taskID) }
+func RunnerName(taskID int64) string  { return fmt.Sprintf("fleetcode-agent-%d", taskID) }
 func SidecarName(taskID int64, svc string) string {
-	return fmt.Sprintf("fleet-code-svc-%d-%s", taskID, svc)
+	return fmt.Sprintf("fleetcode-svc-%d-%s", taskID, svc)
 }
 
 type Manager struct {

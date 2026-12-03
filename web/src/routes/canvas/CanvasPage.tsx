@@ -30,7 +30,7 @@ import {
 import './canvas.css'
 
 const tc = t.canvas
-const STORE = 'fleet-code.canvas.v1'
+const STORE = 'fleetcode.canvas.v1'
 
 /** Host accents from the palette: the server, then one per computer (cycled). */
 const SERVER_ACCENT = '#1b2f5b'

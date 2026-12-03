@@ -19,5 +19,5 @@ agent/dist/
 # Web build copied in for the embedweb binary (make embed-web)
 server/internal/webui/dist/
 
-# Local binaries (make fleet-code)
+# Local binaries (make fleetcode)
 /bin/

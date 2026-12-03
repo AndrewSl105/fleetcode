@@ -13,8 +13,8 @@ import (
 	"text/template"
 	"time"
 
-	"github.com/andrewsl105/fleet-code/server/internal/hosts"
-	"github.com/andrewsl105/fleet-code/server/internal/store"
+	"github.com/andrewsl105/fleetcode/server/internal/hosts"
+	"github.com/andrewsl105/fleetcode/server/internal/store"
 )
 
 // Pairing connects a new computer without copying a token: the node asks for
@@ -37,7 +37,7 @@ var (
 	ErrTooManyPairings = errors.New("too many pairing requests, try again in a few minutes")
 )
 
-// PairingRequest is what fleet-code-node sends to start pairing.
+// PairingRequest is what fleetcode-node sends to start pairing.
 type PairingRequest struct {
 	Hostname string   `json:"hostname"`
 	Platform string   `json:"platform"`
@@ -319,8 +319,8 @@ func nonNil(s []string) []string {
 
 // ---- install script ----
 
-// DefaultDownloadURL is where release builds of fleet-code-node are published.
-const DefaultDownloadURL = "https://github.com/AndrewSl105/fleet-code/releases/download/node-latest"
+// DefaultDownloadURL is where release builds of fleetcode-node are published.
+const DefaultDownloadURL = "https://github.com/AndrewSl105/fleetcode/releases/download/node-latest"
 
 //go:embed install.sh
 var installScript string

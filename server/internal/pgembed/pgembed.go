@@ -29,7 +29,7 @@ const Version = embeddedpostgres.V17
 // cannot rename the role it connects as). roleFile records which one a
 // cluster uses.
 const (
-	role       = "fleet_code"
+	role       = "fleetcode"
 	legacyRole = "fleetpocket"
 	roleFile   = "role"
 )
@@ -159,7 +159,7 @@ func liveLock(dataPath string) error {
 	_ = f.Close()
 	pid, err := strconv.Atoi(strings.TrimSpace(line))
 	if err == nil && pid > 0 && processAlive(pid) {
-		return fmt.Errorf("postgres (pid %d) still runs on %s: is another fleet-code running?", pid, dataPath)
+		return fmt.Errorf("postgres (pid %d) still runs on %s: is another fleetcode running?", pid, dataPath)
 	}
 	return nil
 }
